@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "year": 2012,
+  "markets": [
+    {
+      "market": "korea",
+      "source_urls": ["https://github.com/FinanceData/marcap/blob/eeed0817d1478597b738a3a6149c170ec7e3f4cb/data/marcap-2012.parquet", "https://www.newswire.co.kr/newsRead.php?no=668544"],
+      "dates": {
+        "2012-01-23": "Lunar New Year",
+        "2012-01-24": "Lunar New Year",
+        "2012-03-01": "Independence Movement Day",
+        "2012-04-11": "National Assembly election",
+        "2012-05-01": "Labour Day",
+        "2012-05-28": "Buddha's Birthday",
+        "2012-06-06": "Memorial Day",
+        "2012-08-15": "Liberation Day",
+        "2012-10-01": "Chuseok",
+        "2012-10-03": "National Foundation Day",
+        "2012-12-19": "Presidential election",
+        "2012-12-25": "Christmas Day",
+        "2012-12-31": "Year-end market closure"
+      }
+    },
+    {
+      "market": "us",
+      "source_urls": ["https://www.nasdaqtrader.com/TraderNews.aspx?id=dn2011-011", "https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2012-45"],
+      "dates": {
+        "2012-01-02": "New Year's Day observed",
+        "2012-01-16": "Martin Luther King Jr. Day",
+        "2012-02-20": "Presidents' Day",
+        "2012-04-06": "Good Friday",
+        "2012-05-28": "Memorial Day",
+        "2012-07-04": "Independence Day",
+        "2012-09-03": "Labor Day",
+        "2012-10-29": "Hurricane Sandy",
+        "2012-10-30": "Hurricane Sandy",
+        "2012-11-22": "Thanksgiving",
+        "2012-12-25": "Christmas Day"
+      }
+    },
+    {
+      "market": "japan",
+      "source_urls": ["https://www.jpx.co.jp/english/corporate/about-jpx/calendar/index.html", "https://www.jpx.co.jp/corporate/news/news-releases/0063/nlsgeu000004haxm-att/derivatives_2019.pdf"],
+      "dates": {
+        "2012-01-02": "New Year closure",
+        "2012-01-03": "New Year closure",
+        "2012-01-09": "Coming of Age Day",
+        "2012-03-20": "Vernal Equinox Day",
+        "2012-04-30": "Showa Day observed",
+        "2012-05-03": "Constitution Memorial Day",
+        "2012-05-04": "Greenery Day",
+        "2012-07-16": "Marine Day",
+        "2012-09-17": "Respect for the Aged Day",
+        "2012-10-08": "Health and Sports Day",
+        "2012-11-23": "Labour Thanksgiving Day",
+        "2012-12-24": "Emperor's Birthday observed",
+        "2012-12-31": "Year-end market closure"
+      }
+    },
+    {
+      "market": "china",
+      "source_urls": ["https://english.sse.com.cn/news/newsrelease/c/4947256.shtml"],
+      "dates": {
+        "2012-01-02": "New Year closure",
+        "2012-01-03": "New Year closure",
+        "2012-01-23": "Spring Festival",
+        "2012-01-24": "Spring Festival",
+        "2012-01-25": "Spring Festival",
+        "2012-01-26": "Spring Festival",
+        "2012-01-27": "Spring Festival",
+        "2012-04-02": "Qingming Festival",
+        "2012-04-03": "Qingming Festival",
+        "2012-04-04": "Qingming Festival",
+        "2012-04-30": "Labour Day break",
+        "2012-05-01": "Labour Day",
+        "2012-06-22": "Dragon Boat Festival",
+        "2012-10-01": "National Day",
+        "2012-10-02": "National Day break",
+        "2012-10-03": "National Day break",
+        "2012-10-04": "National Day break",
+        "2012-10-05": "National Day break"
+      }
+    },
+    {
+      "market": "taiwan",
+      "source_urls": ["https://www.twse.com.tw/downloads/zh/about/company/factbook/2013/3.01.htm", "https://www.twse.com.tw/rwd/en/afterTrading/FMTQIK?date=20121201&response=json"],
+      "dates": {
+        "2012-01-19": "Lunar New Year settlement only",
+        "2012-01-20": "Lunar New Year settlement only",
+        "2012-01-23": "Lunar New Year",
+        "2012-01-24": "Lunar New Year",
+        "2012-01-25": "Lunar New Year",
+        "2012-01-26": "Lunar New Year",
+        "2012-01-27": "Lunar New Year",
+        "2012-02-27": "Peace Memorial Day break",
+        "2012-02-28": "Peace Memorial Day",
+        "2012-04-04": "Children's Day and Tomb-Sweeping Day",
+        "2012-05-01": "Labour Day",
+        "2012-08-02": "Typhoon closure",
+        "2012-10-10": "National Day",
+        "2012-12-31": "New Year break"
+      },
+      "additional_open_dates": {
+        "2012-02-04": "Saturday makeup session confirmed by the TWSE daily market archive",
+        "2012-03-03": "Saturday makeup session confirmed by the TWSE daily market archive",
+        "2012-12-22": "Saturday makeup session confirmed by the TWSE daily market archive"
+      }
+    },
+    {
+      "market": "europe",
+      "source_urls": ["https://www.euronext.com/en/about/media/euronext-press-releases/nyse-euronext-announces-its-2012-holiday-calendar-and-early", "https://www.cashmarket.deutsche-boerse.com/resource/blob/285016/52b01f2db10dfda0bfc94c289a39b3a6/data/tradingcalendar_2012_de.pdf"],
+      "dates": {
+        "2012-04-06": "Good Friday",
+        "2012-04-09": "Easter Monday",
+        "2012-12-25": "Christmas Day",
+        "2012-12-26": "Boxing Day"
+      }
+    }
+  ]
+}

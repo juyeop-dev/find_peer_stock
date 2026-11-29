@@ -1,14 +1,16 @@
-// Add only observed 2014 market pairs; retain every later stored record verbatim.
+// Add observed annual market pairs and retain previously stored records verbatim.
 import {readFile, mkdir, writeFile, rename} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import {join, dirname} from "node:path";
 import {parseInvestorFlow, investorIndexPage, investorRecord, INVESTOR_MARKETS} from "../automation/live-api/src/investors.js";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
-const start="2014-01-01", end="2014-12-31";
+const year=process.argv[2] ?? "2014";
+if (!/^\d{4}$/.test(year) || year > String(new Date().getUTCFullYear())) throw new Error("Expected a historical year");
+const start=`${year}-01-01`, end=`${year}-12-31`;
 async function investorFlowPage(market,page) {
   const url=`https://stock.naver.com/api/domestic/market/trend/daily?${new URLSearchParams({tradeType:"KRX",marketType:market,startIdx:String(page),pageSize:"200"})}`;
-  const cache=join(root,`data/tmp_2014/investors/raw-${market}-${page}.json`);
+  const cache=join(root,`data/tmp_${year}/investors/raw-${market}-${page}.json`);
   let payload;
   try {payload=JSON.parse(await readFile(cache,"utf8"));}
   catch(error) {if(error.code!=="ENOENT")throw error;const response=await fetch(url);if(!response.ok)throw new Error(`Source status ${response.status}`);payload=await response.json();await save(cache,payload);}
@@ -26,7 +28,7 @@ async function save(path,value) {
 async function pages(market,load,first,label) {
   const result=[],seen=new Set();
   for(let page=first;page<first+100;page++) {
-    const cache=join(root,`data/tmp_2014/investors/${market}-${label}-${page}.json`);
+    const cache=join(root,`data/tmp_${year}/investors/${market}-${label}-${page}.json`);
     let rows;
     try {rows=JSON.parse(await readFile(cache,"utf8"));}
     catch(error) {if(error.code!=="ENOENT")throw error;rows=await load(market,page);await save(cache,rows);}
@@ -47,7 +49,7 @@ const batches=await Promise.all(INVESTOR_MARKETS.map(async market=>{
     return {market,...flow,index};
   })};
 }));
-const config=JSON.parse(await readFile(join(root,"data/market-closures/2014.json"),"utf8"));
+const config=JSON.parse(await readFile(join(root,`data/market-closures/${year}.json`),"utf8"));
 const closed=new Set(config.markets.find(row=>row.market==="korea").dates?Object.keys(config.markets.find(row=>row.market==="korea").dates):[]);
 const expected=[];
 for(let stamp=Date.parse(start);stamp<=Date.parse(end);stamp+=86400000) {
@@ -55,12 +57,12 @@ for(let stamp=Date.parse(start);stamp<=Date.parse(end);stamp+=86400000) {
   if(day.getUTCDay()!==0&&day.getUTCDay()!==6&&!closed.has(date))expected.push(date);
 }
 for(const batch of batches) {
-  if(JSON.stringify(batch.rows.map(row=>row.date).sort())!==JSON.stringify(expected))throw new Error(`Incomplete 2014 market dates: ${batch.market}`);
+  if(JSON.stringify(batch.rows.map(row=>row.date).sort())!==JSON.stringify(expected))throw new Error(`Incomplete ${year} market dates: ${batch.market}`);
 }
 const source=join(root,"data/investors/index.json"), previous=JSON.parse(await readFile(source,"utf8"));
 const history=new Map(previous.history.map(row=>[row.date,row])),now=new Date();
 for(const date of expected)if(!history.has(date))history.set(date,investorRecord(date,batches.map(batch=>batch.rows.find(row=>row.date===date)),now));
-const value={...previous,requested_start:start,generated_at:now.toISOString(),history:[...history.values()].sort((a,b)=>a.date.localeCompare(b.date))};
+const value={...previous,requested_start:previous.requested_start && previous.requested_start<start?previous.requested_start:start,generated_at:now.toISOString(),history:[...history.values()].sort((a,b)=>a.date.localeCompare(b.date))};
 await save(source,value);await save(join(root,"frontend/public/data/investors/index.json"),value);
-await save(join(root,"data/information-audit/2014/investor-progress.json"),{start,end,dates:expected.length,markets:INVESTOR_MARKETS,validated_at:now.toISOString()});
+await save(join(root,`data/information-audit/${year}/investor-progress.json`),{start,end,dates:expected.length,markets:INVESTOR_MARKETS,validated_at:now.toISOString()});
 console.log(`Added verified investor flows and exact-date indices for ${expected.length} trading dates.`);
