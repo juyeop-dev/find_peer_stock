@@ -27,7 +27,9 @@ def audit(public):
         counts = {}
         for market, official in calendars.items():
             indexed = {item["date"] for item in index if item["market"] == market and item["date"].startswith("2012-")}
-            if not indexed:
+            canonical_root = source / kind / "reports" / market
+            pattern = "2012_*/*.json" if kind == "turnover" else "2012-*.json"
+            if not indexed and not any(canonical_root.glob(pattern)):
                 continue
             assert indexed == official, (kind, market, sorted(indexed ^ official))
             counts[market] = len(indexed)
@@ -92,8 +94,13 @@ def audit(public):
     assert updated > 0
     result["prices"] = {"updated_listings": updated, "published_2012_observations": prices}
     replay = load(public / "chart-replay/markets.json")["markets"]
+    assert replay == load(source / "chart-replay/markets.json")["markets"]
     kospi = next(row for row in replay if row["ticker"] == "^KS11")
     assert {row["date"] for row in kospi["bars"] if row["date"].startswith("2012-")} == korea
+    gold = next(row for row in replay if row["ticker"] == "GC=F")
+    gold_count = sum(row["date"].startswith("2012-") for row in gold["bars"])
+    assert gold_count >= load(audit_root / "replay.json")["GC=F"]["observations"]
+    result["replay"] = {"^KS11": len(korea), "GC=F": gold_count}
     print(result, flush=True)
 
 
