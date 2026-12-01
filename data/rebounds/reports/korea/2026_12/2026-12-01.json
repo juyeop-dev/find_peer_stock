@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-01",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "272210.KS",
+      "name": "한화시스템",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 62700,
+      "low": 57300,
+      "change_pct": 8.103448275862068,
+      "rebound_pct": 9.424083769633507,
+      "market_cap": 10434224514771,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Aerospace & Defense"
+    },
+    {
+      "ticker": "131290.KQ",
+      "name": "티에스이",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 175500,
+      "low": 162600,
+      "change_pct": 3.2352941176470593,
+      "rebound_pct": 7.93357933579335,
+      "market_cap": 1760196798706,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    {
+      "ticker": "053800.KQ",
+      "name": "안랩",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 184500,
+      "low": 171500,
+      "change_pct": 3.651685393258427,
+      "rebound_pct": 7.580174927113692,
+      "market_cap": 1664729993343,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "030530.KQ",
+      "name": "원익홀딩스",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 33350,
+      "low": 31600,
+      "change_pct": 0.9077155824508321,
+      "rebound_pct": 5.537974683544311,
+      "market_cap": 2192192411804,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-01T07:07:34.354994+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2639,
+    "excluded": {
+      "below_market_cap": 2354,
+      "declining": 96,
+      "unsupported_listing": 106,
+      "stale_session": 8,
+      "below_rebound": 64,
+      "missing_market_cap": 7
+    },
+    "latest_session_by_board": {
+      "KOSDAQ": "2026-12-01",
+      "KOSPI": "2026-12-01"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}

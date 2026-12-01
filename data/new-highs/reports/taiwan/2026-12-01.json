@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "market": "taiwan",
+  "date": "2026-12-01",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "6199.TWO",
+      "name": "TienPin United Enterprise Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Electronic Technology",
+      "high_type": "all_time",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "TienPin United Enterprise Co., Ltd. · Computer Peripherals",
+      "change_pct": 0.28735632183908044,
+      "session_open": 174,
+      "session_close": 174.5,
+      "session_volume": 10217021,
+      "source_symbol": "TPEX:6199",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "7974.TWO",
+      "name": "INFORMATION SECURITY SERVICE DIGITAL UNITED",
+      "exchange": "TPEX",
+      "category": "미분류",
+      "high_type": "all_time",
+      "reason": "업종: 미분류 · 업종 정보 미확인",
+      "description": "INFORMATION SECURITY SERVICE DIGITAL UNITED · 업종 정보 미확인",
+      "change_pct": null,
+      "session_open": 90,
+      "session_close": 135.5,
+      "session_volume": 230794,
+      "source_symbol": "TPEX:7974",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "8415.TWO",
+      "name": "Brighton-Best International (Taiwan), Inc.",
+      "exchange": "TPEX",
+      "category": "Distribution Services",
+      "high_type": "52_week",
+      "reason": "업종: Distribution Services · Wholesale Distributors",
+      "description": "Brighton-Best International (Taiwan), Inc. · Wholesale Distributors",
+      "change_pct": 4.994192799070862,
+      "session_open": 43.55,
+      "session_close": 45.2,
+      "session_volume": 4438206,
+      "source_symbol": "TPEX:8415",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "8432.TWO",
+      "name": "TSH Biopharm Corp. Ltd.",
+      "exchange": "TPEX",
+      "category": "Health Technology",
+      "high_type": "52_week",
+      "reason": "업종: Health Technology · Pharmaceuticals: Major",
+      "description": "TSH Biopharm Corp. Ltd. · Pharmaceuticals: Major",
+      "change_pct": 1.3761467889908126,
+      "session_open": 65,
+      "session_close": 66.3,
+      "session_volume": 185203,
+      "source_symbol": "TPEX:8432",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "2254.TW",
+      "name": "Coplus Inc.",
+      "exchange": "TWSE",
+      "category": "Producer Manufacturing",
+      "high_type": "52_week",
+      "reason": "업종: Producer Manufacturing · Auto Parts: OEM",
+      "description": "Coplus Inc. · Auto Parts: OEM",
+      "change_pct": 0.4484304932735426,
+      "session_open": 111.5,
+      "session_close": 112,
+      "session_volume": 3165359,
+      "source_symbol": "TWSE:2254",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "2355.TW",
+      "name": "Chin-Poon Industrial Co., Ltd.",
+      "exchange": "TWSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Electronic Components",
+      "description": "Chin-Poon Industrial Co., Ltd. · Electronic Components",
+      "change_pct": 9.984639016897082,
+      "session_open": 68,
+      "session_close": 71.6,
+      "session_volume": 57044005,
+      "source_symbol": "TWSE:2355",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6614.TW",
+      "name": "International Integrated Systems, Inc.",
+      "exchange": "TWSE",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Data Processing Services",
+      "description": "International Integrated Systems, Inc. · Data Processing Services",
+      "change_pct": 6.9958847736625485,
+      "session_open": 50.2,
+      "session_close": 52,
+      "session_volume": 10081762,
+      "source_symbol": "TWSE:6614",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6655.TW",
+      "name": "Keding Enterprises Co., Ltd.",
+      "exchange": "TWSE",
+      "category": "Non-Energy Minerals",
+      "high_type": "52_week",
+      "reason": "업종: Non-Energy Minerals · Forest Products",
+      "description": "Keding Enterprises Co., Ltd. · Forest Products",
+      "change_pct": 0,
+      "session_open": 136,
+      "session_close": 138,
+      "session_volume": 26222,
+      "source_symbol": "TWSE:6655",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6782.TW",
+      "name": "Visco Vision Inc.",
+      "exchange": "TWSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Electronic Components",
+      "description": "Visco Vision Inc. · Electronic Components",
+      "change_pct": 5.483870967741936,
+      "session_open": 311.5,
+      "session_close": 327,
+      "session_volume": 1298024,
+      "source_symbol": "TWSE:6782",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "7765.TW",
+      "name": "CHT Security Co., Ltd.",
+      "exchange": "TWSE",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Information Technology Services",
+      "description": "CHT Security Co., Ltd. · Information Technology Services",
+      "change_pct": 9.740259740259742,
+      "session_open": 313,
+      "session_close": 338,
+      "session_volume": 5410889,
+      "source_symbol": "TWSE:7765",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "9933.TW",
+      "name": "CTCI Corporation",
+      "exchange": "TWSE",
+      "category": "Industrial Services",
+      "high_type": "52_week",
+      "reason": "업종: Industrial Services · Engineering & Construction",
+      "description": "CTCI Corporation · Engineering & Construction",
+      "change_pct": 1.3722126929674174,
+      "session_open": 57.2,
+      "session_close": 59.1,
+      "session_volume": 15984491,
+      "source_symbol": "TWSE:9933",
+      "currency": "TWD"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "taiwan",
+    "fetched_at": "2026-12-01T07:07:16.507262+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "TWSE",
+      "TPEX"
+    ],
+    "latest_session_by_exchange": {
+      "TWSE": "2026-12-01",
+      "TPEX": "2026-12-01"
+    },
+    "previous_session_by_exchange": {
+      "TWSE": "2026-11-30",
+      "TPEX": "2026-11-30"
+    },
+    "current_session_reference_symbols": {
+      "TWSE": "TWSE:01001T",
+      "TPEX": "TPEX:1240"
+    },
+    "scanned_symbols": 2373,
+    "current_session_symbols": 2326,
+    "excluded_symbols": {
+      "other_session": 47,
+      "bearish_or_down_close": 5
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-01T07:07:15.729305+00:00"
+}
