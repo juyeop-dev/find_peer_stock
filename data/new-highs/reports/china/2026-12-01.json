@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "market": "china",
+  "date": "2026-12-01",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "600177.SS",
+      "name": "Youngor Fashion Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Consumer Non-Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Non-Durables · Apparel/Footwear",
+      "description": "Youngor Fashion Co., Ltd. Class A · Apparel/Footwear",
+      "change_pct": 2.0994475138121493,
+      "session_open": 9.04,
+      "session_close": 9.24,
+      "session_volume": 51425851,
+      "source_symbol": "SSE:600177",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "600901.SS",
+      "name": "Jiangsu Financial Leasing Class A",
+      "exchange": "SSE",
+      "category": "Finance",
+      "high_type": "52_week",
+      "reason": "업종: Finance · Finance/Rental/Leasing",
+      "description": "Jiangsu Financial Leasing Class A · Finance/Rental/Leasing",
+      "change_pct": 2.1907216494845354,
+      "session_open": 7.74,
+      "session_close": 7.93,
+      "session_volume": 45142419,
+      "source_symbol": "SSE:600901",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "600919.SS",
+      "name": "Bank of Jiangsu Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Finance",
+      "high_type": "52_week",
+      "reason": "업종: Finance · Regional Banks",
+      "description": "Bank of Jiangsu Co., Ltd. Class A · Regional Banks",
+      "change_pct": 1.5498154981549745,
+      "session_open": 13.5,
+      "session_close": 13.76,
+      "session_volume": 129057682,
+      "source_symbol": "SSE:600919",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "603129.SS",
+      "name": "Zhejiang CFMoto Power Co. Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Consumer Durables",
+      "high_type": "all_time",
+      "reason": "업종: Consumer Durables · Motor Vehicles",
+      "description": "Zhejiang CFMoto Power Co. Ltd. Class A · Motor Vehicles",
+      "change_pct": 0.06129328838491837,
+      "session_open": 323.04,
+      "session_close": 326.5,
+      "session_volume": 1415405,
+      "source_symbol": "SSE:603129",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "002164.SZ",
+      "name": "Ningbo Donly Co Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Producer Manufacturing",
+      "high_type": "all_time",
+      "reason": "업종: Producer Manufacturing · Industrial Machinery",
+      "description": "Ningbo Donly Co Ltd. Class A · Industrial Machinery",
+      "change_pct": 2.2361710474695973,
+      "session_open": 25.19,
+      "session_close": 26.06,
+      "session_volume": 111309346,
+      "source_symbol": "SZSE:002164",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "002687.SZ",
+      "name": "Zhejiang Giuseppe Garment Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Consumer Non-Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Non-Durables · Apparel/Footwear",
+      "description": "Zhejiang Giuseppe Garment Co., Ltd. Class A · Apparel/Footwear",
+      "change_pct": 3.1866464339908944,
+      "session_open": 6.58,
+      "session_close": 6.8,
+      "session_volume": 31504958,
+      "source_symbol": "SZSE:002687",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "002708.SZ",
+      "name": "Changzhou Nrb Corporation Class A",
+      "exchange": "SZSE",
+      "category": "Producer Manufacturing",
+      "high_type": "all_time",
+      "reason": "업종: Producer Manufacturing · Metal Fabrication",
+      "description": "Changzhou Nrb Corporation Class A · Metal Fabrication",
+      "change_pct": 6.998223801065729,
+      "session_open": 30.12,
+      "session_close": 30.12,
+      "session_volume": 122771920,
+      "source_symbol": "SZSE:002708",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "300369.SZ",
+      "name": "NSFOCUS Technologies Group Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "NSFOCUS Technologies Group Co., Ltd. Class A · Computer Peripherals",
+      "change_pct": 10.607434270172257,
+      "session_open": 11.95,
+      "session_close": 12.2,
+      "session_volume": 186769024,
+      "source_symbol": "SZSE:300369",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "300613.SZ",
+      "name": "Shanghai Fullhan Microelectronics Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Semiconductors",
+      "description": "Shanghai Fullhan Microelectronics Co., Ltd. Class A · Semiconductors",
+      "change_pct": 3.8273045507584613,
+      "session_open": 82.9,
+      "session_close": 88.98,
+      "session_volume": 39859340,
+      "source_symbol": "SZSE:300613",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "300829.SZ",
+      "name": "Henan Jindan Lactic Acid Technology Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Process Industries",
+      "high_type": "52_week",
+      "reason": "업종: Process Industries · Chemicals: Specialty",
+      "description": "Henan Jindan Lactic Acid Technology Co., Ltd. Class A · Chemicals: Specialty",
+      "change_pct": 3.135135135135126,
+      "session_open": 36,
+      "session_close": 38.16,
+      "session_volume": 42626691,
+      "source_symbol": "SZSE:300829",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "301395.SZ",
+      "name": "Renxin New Material Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Process Industries",
+      "high_type": "all_time",
+      "reason": "업종: Process Industries · Chemicals: Specialty",
+      "description": "Renxin New Material Co., Ltd. Class A · Chemicals: Specialty",
+      "change_pct": 0.9438648782911141,
+      "session_open": 19.63,
+      "session_close": 20.32,
+      "session_volume": 15400486,
+      "source_symbol": "SZSE:301395",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "301529.SZ",
+      "name": "WuHu Foresight Technology Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Producer Manufacturing",
+      "high_type": "all_time",
+      "reason": "업종: Producer Manufacturing · Auto Parts: OEM",
+      "description": "WuHu Foresight Technology Co., Ltd. Class A · Auto Parts: OEM",
+      "change_pct": 1.1164611884226598,
+      "session_open": 182.26,
+      "session_close": 191.1,
+      "session_volume": 5588887,
+      "source_symbol": "SZSE:301529",
+      "currency": "CNY"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "china",
+    "fetched_at": "2026-12-01T08:32:24.117358+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "SSE",
+      "SZSE"
+    ],
+    "latest_session_by_exchange": {
+      "SZSE": "2026-12-01",
+      "SSE": "2026-12-01"
+    },
+    "previous_session_by_exchange": {
+      "SZSE": "2026-11-30",
+      "SSE": "2026-11-30"
+    },
+    "current_session_reference_symbols": {
+      "SZSE": "SZSE:000001",
+      "SSE": "SSE:508060"
+    },
+    "scanned_symbols": 5315,
+    "current_session_symbols": 5310,
+    "excluded_symbols": {
+      "other_session": 5,
+      "bearish_or_down_close": 7
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-01T08:32:22.533522+00:00"
+}
