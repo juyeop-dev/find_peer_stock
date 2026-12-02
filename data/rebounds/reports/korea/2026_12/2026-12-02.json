@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-02",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "006260.KS",
+      "name": "LS",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 212500,
+      "low": 195300,
+      "change_pct": 12.374405076679006,
+      "rebound_pct": 8.806963645673328,
+      "market_cap": 5064393000793,
+      "market_cap_currency": "KRW",
+      "sector": "Producer Manufacturing",
+      "industry": "Electrical Products"
+    },
+    {
+      "ticker": "035760.KQ",
+      "name": "CJ ENM",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 55000,
+      "low": 50300,
+      "change_pct": 8.695652173913043,
+      "rebound_pct": 9.343936381709739,
+      "market_cap": 1082881178283.9999,
+      "market_cap_currency": "KRW",
+      "sector": "Consumer Services",
+      "industry": "Broadcasting"
+    },
+    {
+      "ticker": "086450.KQ",
+      "name": "동국제약",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 27400,
+      "low": 25650,
+      "change_pct": 6.2015503875969,
+      "rebound_pct": 6.822612085769975,
+      "market_cap": 1167681088257,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major"
+    },
+    {
+      "ticker": "253450.KQ",
+      "name": "스튜디오드래곤",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 32850,
+      "low": 30800,
+      "change_pct": 5.12,
+      "rebound_pct": 6.655844155844148,
+      "market_cap": 1000947996140,
+      "market_cap_currency": "KRW",
+      "sector": "Consumer Services",
+      "industry": "Movies/Entertainment"
+    },
+    {
+      "ticker": "263750.KQ",
+      "name": "펄어비스",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 32250,
+      "low": 30300,
+      "change_pct": 5.737704918032787,
+      "rebound_pct": 6.435643564356441,
+      "market_cap": 1872482501221,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "257720.KQ",
+      "name": "실리콘투",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 31100,
+      "low": 29600,
+      "change_pct": 4.013377926421405,
+      "rebound_pct": 5.067567567567566,
+      "market_cap": 2036142505646,
+      "market_cap_currency": "KRW",
+      "sector": "Retail Trade",
+      "industry": "Specialty Stores"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-02T07:23:05.889032+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2639,
+    "excluded": {
+      "below_market_cap": 2351,
+      "stale_session": 7,
+      "declining": 75,
+      "unsupported_listing": 105,
+      "below_rebound": 88,
+      "missing_market_cap": 7
+    },
+    "latest_session_by_board": {
+      "KOSDAQ": "2026-12-02",
+      "KOSPI": "2026-12-02"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}
