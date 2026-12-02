@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "market": "taiwan",
+  "date": "2026-12-02",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "6140.TWO",
+      "name": "Dimension Computer Technology Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Distribution Services",
+      "high_type": "52_week",
+      "reason": "업종: Distribution Services · Electronics Distributors",
+      "description": "Dimension Computer Technology Co., Ltd. · Electronics Distributors",
+      "change_pct": 9.913793103448285,
+      "session_open": 36.35,
+      "session_close": 38.25,
+      "session_volume": 12924119,
+      "source_symbol": "TPEX:6140",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6199.TWO",
+      "name": "TienPin United Enterprise Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Electronic Technology",
+      "high_type": "all_time",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "TienPin United Enterprise Co., Ltd. · Computer Peripherals",
+      "change_pct": 0.28653295128939826,
+      "session_open": 174.5,
+      "session_close": 175,
+      "session_volume": 10033800,
+      "source_symbol": "TPEX:6199",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6870.TWO",
+      "name": "Turn Cloud Technology Service Inc.",
+      "exchange": "TPEX",
+      "category": "Technology Services",
+      "high_type": "all_time",
+      "reason": "업종: Technology Services · Information Technology Services",
+      "description": "Turn Cloud Technology Service Inc. · Information Technology Services",
+      "change_pct": 9.98185117967332,
+      "session_open": 578,
+      "session_close": 606,
+      "session_volume": 1222623,
+      "source_symbol": "TPEX:6870",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6892.TWO",
+      "name": "Taiwan Bio Therapeutics Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Health Technology",
+      "high_type": "52_week",
+      "reason": "업종: Health Technology · Biotechnology",
+      "description": "Taiwan Bio Therapeutics Co., Ltd. · Biotechnology",
+      "change_pct": 3.907637655417412,
+      "session_open": 28.15,
+      "session_close": 29.25,
+      "session_volume": 1690672,
+      "source_symbol": "TPEX:6892",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6925.TWO",
+      "name": "Eland Information Co., Ltd",
+      "exchange": "TPEX",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Data Processing Services",
+      "description": "Eland Information Co., Ltd · Data Processing Services",
+      "change_pct": 9.689922480620156,
+      "session_open": 137,
+      "session_close": 141.5,
+      "session_volume": 1584446,
+      "source_symbol": "TPEX:6925",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "7863.TWO",
+      "name": "Central Taiwan Science Park Logistics Co. Ltd.",
+      "exchange": "TPEX",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Air Freight/Couriers",
+      "description": "Central Taiwan Science Park Logistics Co. Ltd. · Air Freight/Couriers",
+      "change_pct": 5.1376146788990775,
+      "session_open": 57.3,
+      "session_close": 57.3,
+      "session_volume": 25,
+      "source_symbol": "TPEX:7863",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "7965.TWO",
+      "name": "Kuen Tong Technology Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Consumer Durables",
+      "high_type": "all_time",
+      "reason": "업종: Consumer Durables · Motor Vehicles",
+      "description": "Kuen Tong Technology Co., Ltd. · Motor Vehicles",
+      "change_pct": 3.530751708428246,
+      "session_open": 884,
+      "session_close": 909,
+      "session_volume": 479620,
+      "source_symbol": "TPEX:7965",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "8415.TWO",
+      "name": "Brighton-Best International (Taiwan), Inc.",
+      "exchange": "TPEX",
+      "category": "Distribution Services",
+      "high_type": "all_time",
+      "reason": "업종: Distribution Services · Wholesale Distributors",
+      "description": "Brighton-Best International (Taiwan), Inc. · Wholesale Distributors",
+      "change_pct": 9.95575221238938,
+      "session_open": 45.35,
+      "session_close": 49.7,
+      "session_volume": 11203096,
+      "source_symbol": "TPEX:8415",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "2254.TW",
+      "name": "Coplus Inc.",
+      "exchange": "TWSE",
+      "category": "Producer Manufacturing",
+      "high_type": "52_week",
+      "reason": "업종: Producer Manufacturing · Auto Parts: OEM",
+      "description": "Coplus Inc. · Auto Parts: OEM",
+      "change_pct": 0.8928571428571428,
+      "session_open": 112.5,
+      "session_close": 113,
+      "session_volume": 3147553,
+      "source_symbol": "TWSE:2254",
+      "currency": "TWD"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "taiwan",
+    "fetched_at": "2026-12-02T06:37:23.248591+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "TWSE",
+      "TPEX"
+    ],
+    "latest_session_by_exchange": {
+      "TWSE": "2026-12-02",
+      "TPEX": "2026-12-02"
+    },
+    "previous_session_by_exchange": {
+      "TWSE": "2026-12-01",
+      "TPEX": "2026-12-01"
+    },
+    "current_session_reference_symbols": {
+      "TWSE": "TWSE:01001T",
+      "TPEX": "TPEX:1240"
+    },
+    "scanned_symbols": 2373,
+    "current_session_symbols": 2323,
+    "excluded_symbols": {
+      "other_session": 50,
+      "bearish_or_down_close": 14
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-02T06:37:22.780042+00:00"
+}
