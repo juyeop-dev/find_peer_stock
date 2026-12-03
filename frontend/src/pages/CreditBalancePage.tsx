@@ -16,7 +16,7 @@ const MARKETS: { key: Market; label: string }[] = [
 ];
 const trillion = (millions: number) => `${(millions / 1_000_000).toFixed(3)}조원`;
 const CREDIT_SOURCE = "https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000070";
-const CREDIT_YEARS = Array.from({ length: 11 }, (_, index) => 2023 - index);
+const LAST_ARCHIVE_YEAR = 2023;
 type CreditPeriod = Period | `since${number}`;
 
 function periodHistory(history: CreditPoint[], days: CreditPeriod): CreditPoint[] {
@@ -39,6 +39,9 @@ export function CreditBalancePage() {
   const [period, setPeriod] = useState<CreditPeriod>(90);
   const periodLabel = typeof period === "string" ? `${period.slice(5)}년~` : `${period}일`;
   const history = data?.history ?? [];
+  const firstYear = Number(history[0]?.date.slice(0, 4) ?? LAST_ARCHIVE_YEAR);
+  const archiveYears = Array.from({ length: Math.max(0, LAST_ARCHIVE_YEAR - firstYear + 1) },
+    (_, index) => LAST_ARCHIVE_YEAR - index);
   const latest = history.at(-1);
   const previous = history.at(-2);
   const selectedLabel = MARKETS.find((item) => item.key === market)?.label ?? "전체";
@@ -69,7 +72,7 @@ export function CreditBalancePage() {
         <p>단위: 조원 · {typeof period === "string" ? periodLabel : `최근 ${periodLabel}`} · 기준일별 발표값</p></div>
         <div className="semiPeriodTabs" aria-label="신용 잔고 차트 기간">{PERIODS.map((days) => <button key={days} type="button"
           className={period === days ? "active" : ""} onClick={() => setPeriod(days)}>{days}일</button>)}
-          {CREDIT_YEARS.map(year => <button key={year} type="button" className={period === `since${year}` ? "active" : ""} onClick={() => setPeriod(`since${year}`)}>{year}년~</button>)}
+          {archiveYears.map(year => <button key={year} type="button" className={period === `since${year}` ? "active" : ""} onClick={() => setPeriod(`since${year}`)}>{year}년~</button>)}
         </div></div>
         <div className="creditHeadline"><strong>{trillion(latest[market])}</strong>
           <span className={(dailyChange ?? 0) >= 0 ? "semiUp" : "semiDown"}>전 기준일 대비 {dailyChange === null ? "-" : `${dailyChange > 0 ? "+" : ""}${trillion(dailyChange)}`}</span>
