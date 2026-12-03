@@ -1,3 +1,4 @@
+import { atOrBefore } from "../../../shared/sector-returns.mjs";
 import { chartStart, getPublishedStockHistory, refreshStockHistory } from "./stockHistoryClient";
 import type { StockHistory } from "./stockHistoryClient";
 import type { SectorPeriod, SectorStock } from "./sectorRankings";
@@ -45,14 +46,6 @@ export async function loadSectorHistories(stocks: SectorStock[], signal: AbortSi
   return {values, errors};
 }
 
-export function atOrBefore<T extends {date: string}>(points: T[], date: string) {
-  let left = 0, right = points.length - 1, found = -1;
-  while (left <= right) {
-    const mid = (left + right) >>> 1;
-    if (points[mid].date <= date) { found = mid; left = mid + 1; } else right = mid - 1;
-  }
-  return found >= 0 ? points[found] : undefined;
-}
 export function sectorHistorySeries(histories: StockHistory[], period: SectorPeriod, end: string) {
   const start = period === "day" ? new Date(Date.parse(`${end}T12:00:00Z`) - 86400000).toISOString().slice(0, 10)
     : chartStart(end, period === "year" ? "1y" : ({week: 7, month: 30, quarter: 90} as const)[period]);

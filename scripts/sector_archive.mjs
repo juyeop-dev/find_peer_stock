@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { packSectorDay } from "../shared/sector-day.mjs";
+import { priceSectorMembers, sectorReturnPeriods } from "../shared/sector-returns.mjs";
 
 export function validSectorDate(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -14,6 +15,28 @@ export async function saveSectorFile(path, value) {
 }
 export function sectorListingSnapshot(snapshot) {
   return { ...snapshot, stocks: snapshot.stocks.map(({ returns, change_pct, ...stock }) => stock) };
+}
+
+export async function publishSectorReturns(snapshot, historyDirectory, output) {
+  const { stocks, date, fetched_at } = sectorListingSnapshot(snapshot);
+  const returns = {};
+  for (const stock of stocks) {
+    if (stock.date !== date || !/^[0-9A-Z]{6}\.(KS|KQ)$/.test(stock.ticker)) continue;
+    const path = join(historyDirectory, `${stock.ticker}.json.gz`);
+    const bytes = await readFile(path).catch(error => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    if (!bytes) continue;
+    const value = JSON.parse(gunzipSync(bytes));
+    const history = value.prices.map(([date, close, adjusted_close]) => ({date, close, adjusted_close}));
+    const [priced] = priceSectorMembers(snapshot, [stock], [{...value, history}]);
+    const row = sectorReturnPeriods.map(period => priced.returns[period]);
+    if (row.some(value => value !== null)) returns[stock.ticker] = row;
+  }
+  const bytes = gzipSync(JSON.stringify({ date, fetched_at, returns }) + "\n", { level: 9 });
+  await saveSectorFile(join(output, "returns.json.gz"), bytes);
+  return Object.keys(returns).length;
 }
 
 export function compactSector(snapshot) {

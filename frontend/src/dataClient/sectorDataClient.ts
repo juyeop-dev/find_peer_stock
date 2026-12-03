@@ -2,6 +2,7 @@ import { requestOriginal } from "./liveStockDataClient";
 import type { SectorCalendar, SectorSnapshot } from "./sectorRankings";
 import { classifiedSectorStock } from "./sectorRankings";
 import { emptySectorReturns, loadSectorReturns } from "./sectorPriceReturns";
+import { sectorReturnPeriods } from "../../../shared/sector-returns.mjs";
 import { expandSectorDay } from "../../../shared/sector-day.mjs";
 import { expandSectorWeek, sectorWeekStart } from "../../../shared/sector-week.mjs";
 import koreanCompanyNames from "../../../data/seed/korean_company_names.json";
@@ -25,7 +26,7 @@ export function validSectorDate(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 }
 async function staticSectorJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/sectors/${path}?t=${Date.now()}`, { cache: "no-store", signal });
+  const response = await fetch(`${import.meta.env.BASE_URL}data/sectors/${path}?t=${Date.now()}`, { cache: "no-store", signal, headers: { Accept: "application/json" } });
   if (response.status === 404 && path.endsWith(".gz")) return staticSectorJson<T>(path.slice(0, -3), signal);
   if (!response.ok) throw new Error("해당 날짜의 저장된 섹터 기록을 불러오지 못했습니다.");
   if (path.endsWith(".gz")) return expandSectorArchive(await readSectorGzip(response)) as T;
@@ -59,7 +60,9 @@ async function getDatedListing(date: string, signal?: AbortSignal) {
   profiles = await readSectorGzip(lookup);
   return { snapshot: expandSectorDay(value, profiles) as SectorSnapshot, current: value.current === true };
 }
-function validate(value: SectorSnapshot) {
+const finiteReturn = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? value : null;
+
+function validate(value: SectorSnapshot, fromSource = false) {
   if (value?.schema_version !== 1 || value.market !== "korea" || value.currency !== "KRW" || !/^\d{4}-\d{2}-\d{2}$/.test(value.date) || !Number.isFinite(Date.parse(value.fetched_at)) || !Array.isArray(value.stocks) || !value.stocks.length) throw new Error("섹터 자료를 확인할 수 없습니다.");
   const tickers = new Set();
   for (const stock of value.stocks) {
@@ -68,16 +71,43 @@ function validate(value: SectorSnapshot) {
     for (const number of [stock.turnover, stock.market_cap]) if (number !== null && (typeof number !== "number" || !Number.isFinite(number))) throw new Error("섹터 수치가 올바르지 않습니다.");
   }
   const names: Record<string, string> = koreanCompanyNames.names;
-  return { ...value, stocks: value.stocks.map(stock => ({ ...stock, name: names[stock.ticker] ?? stock.name, change_pct: null, returns: emptySectorReturns() })) };
+  return { ...value, stocks: value.stocks.map(stock => {
+    const returns = emptySectorReturns();
+    if (fromSource) {
+      for (const period of sectorReturnPeriods) returns[period] = finiteReturn(stock.returns?.[period]);
+      returns.day ??= finiteReturn(stock.change_pct);
+    }
+    return { ...stock, name: names[stock.ticker] ?? stock.name, change_pct: returns.day, returns };
+  }) };
+}
+
+async function withPublishedReturns(snapshot: SectorSnapshot, signal?: AbortSignal): Promise<SectorSnapshot> {
+  try {
+    const saved = await staticSectorJson<{date: string; fetched_at: string; returns: Record<string, unknown>}>("returns.json.gz", signal);
+    if (saved.date !== snapshot.date || saved.fetched_at !== snapshot.fetched_at || !saved.returns) return snapshot;
+    return { ...snapshot, stocks: snapshot.stocks.map(stock => {
+      const row = saved.returns[stock.ticker];
+      if (stock.date !== snapshot.date || !Array.isArray(row) || row.length !== sectorReturnPeriods.length) return stock;
+      const returns = emptySectorReturns();
+      sectorReturnPeriods.forEach((period, index) => { returns[period] = finiteReturn(row[index]); });
+      return { ...stock, change_pct: returns.day, returns };
+    }) };
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return snapshot;
+  }
 }
 async function getLatestSnapshot(signal?: AbortSignal, fromSource = false): Promise<SectorSnapshot> {
   let data: SectorSnapshot;
   if (fromSource) {
-    data = validate(await requestOriginal<SectorSnapshot>({ kind: "sectors" }, signal));
+    data = validate(await requestOriginal<SectorSnapshot>({ kind: "sectors" }, signal), true);
     data = { ...data, source_fetched_at: data.fetched_at };
   } else {
     try {
-      data = validate(await staticSectorJson<SectorSnapshot>("index.json.gz", signal));
+      const snapshot = validate(await staticSectorJson<SectorSnapshot>("index.json.gz", signal));
+      if (latest?.fetched_at === snapshot.fetched_at && latest.date === snapshot.date
+        && latest.stocks.some(stock => stock.change_pct !== null)) return latest;
+      data = await withPublishedReturns(snapshot, signal);
     } catch (error) {
       if (signal?.aborted) throw error;
       if (latest) return latest;
@@ -110,7 +140,7 @@ export async function getSectorSnapshot(date: string, signal?: AbortSignal, from
     if (fresh.date === date) return fresh;
     return { ...snapshot, archived: true };
   }
-  return { ...snapshot, archived: !listing.current };
+  return listing.current ? withPublishedReturns(snapshot, signal) : { ...snapshot, archived: true };
 }
 export async function getSectorStock(ticker: string, signal: AbortSignal, date = "") {
   const data = await getSectorSnapshot(date, signal);

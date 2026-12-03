@@ -65,12 +65,13 @@ function DomesticSectorExplorer({mode, sector, data, error, loading, refreshing,
   const [groupSort, setGroupSort] = useState<{key: SectorSort; direction: "asc" | "desc"}>({key: "return", direction: "desc"});
   const stocks = useMemo(() => (data?.stocks ?? []).map(classifiedSectorStock).filter(stock => stock.date === data?.date && (sector === "all" || stock.sector === sector) && (!board || stock.exchange === board)), [data, sector, board]);
   const industries = useMemo(() => [...new Set(stocks.map(stock => stock.industry))].sort((a,b) => sectorLabel(a).localeCompare(sectorLabel(b), "ko")), [stocks]);
-  const directory = useMemo(() => data ? sectorRankings({...data, stocks}, level, "day", "", "equal") : [], [data, stocks, level]);
+  const directory = useMemo(() => data ? sectorRankings({...data, stocks}, level, period, "", "equal") : [], [data, stocks, level, period]);
   // Reordering the ranking must not change the user's active sector.
   const defaultGroup = useMemo(() => [...directory].sort((a,b) => a.name.localeCompare(b.name, "ko"))[0], [directory]);
   const active = directory.find(group => group.key === params.get("group")) ?? defaultGroup;
   const displayedStocks = useMemo(() => mode === "trends" ? active?.members ?? [] : stocks.filter(stock => !industry || stock.industry === industry), [mode, active, stocks, industry]);
-  const pricingStocks = mode === "trends" || sector !== "all" || industry ? displayedStocks : [];
+  const listHasReturns = stocks.some(stock => stock.change_pct !== null);
+  const pricingStocks = mode === "trends" || !listHasReturns && (sector !== "all" || industry) ? displayedStocks : [];
   const [loaded, setLoaded] = useState<{key: string; histories: StockHistory[]}>();
   const [progress, setProgress] = useState<SectorHistoryProgress>();
   const [chartLoading, setChartLoading] = useState(false);
@@ -118,7 +119,7 @@ function DomesticSectorExplorer({mode, sector, data, error, loading, refreshing,
         <label>종목 검색<ImeSearchInput value={query} onValueChange={value => change("q", value)} placeholder="종목명 · 코드 · 업종" /></label>
       </div></section>
       <section className="semiPanel"><div className="semiPanelHeading semiHeadingSplit"><div><h2>{mode === "trends" ? `${active?.name ?? "선택 섹터"} 구성 종목` : "종목별 가격"}</h2><p>{members.length}개 종목 · {data.date} 기준 · 종목을 선택하면 주가·실적 상세 정보를 확인합니다.</p></div>{mode === "stocks" && periodTabs}</div>
-        {mode === "stocks" && !historyKey && <p className="semiFootnote">섹터나 업종을 선택하면 수익률을 계산합니다.</p>}
+        {mode === "stocks" && !listHasReturns && !historyKey && <p className="semiFootnote">섹터나 업종을 선택하면 수익률을 계산합니다.</p>}
         {mode === "stocks" && historyKey && !histories && <p role="status">선택한 종목의 일봉을 불러오는 중…</p>}
         {mode === "stocks" && histories && progress && progress.errors > 0 && <p className="semiFootnote" role="status">{progress.errors}개 종목의 일봉을 불러오지 못했습니다.</p>}
         <div className="semiTableWrap"><table className="semiTable sectorExplorerMembers"><thead><tr>{memberHeading("name", "종목")}<th scope="col">섹터 · 업종</th>{memberHeading("exchange", "시장")}{memberHeading("price", "최근 가격")}{memberHeading("return", `${label} 수익률`)}{memberHeading("turnover", "거래대금")}{memberHeading("marketCap", "시가총액")}</tr></thead><tbody>{stockList.visible.map(stock => <tr key={stock.ticker}><th scope="row"><Link className="semiStockLink" to={stockLink(stock)}><strong>{stock.name}</strong><span>{stock.code}</span></Link></th><td>{sectorLabel(stock.sector)}<small>{sectorLabel(stock.industry)}</small></td><td>{stock.exchange}</td><td className="semiNumber"><PriceWithChange price={stock.price} change={stock.change_pct} /></td><td className={`semiNumber ${tone(stock.returns[period])}`}>{formatPercent(stock.returns[period])}</td><td className="semiNumber">{sectorMoney(stock.turnover)}</td><td className="semiNumber">{sectorMoney(stock.market_cap)}</td></tr>)}</tbody></table></div>

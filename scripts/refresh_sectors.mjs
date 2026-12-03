@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { sectors } from "../automation/live-api/src/sectors.js";
-import { archiveSectorSnapshot, publishSectorArchive, saveSectorFile, sectorListingSnapshot } from "./sector_archive.mjs";
+import { archiveSectorSnapshot, publishSectorArchive, publishSectorReturns, saveSectorFile, sectorListingSnapshot } from "./sector_archive.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const durable = join(root, "data/sectors/index.json");
@@ -27,9 +27,13 @@ if (process.argv[2] === "restore-history") {
   await saveSectorFile(durable, JSON.stringify(sectorListingSnapshot(snapshot)) + "\n");
   console.log(`Sector snapshot: ${snapshot.stocks.length} stocks, ${snapshot.date}, ${snapshot.stale_count} older bars excluded from ranking.`);
 }
-const calendar = await publishSectorArchive(directory, join(root, "frontend/public/data/sectors"));
+const output = join(root, "frontend/public/data/sectors");
+const calendar = await publishSectorArchive(directory, output);
 console.log(`Published ${calendar.records.length} sector trading-day records.`);
 if (process.argv[2] === "publish") {
+  const snapshot = JSON.parse(await readFile(durable, "utf8"));
+  const count = await publishSectorReturns(snapshot, join(root, "frontend/public/data/stock-history"), output);
+  console.log(`Published returns for ${count} stocks on ${snapshot.date}.`);
   const legacy = join(root, "frontend/public/data/stock-history/korea-daily");
   const entries = await readdir(legacy, { withFileTypes: true }).catch(error => { if (error.code === "ENOENT") return []; throw error; });
   for (const entry of entries) {

@@ -7,8 +7,11 @@ import ts from "typescript";
 import {compactSector, compactPublicData, compactJsonWhitespace} from "../build/compact-public-data.mjs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { packSectorDay } from "../../shared/sector-day.mjs";
+import { publishSectorReturns } from "../../scripts/sector_archive.mjs";
 import { priceArchiveUrl } from "./compiled-price-archive.mjs";
 const moduleUrl = source => `data:text/javascript;base64,${Buffer.from(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText).toString("base64")}`;
+const sectorReturnsUrl = new URL("../../shared/sector-returns.mjs", import.meta.url).href;
+const resolveSectorReturns = text => text.replaceAll('"../../../shared/sector-returns.mjs"', `"${sectorReturnsUrl}"`);
 const rankSource = await readFile(new URL("../src/dataClient/sectorRankings.ts", import.meta.url), "utf8");
 const rankJs = ts.transpileModule(rankSource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const rankUrl = `data:text/javascript;base64,${Buffer.from(rankJs).toString("base64")}`;
@@ -20,14 +23,15 @@ const historySource = (await readFile(new URL("../src/dataClient/stockHistoryCli
   .replace('from "./priceArchive"', `from "${priceArchiveUrl}"`)
   .replace('import { liveDetailFor, requestOriginal } from "./liveStockDataClient";', 'const liveDetailFor = () => undefined; const requestOriginal = () => {throw new Error("No live history expected");};')
   .replaceAll("import.meta.env.BASE_URL", '"/"');
-const explorer = (await readFile(new URL("../src/dataClient/sectorExplorer.ts", import.meta.url), "utf8"))
+const explorer = resolveSectorReturns(await readFile(new URL("../src/dataClient/sectorExplorer.ts", import.meta.url), "utf8"))
   .replace('from "./stockHistoryClient"', `from "${moduleUrl(historySource)}"`);
-const priceSource = (await readFile(new URL("../src/dataClient/sectorPriceReturns.ts", import.meta.url), "utf8"))
+const priceSource = resolveSectorReturns(await readFile(new URL("../src/dataClient/sectorPriceReturns.ts", import.meta.url), "utf8"))
   .replace('from "./sectorExplorer"', `from "${moduleUrl(explorer)}"`);
 const priceJs = ts.transpileModule(priceSource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const priceUrl = `data:text/javascript;base64,${Buffer.from(priceJs).toString("base64")}`;
 const prices = await import(priceUrl);
 source = source.replace('from "./sectorPriceReturns";', `from "${priceUrl}";`);
+source = resolveSectorReturns(source);
 source = source.replace('from "../../../shared/sector-week.mjs";', `from "${new URL("../../shared/sector-week.mjs", import.meta.url)}";`);
 source = source.replace('from "../../../shared/sector-day.mjs";', `from "${new URL("../../shared/sector-day.mjs", import.meta.url)}";`);
 source = source.replace('import { requestOriginal } from "./liveStockDataClient";', 'const requestOriginal = async () => { throw new Error("Historical records must not request live prices"); };').replaceAll("import.meta.env.BASE_URL", '"/"');
@@ -99,7 +103,7 @@ test("latest sector reads gzip, host-decoded JSON and legacy fallback without dr
       return path.endsWith('.gz')?new Response('',{status:404}):Response.json(legacy);
     };
     assert.equal((await client.getSectorData()).stocks[0].price,180);
-    assert.deepEqual(paths,["/data/sectors/index.json.gz","/data/sectors/index.json"]);
+    assert.deepEqual(paths,["/data/sectors/index.json.gz","/data/sectors/index.json","/data/sectors/returns.json.gz","/data/sectors/returns.json"]);
     globalThis.fetch=async()=>{throw new Error('Source unavailable');};
     assert.equal((await client.getSectorData()).stocks[0].price,180);
   } finally {globalThis.fetch=original;}
@@ -148,6 +152,43 @@ test("selecting a day reads its listing and opening one sector reads only its st
     assert.ok(Math.abs(computed.returns.day - 20) < 1e-10);
     assert.equal(computed.returns.year, 50);
   } finally { globalThis.fetch = original; }
+});
+
+test("the opening lists get price-derived returns from one matching sector artifact", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "sector-returns-"));
+  const original = globalThis.fetch;
+  try {
+    const current = {...snapshot("2026-10-25", "005930.KS", 120), source: "TradingView"};
+    const stale = stock("000660.KS", "2026-10-24", 110);
+    current.stocks.push(stale);
+    const history = {ticker: "005930.KS", currency: "KRW", prices: [["2026-10-23", 100, 100]],
+      sector_quotes: [["2026-09-25", 80], ["2026-10-23", 100]]};
+    await writeFile(join(directory, "005930.KS.json.gz"), gzipSync(JSON.stringify(history)));
+    assert.equal(await publishSectorReturns(current, directory, directory), 1);
+    const saved = await readFile(join(directory, "returns.json.gz"));
+    const data = JSON.parse(gunzipSync(saved));
+    assert.ok(Math.abs(data.returns["005930.KS"][0] - 20) < 1e-10);
+    assert.equal(data.returns["005930.KS"][2], 50);
+    assert.equal(data.returns["000660.KS"], undefined);
+    const paths = [];
+    globalThis.fetch = async url => {
+      const path = new URL(url, "https://example.test").pathname;
+      paths.push(path);
+      if (path.endsWith("/returns.json.gz")) return new Response(saved);
+      assert.equal(path, "/data/sectors/index.json.gz");
+      return Response.json(current);
+    };
+    const loaded = await client.getSectorData();
+    assert.deepEqual(paths, ["/data/sectors/index.json.gz", "/data/sectors/returns.json.gz"]);
+    assert.ok(Math.abs(loaded.stocks[0].change_pct - 20) < 1e-10);
+    assert.equal(loaded.stocks[0].returns.month, 50);
+    const updated = {...current, fetched_at: "2026-10-25T06:31:00Z"};
+    globalThis.fetch = async url => url.includes("returns.json.gz") ? new Response(saved) : Response.json(updated);
+    assert.equal((await client.getSectorData()).stocks[0].returns.day, null);
+  } finally {
+    globalThis.fetch = original;
+    await rm(directory, {recursive: true, force: true});
+  }
 });
 
 test("latest sector artifact gzip preserves original byte precision and leaves source data separate",async()=>{

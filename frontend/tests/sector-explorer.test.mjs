@@ -7,7 +7,9 @@ import {priceArchiveUrl} from './compiled-price-archive.mjs';
 const transpile = text => ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const historySource = (await readFile(new URL("../src/dataClient/stockHistoryClient.ts",import.meta.url),"utf8")).replace('from "./priceArchive"', `from "${priceArchiveUrl}"`).replace('import { liveDetailFor, requestOriginal } from "./liveStockDataClient";', 'const liveDetailFor=()=>undefined; const requestOriginal=()=>{throw new Error("No original request expected")};');
 const historyUrl = `data:text/javascript;base64,${Buffer.from(transpile(historySource)).toString("base64")}`;
-const source = (await readFile(new URL("../src/dataClient/sectorExplorer.ts",import.meta.url),"utf8")).replace('from "./stockHistoryClient"',`from "${historyUrl}"`);
+const source = (await readFile(new URL("../src/dataClient/sectorExplorer.ts",import.meta.url),"utf8"))
+  .replace('from "./stockHistoryClient"',`from "${historyUrl}"`)
+  .replace('from "../../../shared/sector-returns.mjs"', `from "${new URL("../../shared/sector-returns.mjs", import.meta.url)}"`);
 const {sectorHistorySeries,sectorHistoryForDate} = await import(`data:text/javascript;base64,${Buffer.from(transpile(source)).toString("base64")}`);
 const history = (ticker, points, currency="KRW") => ({ticker,currency,history:points.map(([date,value])=>({date,close:value,adjusted_close:value,volume:null}))});
 test("sector charts use a complete preserved curve for the selected day without mixing adjustment bases", () => {
