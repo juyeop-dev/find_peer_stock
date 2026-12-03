@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import urllib.request
 from calendar import monthrange
 from datetime import datetime
 from pathlib import Path
+from time import sleep
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,9 +27,9 @@ def fetch_range(start_date: str, end_date: str) -> list[dict]:
     request = urllib.request.Request(ENDPOINT, data=json.dumps({"dmSearch": search}).encode("utf-8"),
         headers={"User-Agent": "Mozilla/5.0 (compatible; StockPeerSite/1.0)",
                  "Content-Type": "application/json; charset=UTF-8", "Referer": SOURCE_PAGE})
-    with urllib.request.urlopen(request, timeout=25) as response:
+    with urllib.request.urlopen(request, timeout=12) as response:
         payload = json.load(response)
-    rows = payload.get("ds1")
+    rows = payload.get("ds1") if isinstance(payload, dict) else None
     if not isinstance(rows, list):
         raise ValueError(f"KOFIA response for {start_date} has no daily rows")
     return rows
@@ -49,10 +51,21 @@ def normalize(rows: list[dict]) -> list[dict]:
     return [by_date[date] for date in sorted(by_date)]
 
 
+def collect_month(start: str, end: str) -> list[dict]:
+    for delay in (0, 1, 3):
+        if delay:
+            sleep(delay)
+        try:
+            return normalize(fetch_range(start, end))
+        except (OSError, ValueError) as error:
+            last_error = error
+    raise RuntimeError(f"FreeSIS {start}–{end}: {type(last_error).__name__}: {last_error}") from last_error
+
+
 def write_json(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     os.replace(temporary, path)
 
 
@@ -60,25 +73,39 @@ def generate(now: datetime | None = None, source: Path = SOURCE, published: Path
     now = now or datetime.now(tz=KST)
     end_date = now.strftime("%Y%m%d")
     existing = json.loads(source.read_text(encoding="utf-8")) if source.exists() else {}
-    previous_year, previous_month = (now.year - 1, 12) if now.month == 1 else (now.year, now.month - 1)
+    existing_history = existing.get("history", [])
+    current_month = now.year * 12 + now.month - 1
+    if existing_history:
+        latest = datetime.fromisoformat(existing_history[-1]["date"])
+        first_month = min(current_month - 1, latest.year * 12 + latest.month - 1)
+    else:
+        first_month = min(2021, now.year - 2) * 12
+
     rows = []
-    first_year = previous_year if existing.get("history") else min(2021, now.year - 2)
-    for year in range(first_year, now.year + 1):
-        for month in range(1, 13):
-            if existing.get("history") and (year, month) < (previous_year, previous_month):
-                continue
-            start = f"{year}{month:02d}01"
-            if start > end_date:
-                break
-            end = min(f"{year}{month:02d}{monthrange(year, month)[1]:02d}", end_date)
-            rows.extend(fetch_range(start, end))
-    by_date = {row["date"]: row for row in existing.get("history", [])}
-    by_date.update({row["date"]: row for row in normalize(rows)})
+    failed_months = []
+    for month_index in range(current_month, first_month - 1, -1):
+        year, zero_based_month = divmod(month_index, 12)
+        month = zero_based_month + 1
+        start = f"{year}{month:02d}01"
+        end = min(f"{year}{month:02d}{monthrange(year, month)[1]:02d}", end_date)
+        try:
+            rows.extend(collect_month(start, end))
+        except RuntimeError as error:
+            if not existing_history:
+                raise
+            failed_months.append(start)
+            print(f"Credit balance collection failed: {error}", file=sys.stderr)
+
+    if len(failed_months) == current_month - first_month + 1:
+        raise RuntimeError("FreeSIS failed for every requested month; retaining the saved archive")
+
+    by_date = {row["date"]: row for row in existing_history}
+    by_date.update({row["date"]: row for row in rows})
     history = [by_date[date] for date in sorted(by_date)]
     if len(history) < 100:
         raise ValueError(f"Only {len(history)} KOFIA credit balance rows available")
-    if history == existing.get("history"):
-        if not published.exists():
+    if history == existing_history:
+        if not published.exists() or published.read_bytes() != source.read_bytes():
             write_json(published, existing)
         print(f"Credit balance unchanged through {history[-1]['date']}")
         return existing

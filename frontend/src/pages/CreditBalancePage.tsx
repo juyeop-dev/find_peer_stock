@@ -15,6 +15,7 @@ const MARKETS: { key: Market; label: string }[] = [
   { key: "total", label: "전체" }, { key: "kospi", label: "코스피" }, { key: "kosdaq", label: "코스닥" },
 ];
 const trillion = (millions: number) => `${(millions / 1_000_000).toFixed(3)}조원`;
+const CREDIT_SOURCE = "https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000070";
 const CREDIT_YEARS = Array.from({ length: 11 }, (_, index) => 2023 - index);
 type CreditPeriod = Period | `since${number}`;
 
@@ -49,14 +50,15 @@ export function CreditBalancePage() {
 
   return <main className="pageShell semiPage creditPage">
     <header className="semiHero"><div><p className="eyebrow">MARGIN BALANCE</p><h1>신용 잔고 추이</h1>
-      <p>신용거래융자 잔고를 전체·코스피·코스닥별로 살펴봅니다. 금융투자협회 통계의 보고 기준일을 따릅니다.</p></div></header>
+      <p>신용거래융자 잔고를 전체·코스피·코스닥별로 살펴봅니다. 금융투자협회 통계의 보고 기준일을 따릅니다.</p></div>
+      <a className="semiHeroLink" href={data?.source_url || CREDIT_SOURCE} target="_blank" rel="noreferrer">금융투자협회 원본 확인 ↗</a>
+    </header>
     <DataRefreshStatus refreshing={refreshing} lastCheckedAt={lastCheckedAt} lastSourceAt={lastSourceAt} cadence="credit" onRefresh={refresh} />
     {loading && <LoadingSpinner />}{error && <ErrorNotice message={error} />}
     {data && latest && <>
       <section className="semiPanel" aria-label="신용잔고 공표 안내">
         <div className="semiPanelHeading"><h2>자료 기준일 · {latest.date}</h2>
-          <p>신용잔고는 거래일 이후 집계·공표됩니다. 이후 기준일의 자료는 금융투자협회 공표 후 자동 갱신으로 반영됩니다.
-            새로고침으로 현재 공표된 최신 자료를 직접 확인할 수 있습니다.</p></div>
+          <p>금융투자협회가 거래일 이후 공표한 자료를 자동 수집합니다. 페이지를 열어 두면 5분마다 새로 저장된 자료를 확인합니다.</p></div>
       </section>
       <div className="semiSummaryStrip creditSummaryStrip">{MARKETS.map(({ key, label }) => <button key={key} type="button"
         className={market === key ? "active" : ""} onClick={() => setMarket(key)} aria-pressed={market === key}>
@@ -83,7 +85,7 @@ export function CreditBalancePage() {
           <td className="semiNumber">{trillion(point.kospi)}</td><td className="semiNumber">{trillion(point.kosdaq)}</td>
         </tr>)}</tbody></table></div>
       </section>
-      <p className="semiFootnote">자료: <a href={data.source_url} target="_blank" rel="noreferrer">금융투자협회 FreeSIS 신용공여 잔고 추이</a>의 신용거래융자 잔고.
+      <p className="semiFootnote">자료: 금융투자협회 FreeSIS 신용공여 잔고 추이의 신용거래융자 잔고.
         신용거래대주·예탁증권담보융자·미수금은 포함하지 않습니다. 최신 기준일 {data.latest_date}, 수집 {formatDateTime(data.generated_at)}.
         제공처 발표 시차로 최근 거래일 수치가 아직 없을 수 있습니다.</p>
     </>}

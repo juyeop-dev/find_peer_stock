@@ -129,14 +129,50 @@ export async function getSemiconductorData(signal?: AbortSignal, fromSource = fa
   return { ...applySemiconductor(base), ...metadata };
 }
 
+async function fetchCreditSnapshot(signal?: AbortSignal): Promise<CreditData> {
+  if (window.location.origin === "https://juyeop-dev.github.io") {
+    // Read the saved archive as soon as collection finishes, even while Pages is still building.
+    const url = "https://raw.githubusercontent.com/juyeop-dev/find_peer_stock/main/data/credit/index.json";
+    const timeout = AbortSignal.timeout(5_000);
+    try {
+      const response = await fetch(`${url}?t=${Date.now()}`, {
+        cache: "no-store", signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      });
+      if (response.ok) {
+        const snapshot = await response.json() as CreditData;
+        if (snapshot.latest_date && snapshot.history?.at(-1)?.date === snapshot.latest_date) return snapshot;
+      }
+    } catch (error) {
+      if (signal?.aborted) throw error;
+    }
+  }
+  return fetchJson<CreditData>("data/credit/index.json", signal);
+}
+
 export async function getCreditData(signal?: AbortSignal, fromSource = false, current?: CreditData | null): Promise<CreditData> {
-  const base = fromSource && current ? current : await fetchJson<CreditData>("data/credit/index.json", signal);
-  if (!fromSource) return refreshedCredit && refreshedCredit.latest_date >= base.latest_date ? refreshedCredit : base;
-  const fresh = await requestOriginal<{ fetched_at: string; history: CreditData["history"] }>({ kind: "credit" }, signal);
-  const byDate = new Map([...base.history, ...fresh.history].map(point => [point.date, point]));
-  const history = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-  refreshedCredit = { ...base, history, latest_date: history.at(-1)!.date, source_fetched_at: fresh.fetched_at } as CreditData;
-  return refreshedCredit;
+  const snapshot = await fetchCreditSnapshot(signal).catch(error => {
+    if (fromSource && current && !signal?.aborted) return current;
+    throw error;
+  });
+  // Keep newer observations visible if the archive falls back to an older Pages build.
+  const latest = [current, refreshedCredit].reduce<CreditData>((base, candidate) => {
+    if (!candidate) return base;
+    if (candidate.latest_date > base.latest_date || (candidate.latest_date === base.latest_date
+      && Date.parse(candidate.source_fetched_at ?? candidate.generated_at) > Date.parse(base.source_fetched_at ?? base.generated_at))) return candidate;
+    return base;
+  }, snapshot);
+  const base = { ...latest, refresh_warning: undefined };
+  if (!fromSource) return base;
+  try {
+    const fresh = await requestOriginal<{ fetched_at: string; history: CreditData["history"] }>({ kind: "credit" }, signal);
+    const byDate = new Map([...base.history, ...fresh.history].map(point => [point.date, point]));
+    const history = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+    refreshedCredit = { ...base, history, latest_date: history.at(-1)!.date, source_fetched_at: fresh.fetched_at };
+    return refreshedCredit;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return { ...base, refresh_warning: "금융투자협회 원본 조회에 실패했습니다. 확인된 최신 자료를 표시합니다." };
+  }
 }
 
 export async function getCalendarHistory(kind: HistoryKind, market: string, year: string, signal?: AbortSignal): Promise<CalendarHistory> {

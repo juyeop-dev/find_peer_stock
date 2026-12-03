@@ -84,13 +84,22 @@ jobs:
       - name: Validate collected rebound archive
         run: python scripts/rebound_data.py publish --output-dir "$RUNNER_TEMP/rebound-validation"
 
+      - name: Refresh Korean margin loan balances
+        id: credit
+        continue-on-error: true
+        run: python scripts/generate_credit_data.py
+
+      - name: Report retained margin loan balances
+        if: steps.credit.outcome == 'failure'
+        run: echo '::warning::FreeSIS collection failed after retries. Keeping the saved margin loan balances until the next run.'
+
       - name: Save daily archive before building
         # Persist successes/retry state even when quote collection or a later build fails.
         # Do not publish an archive whose durable source could not be saved.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/new-highs data/turnover data/rebounds
+          git add data/new-highs data/turnover data/rebounds data/credit/index.json frontend/public/data/credit/index.json
           if ! git diff --cached --quiet; then
             git commit -m "Save daily market archives [skip ci]"
             for attempt in 1 2 3; do
@@ -106,10 +115,6 @@ jobs:
       - name: Refresh Korean semiconductor history and financials
         run: python scripts/generate_semiconductor_data.py full
 
-      - name: Refresh Korean margin loan balances
-        continue-on-error: true
-        run: python scripts/generate_credit_data.py
-
       - name: Refresh domestic sector rankings
         continue-on-error: true
         run: node scripts/refresh_sectors.mjs
@@ -122,7 +127,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/semiconductor/index.json data/semiconductor/preserved-snapshots data/credit/index.json frontend/public/data/credit/index.json data/sectors data/investors
+          git add data/semiconductor/index.json data/semiconductor/preserved-snapshots data/sectors data/investors
           if ! git diff --cached --quiet; then
             git commit -m "Refresh semiconductor daily history [skip ci]"
             for attempt in 1 2 3; do

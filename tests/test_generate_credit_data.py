@@ -14,6 +14,38 @@ import generate_credit_data as credit  # noqa: E402
 
 
 class CreditDataTests(unittest.TestCase):
+    def test_retries_bad_responses_before_accepting_valid_rows(self) -> None:
+        rows = [{"TMPV1": "20261202", "TMPV2": 100, "TMPV3": 60, "TMPV4": 40}]
+        malformed = json.JSONDecodeError("invalid response", "<html>", 0)
+        with patch.object(credit, "fetch_range", side_effect=[TimeoutError(), malformed, rows]) as fetch:
+            with patch.object(credit, "sleep"):
+                self.assertEqual(credit.collect_month("20261201", "20261203"), credit.normalize(rows))
+        self.assertEqual(fetch.call_count, 3)
+
+    def test_publishes_new_month_even_if_previous_month_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "source.json"
+            published = Path(temp) / "published.json"
+            start = datetime(2026, 8, 23)
+            history = [{"date": (start + timedelta(days=index)).date().isoformat(),
+                        "total": 100, "kospi": 60, "kosdaq": 40} for index in range(100)]
+            source.write_text(json.dumps({"history": history}), encoding="utf-8")
+            latest = {"date": "2026-12-02", "total": 110, "kospi": 60, "kosdaq": 50}
+            now = datetime(2026, 12, 3, tzinfo=ZoneInfo("Asia/Seoul"))
+            with patch.object(credit, "collect_month", side_effect=[[latest], RuntimeError("timeout")]) as collect:
+                result = credit.generate(now, source, published)
+            self.assertEqual(collect.call_args_list[0].args, ("20261201", "20261203"))
+            self.assertEqual(result["history"], [*history, latest])
+            self.assertEqual(result["latest_date"], latest["date"])
+            self.assertEqual(source.read_bytes(), published.read_bytes())
+
+            previous = source.read_bytes()
+            with patch.object(credit, "collect_month", side_effect=RuntimeError("timeout")):
+                with self.assertRaisesRegex(RuntimeError, "every requested month"):
+                    credit.generate(now, source, published)
+            self.assertEqual(source.read_bytes(), previous)
+            self.assertEqual(published.read_bytes(), previous)
+
     def test_market_balances_are_sorted_and_add_to_total(self) -> None:
         rows = [
             {"TMPV1": "20261012", "TMPV2": 34288699, "TMPV3": 26715212, "TMPV4": 7573487},
