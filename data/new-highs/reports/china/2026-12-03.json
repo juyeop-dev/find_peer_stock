@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "market": "china",
+  "date": "2026-12-03",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "688489.SS",
+      "name": "Sansec Technology Co. Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Packaged Software",
+      "description": "Sansec Technology Co. Ltd. Class A · Packaged Software",
+      "change_pct": 20,
+      "session_open": 35.66,
+      "session_close": 41.34,
+      "session_volume": 20836113,
+      "source_symbol": "SSE:688489",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "688696.SS",
+      "name": "XGimi Technology Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Consumer Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Durables · Electronics/Appliances",
+      "description": "XGimi Technology Co., Ltd. Class A · Electronics/Appliances",
+      "change_pct": 8.150317227916052,
+      "session_open": 101.81,
+      "session_close": 110.8,
+      "session_volume": 4848514,
+      "source_symbol": "SSE:688696",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "002032.SZ",
+      "name": "Zhejiang Supor Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Consumer Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Durables · Electronics/Appliances",
+      "description": "Zhejiang Supor Co., Ltd. Class A · Electronics/Appliances",
+      "change_pct": 1.1530815109344044,
+      "session_open": 50.3,
+      "session_close": 50.88,
+      "session_volume": 4002010,
+      "source_symbol": "SZSE:002032",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "002226.SZ",
+      "name": "Anhui Jiangnan Chemical Industry Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Process Industries",
+      "high_type": "52_week",
+      "reason": "업종: Process Industries · Industrial Specialties",
+      "description": "Anhui Jiangnan Chemical Industry Co., Ltd. Class A · Industrial Specialties",
+      "change_pct": 10.064935064935067,
+      "session_open": 6.78,
+      "session_close": 6.78,
+      "session_volume": 16141432,
+      "source_symbol": "SZSE:002226",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "002642.SZ",
+      "name": "Ronglian Group Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Information Technology Services",
+      "description": "Ronglian Group Ltd. Class A · Information Technology Services",
+      "change_pct": 10.043668122270747,
+      "session_open": 12,
+      "session_close": 12.6,
+      "session_volume": 104856302,
+      "source_symbol": "SZSE:002642",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "002687.SZ",
+      "name": "Zhejiang Giuseppe Garment Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Consumer Non-Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Non-Durables · Apparel/Footwear",
+      "description": "Zhejiang Giuseppe Garment Co., Ltd. Class A · Apparel/Footwear",
+      "change_pct": 0.14705882352940863,
+      "session_open": 6.73,
+      "session_close": 6.81,
+      "session_volume": 25852907,
+      "source_symbol": "SZSE:002687",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "002948.SZ",
+      "name": "Bank of Qingdao Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Finance",
+      "high_type": "52_week",
+      "reason": "업종: Finance · Regional Banks",
+      "description": "Bank of Qingdao Co., Ltd. Class A · Regional Banks",
+      "change_pct": 1.199400299850076,
+      "session_open": 6.65,
+      "session_close": 6.75,
+      "session_volume": 33413485,
+      "source_symbol": "SZSE:002948",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "180702.SZ",
+      "name": "Yinhua Yuehai Water Utilities and Water Conservancy Closed-End Infrastructure Real Estate Investment Trust",
+      "exchange": "SZSE",
+      "category": "Finance",
+      "high_type": "all_time",
+      "reason": "업종: Finance · Real Estate Investment Trusts",
+      "description": "Yinhua Yuehai Water Utilities and Water Conservancy Closed-End Infrastructure Real Estate Investment Trust · Real Estate Investment Trusts",
+      "change_pct": 0.49019607843136215,
+      "session_open": 4.081,
+      "session_close": 4.1,
+      "session_volume": 786526,
+      "source_symbol": "SZSE:180702",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "300369.SZ",
+      "name": "NSFOCUS Technologies Group Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "NSFOCUS Technologies Group Co., Ltd. Class A · Computer Peripherals",
+      "change_pct": 1.6842105263157907,
+      "session_open": 14,
+      "session_close": 14.49,
+      "session_volume": 187166724,
+      "source_symbol": "SZSE:300369",
+      "currency": "CNY"
+    },
+    {
+      "ticker": "301395.SZ",
+      "name": "Renxin New Material Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Process Industries",
+      "high_type": "all_time",
+      "reason": "업종: Process Industries · Chemicals: Specialty",
+      "description": "Renxin New Material Co., Ltd. Class A · Chemicals: Specialty",
+      "change_pct": 2.8062360801781696,
+      "session_open": 22.66,
+      "session_close": 23.08,
+      "session_volume": 15678881,
+      "source_symbol": "SZSE:301395",
+      "currency": "CNY"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "china",
+    "fetched_at": "2026-12-03T08:02:53.082764+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "SSE",
+      "SZSE"
+    ],
+    "latest_session_by_exchange": {
+      "SZSE": "2026-12-03",
+      "SSE": "2026-12-03"
+    },
+    "previous_session_by_exchange": {
+      "SZSE": "2026-12-02",
+      "SSE": "2026-12-02"
+    },
+    "current_session_reference_symbols": {
+      "SZSE": "SZSE:000001",
+      "SSE": "SSE:508060"
+    },
+    "scanned_symbols": 5316,
+    "current_session_symbols": 5312,
+    "excluded_symbols": {
+      "other_session": 4,
+      "bearish_or_down_close": 7
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-03T08:02:39.452501+00:00"
+}
