@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-04",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-04T07:28:28.615859+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2638,
+    "excluded": {
+      "unsupported_listing": 107,
+      "below_market_cap": 2352,
+      "declining": 155,
+      "stale_session": 3,
+      "below_rebound": 14,
+      "missing_market_cap": 7
+    },
+    "latest_session_by_board": {
+      "KOSDAQ": "2026-12-04",
+      "KOSPI": "2026-12-04"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}
