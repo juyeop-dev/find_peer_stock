@@ -19,7 +19,7 @@ export function DataRefreshStatus({ refreshing, lastCheckedAt, lastSourceAt, gen
   // The daily archive changes only after a market close, but its published
   // index should still be checked by the same site-wide deployment heartbeat.
   const freshnessTime = lastSourceAt ?? generatedAt;
-  const delayed = cadence !== "rebounds" && cadence !== "sector-history" && cadence !== "turnover-korea" && cadence !== "turnover-history" && cadence !== "investors" && Boolean(freshnessTime && now - new Date(freshnessTime).getTime() > 20 * 60_000);
+  const delayed = cadence !== "credit" && cadence !== "rebounds" && cadence !== "sector-history" && cadence !== "turnover-korea" && cadence !== "turnover-history" && cadence !== "investors" && Boolean(freshnessTime && now - new Date(freshnessTime).getTime() > 20 * 60_000);
 
   return (
     <>

@@ -16,6 +16,7 @@ const MARKETS: { key: Market; label: string }[] = [
 ];
 const trillion = (millions: number) => `${(millions / 1_000_000).toFixed(3)}조원`;
 const CREDIT_SOURCE = "https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000070";
+const CREDIT_POLL_MINUTES = 30;
 const LAST_ARCHIVE_YEAR = 2023;
 type CreditPeriod = Period | `since${number}`;
 
@@ -34,7 +35,7 @@ function periodHistory(history: CreditPoint[], days: CreditPeriod): CreditPoint[
 }
 
 export function CreditBalancePage() {
-  const { data, error, loading, refreshing, lastCheckedAt, lastSourceAt, refresh } = usePollingData(getCreditData, 300_000);
+  const { data, error, loading, refreshing, lastCheckedAt, lastSourceAt, refresh } = usePollingData(getCreditData, CREDIT_POLL_MINUTES * 60_000);
   const [market, setMarket] = useState<Market>("total");
   const [period, setPeriod] = useState<CreditPeriod>(90);
   const periodLabel = typeof period === "string" ? `${period.slice(5)}년~` : `${period}일`;
@@ -61,7 +62,7 @@ export function CreditBalancePage() {
     {data && latest && <>
       <section className="semiPanel" aria-label="신용잔고 공표 안내">
         <div className="semiPanelHeading"><h2>자료 기준일 · {latest.date}</h2>
-          <p>금융투자협회가 거래일 이후 공표한 자료를 자동 수집합니다. 페이지를 열어 두면 5분마다 새로 저장된 자료를 확인합니다.</p></div>
+          <p>금융투자협회가 거래일 이후 공표한 자료를 자동 수집합니다. 페이지를 열어 두면 {CREDIT_POLL_MINUTES}분마다 새로 저장된 자료를 확인합니다.</p></div>
       </section>
       <div className="semiSummaryStrip creditSummaryStrip">{MARKETS.map(({ key, label }) => <button key={key} type="button"
         className={market === key ? "active" : ""} onClick={() => setMarket(key)} aria-pressed={market === key}>
