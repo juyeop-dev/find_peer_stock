@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2011-10-27",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "004020.KS",
+      "name": "현대제철",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 102500,
+      "low": 93300,
+      "change_pct": 9.98,
+      "rebound_pct": 9.86066452304395,
+      "market_cap": 8744733687500,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-10-27",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "042660.KS",
+      "name": "대우조선해양",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 27800,
+      "low": 25400,
+      "change_pct": 9.66,
+      "rebound_pct": 9.4488188976378,
+      "market_cap": 5320663072400,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-10-27",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "010130.KS",
+      "name": "고려아연",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 354000,
+      "low": 326000,
+      "change_pct": 5.51,
+      "rebound_pct": 8.588957055214719,
+      "market_cap": 6679980000000,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-10-27",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "011170.KS",
+      "name": "호남석유",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 318000,
+      "low": 293500,
+      "change_pct": 10.99,
+      "rebound_pct": 8.347529812606469,
+      "market_cap": 10131480000000,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-10-27",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "003670.KQ",
+      "name": "포스코켐텍",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 203000,
+      "low": 190700,
+      "change_pct": 6.56,
+      "rebound_pct": 6.44992134242266,
+      "market_cap": 1199121000000,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-10-27",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "046890.KQ",
+      "name": "서울반도체",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 22650,
+      "low": 21400,
+      "change_pct": 7.35,
+      "rebound_pct": 5.841121495327095,
+      "market_cap": 1320617310000,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-10-27",
+      "sector": "미분류",
+      "industry": "미분류"
+    }
+  ],
+  "source_metadata": {
+    "provider": "KRX daily data via FinanceData/marcap",
+    "fetched_at": "2026-12-05T15:18:50.023379+00:00",
+    "reconstructed_at": "2026-12-05T15:24:12.571203+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 1961,
+    "common_symbols_by_board": {
+      "KOSPI": 788,
+      "KOSDAQ": 1022
+    },
+    "excluded": {
+      "declining": 17,
+      "below_rebound": 40,
+      "unsupported_listing": 151,
+      "below_market_cap": 1699,
+      "no_trading": 48
+    },
+    "latest_session_by_board": {
+      "KOSPI": "2011-10-27",
+      "KOSDAQ": "2011-10-27"
+    },
+    "source_revision": "eeed0817d1478597b738a3a6149c170ec7e3f4cb",
+    "source_sha256": "f0b06750856c0f31583833128517f0457e47cdd1256ad69f6231343881ea0269",
+    "price_basis": "Unadjusted KRX Low and Close from the same daily source row",
+    "market_cap_basis": "Dated KRX Marcap in KRW; verified against Close * Stocks",
+    "listing_basis": "Dated KOSPI/KOSDAQ common share codes ending in 0; includes historical delistings",
+    "note": "KRX 당시 상장 종목의 당일 저가·종가·시가총액으로 복원한 기록입니다. 현재 시총이나 분할 조정 가격을 소급 적용하지 않습니다."
+  },
+  "sources": [
+    {
+      "label": "KRX daily data via FinanceData/marcap",
+      "url": "https://github.com/FinanceData/marcap"
+    },
+    {
+      "label": "2011년 고정 버전 원본",
+      "url": "https://raw.githubusercontent.com/FinanceData/marcap/eeed0817d1478597b738a3a6149c170ec7e3f4cb/data/marcap-2011.parquet"
+    }
+  ]
+}

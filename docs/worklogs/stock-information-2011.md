@@ -1,0 +1,10 @@
+# 2011년 데이터 확장
+
+- 국내 주식 원본 487,308행에서 248거래일의 거래대금·반등·섹터 자료를 구성했다. 업종은 현재 분류와 당시 종목 코드가 일치하는 종목에 한해 연결했다. 신고가는 당시 거래가 확인된 종목과 네이버 수정 일봉을 대조해 거래일별 최소 1,265종목을 검증했다. [당시 KRX 원본](https://github.com/FinanceData/marcap/blob/eeed0817d1478597b738a3a6149c170ec7e3f4cb/data/marcap-2011.parquet)
+- 확인한 거래일은 한국 248일, 미국 252일, 일본 245일, 중국 244일, 대만 247일, 유럽 257일이다. 해외 거래대금은 확인 가능한 종목의 당시 일봉 종가와 거래량으로 계산한 추정치다. 유럽은 같은 날짜의 ECB·연준 환율로 환산했다. 유럽 8월 26일과 9월 27일은 일부 거래소의 일봉 제공 종목 수가 적어 해당 순위의 범위를 제한했다. [상하이거래소 2011년 휴장 기록](https://english.sse.com.cn/news/newsrelease/c/4947154.shtml) · [대만증권거래소 연간 통계](https://wwwc.twse.com.tw/downloads/zh/about/company/factbook/2012/0.0102.htm) · [ECB 환율](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml)
+- 거래대금 산정에 사용한 해외 일봉은 미국 2,241종목, 일본 2,549종목, 중국 2,156종목, 대만 1,259종목, 유럽 1,794종목이다. 신고가는 월봉과 수정 일봉의 가격 기준을 대조할 수 있는 종목 범위에서 산정했다. [Yahoo Finance 과거 시세](https://finance.yahoo.com/) · [TradingView 차트](https://www.tradingview.com/chart/)
+- 코스피와 코스닥의 일별 수급과 같은 날짜 지수를 248거래일 대조했다. 코스닥 1월 13·14·17·20일은 제공처의 순매수 합계가 맞지 않아 제공 금액을 보존하고 화면에 경고를 표시했다. 기존 신용잔고 249보고일은 FreeSIS 미러의 같은 날짜 원본과 일치했다. [Npay 증권 수급](https://stock.naver.com/market/stock/kr/trend/foreigner) · [FreeSIS 원본 미러](https://github.com/HighRiskLowYield/tscs-korea-tracker/blob/09dad08fce5b48e24d1785ae96b841564924b6ba/kofia_credit_components_daily.csv)
+- SEC에서 확보한 2011년 확정 실적 9,423건 중 종목 정보가 연결된 2,125종목의 9,401건을 반영했다. 코스피 리플레이 일봉 248개와 금 선물 232개를 추가했다. 금 선물 원본의 시가·고가·저가·종가 범위가 일치하지 않은 20개 일봉은 검증 기록에 남겼다. [SEC EDGAR 공시 API](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) · [금 선물 일봉](https://finance.yahoo.com/quote/GC%3DF/history/)
+- 차트에 적용한 일봉은 기존 가격 조정 기준과 겹치는 관측값을 대조했다. 2011년 가격 관측값 1,758,942개를 확인했고 25,168종목의 2012년 이후 가격과 25,165종목의 2012년 이후 실적이 기존 자료와 일치했다. 삼성전자와 SK하이닉스 248일, 애플 252일, TSMC 247일을 확인했다. TSMC 종가는 대만증권거래소 월별 원본과 Yahoo Finance 일봉을 대조했다. [TSMC 대만증권거래소 원본 예시](https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20110101&stockNo=2330&response=json)
+
+국내 수급 운영 API 버전은 `5b3bb614-ab03-433d-8a2f-7688d9b87bc0`다. 1월 3일, 1월 13일, 6월 30일, 12월 29일 수급과 지수가 보관한 Npay 증권 원본과 일치했다.

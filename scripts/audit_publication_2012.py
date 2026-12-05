@@ -1,4 +1,4 @@
-"""Compare the available 2012 release with its canonical records."""
+"""Compare a historical release with its canonical records."""
 import argparse
 from datetime import date, timedelta
 from pathlib import Path
@@ -9,12 +9,13 @@ from publication_readers import load, load_published_sector_day
 from stock_chart_history import ROOT
 
 
-def audit(public):
+def audit(public, year=2012):
+    prefix = f"{year}-"
     source = ROOT / "data"
-    audit_root = source / "information-audit/2012"
-    calendar = load(source / "market-closures/2012.json")
-    weekdays = {str(day) for offset in range(366)
-                if (day := date(2012, 1, 1) + timedelta(days=offset)).weekday() < 5}
+    audit_root = source / f"information-audit/{year}"
+    calendar = load(source / f"market-closures/{year}.json")
+    weekdays = {str(day) for offset in range((date(year + 1, 1, 1) - date(year, 1, 1)).days)
+                if (day := date(year, 1, 1) + timedelta(days=offset)).weekday() < 5}
     calendars = {row["market"]: (weekdays | row.get("additional_open_dates", {}).keys()) - row["dates"].keys()
                  for row in calendar["markets"]}
     korea = calendars["korea"]
@@ -26,9 +27,9 @@ def audit(public):
         index = load(public / kind / "index.json")["reports"]
         counts = {}
         for market, official in calendars.items():
-            indexed = {item["date"] for item in index if item["market"] == market and item["date"].startswith("2012-")}
+            indexed = {item["date"] for item in index if item["market"] == market and item["date"].startswith(prefix)}
             canonical_root = source / kind / "reports" / market
-            pattern = "2012_*/*.json" if kind == "turnover" else "2012-*.json"
+            pattern = f"{year}_*/*.json" if kind == "turnover" else f"{year}-*.json"
             if not indexed and not any(canonical_root.glob(pattern)):
                 continue
             assert indexed == official, (kind, market, sorted(indexed ^ official))
@@ -45,6 +46,8 @@ def audit(public):
                 for before, after in zip(original["entries"], published["entries"], strict=True):
                     assert all(before.get(key) == after.get(key) for key in fields), (kind, market, day, before["ticker"])
         assert counts.get("korea") == len(korea), (kind, counts)
+        if year == 2011:
+            assert set(counts) == set(calendars), (kind, counts)
         result[kind] = counts
 
     for day in korea:
@@ -59,7 +62,7 @@ def audit(public):
     for kind in ("investors", "credit"):
         canonical = load(source / kind / "index.json")["history"]
         assert canonical == load(public / kind / "index.json")["history"], kind
-        selected = {row["date"] for row in canonical if row["date"].startswith("2012-")}
+        selected = {row["date"] for row in canonical if row["date"].startswith(prefix)}
         if kind == "investors":
             assert selected == korea
         else:
@@ -69,12 +72,12 @@ def audit(public):
     listings, periods = 0, 0
     for path in sorted((source / "stock-information").glob("[0-9a-f].json.gz")):
         for ticker, row in load(path).items():
-            original = [entry for entry in row["financials"] if entry["period_end"].startswith("2012-")]
+            original = [entry for entry in row["financials"] if entry["period_end"].startswith(prefix)]
             if not original:
                 continue
             name = quote(ticker, safe="").replace("%", "~")
             exposed = load(public / "stock-information" / f"{name}.json")
-            assert original == [entry for entry in exposed["financials"] if entry["period_end"].startswith("2012-")], ticker
+            assert original == [entry for entry in exposed["financials"] if entry["period_end"].startswith(prefix)], ticker
             listings += 1
             periods += len(original)
     financials = load(audit_root / "sec-applied.json")
@@ -83,22 +86,22 @@ def audit(public):
     updated, prices = 0, 0
     for path in sorted((source / "stock-history").glob("[0-9a-f].json.gz")):
         for ticker, row in load(path).items():
-            if not row.get("historical_2012_extension"):
+            if not row.get(f"historical_{year}_extension"):
                 continue
-            original = [point for point in row["prices"] if point[0].startswith("2012-")]
+            original = [point for point in row["prices"] if point[0].startswith(prefix)]
             name = quote(ticker, safe="").replace("%", "~")
             exposed = load(public / "stock-history" / f"{name}.json")
-            assert original == [point for point in exposed["prices"] if point[0].startswith("2012-")], ticker
+            assert original == [point for point in exposed["prices"] if point[0].startswith(prefix)], ticker
             prices += len(original)
             updated += 1
     assert updated > 0
-    result["prices"] = {"updated_listings": updated, "published_2012_observations": prices}
+    result["prices"] = {"updated_listings": updated, "published_observations": prices}
     replay = load(public / "chart-replay/markets.json")["markets"]
     assert replay == load(source / "chart-replay/markets.json")["markets"]
     kospi = next(row for row in replay if row["ticker"] == "^KS11")
-    assert {row["date"] for row in kospi["bars"] if row["date"].startswith("2012-")} == korea
+    assert {row["date"] for row in kospi["bars"] if row["date"].startswith(prefix)} == korea
     gold = next(row for row in replay if row["ticker"] == "GC=F")
-    gold_count = sum(row["date"].startswith("2012-") for row in gold["bars"])
+    gold_count = sum(row["date"].startswith(prefix) for row in gold["bars"])
     assert gold_count >= load(audit_root / "replay.json")["GC=F"]["observations"]
     result["replay"] = {"^KS11": len(korea), "GC=F": gold_count}
     print(result, flush=True)
@@ -107,4 +110,6 @@ def audit(public):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public", type=Path, default=ROOT / "frontend/public/data")
-    audit(parser.parse_args().public)
+    parser.add_argument("--year", type=int, choices=(2011, 2012), default=2012)
+    args = parser.parse_args()
+    audit(args.public, args.year)

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2011-05-26",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "011170.KS",
+      "name": "호남석유",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 379500,
+      "low": 347500,
+      "change_pct": 4.26,
+      "rebound_pct": 9.208633093525176,
+      "market_cap": 12090870000000,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-05-26",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "009830.KS",
+      "name": "한화케미칼",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 43200,
+      "low": 39900,
+      "change_pct": 3.6,
+      "rebound_pct": 8.270676691729317,
+      "market_cap": 6060247675200,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-05-26",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "006400.KS",
+      "name": "삼성SDI",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 201000,
+      "low": 186000,
+      "change_pct": 9.24,
+      "rebound_pct": 8.064516129032251,
+      "market_cap": 9157226541000,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-05-26",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "056190.KQ",
+      "name": "에스에프에이",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 60500,
+      "low": 57000,
+      "change_pct": 7.46,
+      "rebound_pct": 6.140350877192979,
+      "market_cap": 1086239990000,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-05-26",
+      "sector": "미분류",
+      "industry": "미분류"
+    }
+  ],
+  "source_metadata": {
+    "provider": "KRX daily data via FinanceData/marcap",
+    "fetched_at": "2026-12-05T15:18:50.023379+00:00",
+    "reconstructed_at": "2026-12-05T15:24:12.571203+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 1951,
+    "common_symbols_by_board": {
+      "KOSPI": 778,
+      "KOSDAQ": 1022
+    },
+    "excluded": {
+      "below_rebound": 54,
+      "declining": 9,
+      "unsupported_listing": 151,
+      "no_trading": 49,
+      "below_market_cap": 1684
+    },
+    "latest_session_by_board": {
+      "KOSPI": "2011-05-26",
+      "KOSDAQ": "2011-05-26"
+    },
+    "source_revision": "eeed0817d1478597b738a3a6149c170ec7e3f4cb",
+    "source_sha256": "f0b06750856c0f31583833128517f0457e47cdd1256ad69f6231343881ea0269",
+    "price_basis": "Unadjusted KRX Low and Close from the same daily source row",
+    "market_cap_basis": "Dated KRX Marcap in KRW; verified against Close * Stocks",
+    "listing_basis": "Dated KOSPI/KOSDAQ common share codes ending in 0; includes historical delistings",
+    "note": "KRX 당시 상장 종목의 당일 저가·종가·시가총액으로 복원한 기록입니다. 현재 시총이나 분할 조정 가격을 소급 적용하지 않습니다."
+  },
+  "sources": [
+    {
+      "label": "KRX daily data via FinanceData/marcap",
+      "url": "https://github.com/FinanceData/marcap"
+    },
+    {
+      "label": "2011년 고정 버전 원본",
+      "url": "https://raw.githubusercontent.com/FinanceData/marcap/eeed0817d1478597b738a3a6149c170ec7e3f4cb/data/marcap-2011.parquet"
+    }
+  ]
+}

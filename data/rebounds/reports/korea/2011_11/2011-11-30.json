@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2011-11-30",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "053800.KQ",
+      "name": "안철수연구소",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 115300,
+      "low": 101500,
+      "change_pct": 14.96,
+      "rebound_pct": 13.596059113300484,
+      "market_cap": 1154597481500,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-11-30",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "078160.KQ",
+      "name": "메디포스트",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 156700,
+      "low": 145600,
+      "change_pct": 6.38,
+      "rebound_pct": 7.623626373626369,
+      "market_cap": 1119786191700,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-11-30",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "068270.KQ",
+      "name": "셀트리온",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 36400,
+      "low": 34100,
+      "change_pct": 6.12,
+      "rebound_pct": 6.74486803519061,
+      "market_cap": 4241433232400,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-11-30",
+      "sector": "미분류",
+      "industry": "미분류"
+    }
+  ],
+  "source_metadata": {
+    "provider": "KRX daily data via FinanceData/marcap",
+    "fetched_at": "2026-12-05T15:18:50.023379+00:00",
+    "reconstructed_at": "2026-12-05T15:24:12.571203+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 1966,
+    "common_symbols_by_board": {
+      "KOSPI": 788,
+      "KOSDAQ": 1027
+    },
+    "excluded": {
+      "declining": 36,
+      "below_rebound": 24,
+      "unsupported_listing": 151,
+      "below_market_cap": 1704,
+      "no_trading": 48
+    },
+    "latest_session_by_board": {
+      "KOSPI": "2011-11-30",
+      "KOSDAQ": "2011-11-30"
+    },
+    "source_revision": "eeed0817d1478597b738a3a6149c170ec7e3f4cb",
+    "source_sha256": "f0b06750856c0f31583833128517f0457e47cdd1256ad69f6231343881ea0269",
+    "price_basis": "Unadjusted KRX Low and Close from the same daily source row",
+    "market_cap_basis": "Dated KRX Marcap in KRW; verified against Close * Stocks",
+    "listing_basis": "Dated KOSPI/KOSDAQ common share codes ending in 0; includes historical delistings",
+    "note": "KRX 당시 상장 종목의 당일 저가·종가·시가총액으로 복원한 기록입니다. 현재 시총이나 분할 조정 가격을 소급 적용하지 않습니다."
+  },
+  "sources": [
+    {
+      "label": "KRX daily data via FinanceData/marcap",
+      "url": "https://github.com/FinanceData/marcap"
+    },
+    {
+      "label": "2011년 고정 버전 원본",
+      "url": "https://raw.githubusercontent.com/FinanceData/marcap/eeed0817d1478597b738a3a6149c170ec7e3f4cb/data/marcap-2011.parquet"
+    }
+  ]
+}

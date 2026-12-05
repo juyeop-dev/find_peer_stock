@@ -19,8 +19,9 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "data/chart-replay/markets.json"
 PUBLIC = ROOT / "frontend/public/data/chart-replay/markets.json"
-START = "2012-01-01"
-FIRST_KOSPI_SESSION = "2012-01-02"
+START = "2011-01-01"
+FIRST_KOSPI_SESSION = "2011-01-03"
+GOLD_REFRESH_START = "2012-01-01"
 SYMBOLS = [("^KS11", "코스피", "Asia/Seoul"), ("GC=F", "금 선물 (연속)", "America/New_York")]
 
 
@@ -76,13 +77,35 @@ def collect_kospi() -> dict:
 
 
 def collect(ticker: str, name: str, zone: str) -> dict:
-    start = datetime.fromisoformat(f"{START}T00:00:00+00:00")
+    start = datetime.fromisoformat(f"{GOLD_REFRESH_START}T00:00:00+00:00")
     query = urllib.parse.urlencode({"period1": int(start.timestamp()), "period2": int(datetime.now(timezone.utc).timestamp()), "interval": "1d"})
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker, safe='')}?{query}"
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 StockPeer", "Accept": "application/json"})
     with urllib.request.urlopen(request, timeout=45) as response:
         payload = json.load(response)
     return parse_yahoo_replay(payload, ticker, name, zone, url)
+
+
+def retain_gold_prefix(latest: dict) -> dict:
+    if not SNAPSHOT.exists():
+        return latest
+    snapshot = json.loads(SNAPSHOT.read_bytes())
+    previous = next((row for row in snapshot["markets"] if row["ticker"] == latest["ticker"]), None)
+    if previous is None:
+        return latest
+    first_new_day = latest["bars"][0]["date"]
+    prefix = [row for row in previous["bars"] if row["date"] < first_new_day]
+    if not prefix:
+        return latest
+    old_bars = {row["date"]: row for row in previous["bars"]}
+    overlap = [row for row in latest["bars"] if row["date"] in old_bars][:20]
+    fields = ("open", "high", "low", "close", "adjusted_close")
+    if previous["currency"] != latest["currency"] or len(overlap) < 3 or any(
+        not math.isclose(row[key], old_bars[row["date"]][key], rel_tol=1e-5, abs_tol=.005)
+        for row in overlap for key in fields
+    ):
+        raise ValueError("Previously verified gold history and Yahoo refresh use different price bases")
+    return {**latest, "bars": prefix + latest["bars"]}
 
 
 def parse_yahoo_replay(payload: dict, ticker: str, name: str, zone: str, url: str) -> dict:
@@ -121,7 +144,7 @@ def main():
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
     if not args.publish:
-        markets = [collect_kospi(), collect(*SYMBOLS[1])]
+        markets = [collect_kospi(), retain_gold_prefix(collect(*SYMBOLS[1]))]
         snapshot = {"schema_version": 1, "fetched_at": datetime.now(timezone.utc).isoformat(), "markets": markets}
         SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
         temporary = SNAPSHOT.with_suffix(".tmp")

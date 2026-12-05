@@ -24,7 +24,7 @@ jobs:
       group: prepared-stock-snapshots-${{ github.ref }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -60,6 +60,8 @@ jobs:
         run: npm run build
       - name: Copy SPA fallback
         run: cp frontend/dist/index.html frontend/dist/404.html
+      - name: Verify published 2011 histories
+        run: python scripts/audit_publication_2012.py --year 2011 --public frontend/dist/data
       - name: Verify published 2012 histories against committed sources
         run: python scripts/audit_publication_2012.py --public frontend/dist/data
       - name: Verify published 2013 histories against committed sources

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2011-04-25",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "042660.KS",
+      "name": "대우조선해양",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 44250,
+      "low": 40150,
+      "change_pct": 8.72,
+      "rebound_pct": 10.211706102117057,
+      "market_cap": 8469041041500,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-04-25",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "015750.KQ",
+      "name": "성우하이텍",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 25500,
+      "low": 23350,
+      "change_pct": 7.59,
+      "rebound_pct": 9.207708779443259,
+      "market_cap": 1020000000000,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-04-25",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "130960.KQ",
+      "name": "CJ E&M",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 42700,
+      "low": 40400,
+      "change_pct": 5.69,
+      "rebound_pct": 5.693069306930698,
+      "market_cap": 1619592382800,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-04-25",
+      "sector": "미분류",
+      "industry": "미분류"
+    },
+    {
+      "ticker": "035760.KQ",
+      "name": "CJ오쇼핑",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 233300,
+      "low": 221500,
+      "change_pct": 3.14,
+      "rebound_pct": 5.327313769751685,
+      "market_cap": 1446985624900,
+      "market_cap_currency": "KRW",
+      "market_cap_date": "2011-04-25",
+      "sector": "미분류",
+      "industry": "미분류"
+    }
+  ],
+  "source_metadata": {
+    "provider": "KRX daily data via FinanceData/marcap",
+    "fetched_at": "2026-12-05T15:18:50.023379+00:00",
+    "reconstructed_at": "2026-12-05T15:24:12.571203+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 1962,
+    "common_symbols_by_board": {
+      "KOSPI": 780,
+      "KOSDAQ": 1027
+    },
+    "excluded": {
+      "declining": 24,
+      "below_rebound": 42,
+      "unsupported_listing": 155,
+      "below_market_cap": 1672,
+      "no_trading": 65
+    },
+    "latest_session_by_board": {
+      "KOSPI": "2011-04-25",
+      "KOSDAQ": "2011-04-25"
+    },
+    "source_revision": "eeed0817d1478597b738a3a6149c170ec7e3f4cb",
+    "source_sha256": "f0b06750856c0f31583833128517f0457e47cdd1256ad69f6231343881ea0269",
+    "price_basis": "Unadjusted KRX Low and Close from the same daily source row",
+    "market_cap_basis": "Dated KRX Marcap in KRW; verified against Close * Stocks",
+    "listing_basis": "Dated KOSPI/KOSDAQ common share codes ending in 0; includes historical delistings",
+    "note": "KRX 당시 상장 종목의 당일 저가·종가·시가총액으로 복원한 기록입니다. 현재 시총이나 분할 조정 가격을 소급 적용하지 않습니다."
+  },
+  "sources": [
+    {
+      "label": "KRX daily data via FinanceData/marcap",
+      "url": "https://github.com/FinanceData/marcap"
+    },
+    {
+      "label": "2011년 고정 버전 원본",
+      "url": "https://raw.githubusercontent.com/FinanceData/marcap/eeed0817d1478597b738a3a6149c170ec7e3f4cb/data/marcap-2011.parquet"
+    }
+  ]
+}

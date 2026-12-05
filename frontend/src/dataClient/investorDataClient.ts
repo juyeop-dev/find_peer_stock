@@ -9,7 +9,7 @@ export interface InvestorDay {date: string; status: "closed" | "provisional"; fe
 export interface InvestorData {schema_version: 1; source: string; source_url: string; unit: "KRW"; trade_type: "KRX"; generated_at: string; latest_date: string; history: InvestorDay[]; source_fetched_at?: string}
 export const INVESTOR_LABELS: Record<InvestorKey,string> = {personal:"개인",foreign:"외국인",institution:"기관",other:"기타법인 등"};
 export const INVESTOR_MARKETS = [{key:"all",label:"전체"},{key:"KOSPI",label:"코스피"},{key:"KOSDAQ",label:"코스닥"}] as const;
-export const INVESTOR_START = "2012-01-01";
+export const INVESTOR_START = "2011-01-01";
 let cached: InvestorData | undefined, checked = 0;
 export const validInvestorDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 export function validateInvestorDay(row: InvestorDay): InvestorDay {
