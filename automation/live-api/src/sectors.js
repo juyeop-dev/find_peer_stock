@@ -9,6 +9,8 @@ export const sectorScanBody = () => ({
   range: [0, 6000],
 });
 const nonnegative = value => { const n = numeric(value); return n !== null && n >= 0 ? n : null; };
+// KRX KIND confirms GRT is a KOSDAQ listing. TradingView omits its index list.
+const verifiedBoardsWithoutIndexes = { "900290": "KOSDAQ" };
 
 export function sectorSnapshot(payload, now = new Date()) {
   if (!Array.isArray(payload?.data) || !Number.isInteger(payload.totalCount) || payload.totalCount < 1 || payload.data.length !== payload.totalCount) {
@@ -25,7 +27,8 @@ export function sectorSnapshot(payload, now = new Date()) {
     const indexes = Array.isArray(row.indexes) ? row.indexes : [];
     const boards = ["KOSPI", "KOSDAQ"].filter(board => indexes.some(index => index?.proname === `KRX:${board}`));
     if (boards.length > 1) throw new Error("종목의 시장 구분이 서로 충돌합니다.");
-    if (!boards.length) { excluded.unsupported_listing++; continue; }
+    const board = boards[0] ?? (indexes.length === 0 ? verifiedBoardsWithoutIndexes[row.name] : undefined);
+    if (!board) { excluded.unsupported_listing++; continue; }
     if (row.currency !== "KRW") { excluded.other_currency++; continue; }
     const price = numeric(row.close), time = numeric(row.time);
     if (!(price > 0) || !(time > 0)) { excluded.missing_price++; continue; }
@@ -34,11 +37,12 @@ export function sectorSnapshot(payload, now = new Date()) {
     const date = localDay(time * 1000, "Asia/Seoul");
     if (date > localDay(now.getTime(), "Asia/Seoul")) throw new Error("미래 거래일이 반환됐습니다.");
     const change = numeric(row.change);
+    const ticker = `${row.name}.${board === "KOSPI" ? "KS" : "KQ"}`;
     stocks.push({
-      ticker: `${row.name}.${boards[0] === "KOSPI" ? "KS" : "KQ"}`, code: row.name,
-      name: koreanCompanyNames.names[`${row.name}.${boards[0] === "KOSPI" ? "KS" : "KQ"}`]
+      ticker, code: row.name,
+      name: koreanCompanyNames.names[ticker]
         ?? (typeof row.description === "string" && row.description.trim() ? row.description.replace(/보통주$/, "").trim() : row.name),
-      exchange: boards[0], sector: typeof row.sector === "string" && row.sector.trim() ? row.sector : "Unclassified",
+      exchange: board, sector: typeof row.sector === "string" && row.sector.trim() ? row.sector : "Unclassified",
       industry: typeof row.industry === "string" && row.industry.trim() ? row.industry : "Unclassified",
       currency: "KRW", price, change_pct: change, turnover: nonnegative(row["Value.Traded"]), market_cap: nonnegative(row.market_cap_basic), date,
       returns: { day: change, week: numeric(row["Perf.W"]), month: numeric(row["Perf.1M"]), quarter: numeric(row["Perf.3M"]), year: numeric(row["Perf.Y"]) },

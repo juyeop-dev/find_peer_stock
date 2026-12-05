@@ -19,6 +19,20 @@ test("KRW native units, listing identity and zero returns survive sector collect
   assert.equal(data.stocks[0].ticker, "000660.KQ"); assert.equal(data.stocks[0].turnover, null); assert.equal(data.stocks[0].returns.week, null);
   assert.equal(data.date, "2026-10-19"); assert.equal(data.stale_count, 0);
 });
+test("GRT uses its verified KOSDAQ board when TradingView omits index memberships", () => {
+  const grt = row({ name: "900290", description: "그레이트리치과기유한공사", indexes: null });
+  const data = sectorSnapshot(payload(row(), grt), now);
+  assert.deepEqual(data.stocks.map(({ ticker, name, exchange }) => ({ ticker, name, exchange })), [
+    { ticker: "005930.KS", name: "삼성전자", exchange: "KOSPI" },
+    { ticker: "900290.KQ", name: "GRT", exchange: "KOSDAQ" },
+  ]);
+  assert.equal(data.excluded.unsupported_listing, 0);
+});
+test("an explicit unsupported board is still excluded for GRT", () => {
+  const data = sectorSnapshot(payload(row(), row({ name: "900290", indexes: [{ proname: "KRX:KONEX" }] })), now);
+  assert.equal(data.stocks.length, 1);
+  assert.equal(data.excluded.unsupported_listing, 1);
+});
 test("old bars are identifiable and non-equities, non-KRX, non-KRW and unknown boards cannot enter totals", () => {
   const data = sectorSnapshot(payload(row(), row({ name: "000660", time: Date.parse("2026-10-16T00:00:00Z") / 1000 }), row({ name: "123456", subtype: "preferred" }), row({ name: "123457", currency: "USD" }), row({ name: "123458", indexes: [] }), row({ name: "123459", close: null })), now);
   assert.equal(data.stocks.length, 2); assert.equal(data.stale_count, 1);
