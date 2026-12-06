@@ -158,6 +158,7 @@ function InteractiveStockPlot({ series, indicators, anchorDates, title, unit, st
   const [width, setWidth] = useState(900), [window, setWindow] = useState<[number, number] | null>(null);
   const [hovered, setHovered] = useState<number | null>(null), [cursor, setCursor] = useState<Anchor | null>(null);
   const [draft, setDraft] = useState<Anchor | null>(null), [selected, setSelected] = useState<string | null>(null);
+  const [editingDrawing, setEditingDrawing] = useState(false);
   const [referenceDate, setReferenceDate] = useState<string | null>(null), [pickingReference, setPickingReference] = useState(false);
   const [drawings, setDrawings] = useState<ChartDrawing[]>(() => { try { return parseDrawings(localStorage.getItem(storageKey)); } catch { return []; } });
   const [undo, setUndo] = useState<ChartDrawing[][]>([]), [storageError, setStorageError] = useState(false);
@@ -178,6 +179,9 @@ function InteractiveStockPlot({ series, indicators, anchorDates, title, unit, st
   const y = (value: number) => top + (high - value) / (high - low) * plotHeight;
   const formatted = (value: number) => scale === "percent" ? `${value >= 0 ? "+" : ""}${value.toFixed(2)}%` : new Intl.NumberFormat("ko-KR", { maximumFractionDigits: Math.abs(value) < .01 ? 6 : Math.abs(value) < 1 ? 4 : 2, notation: Math.abs(value) >= 1e8 ? "compact" : "standard" }).format(value) + (unit === "원" ? "원" : ` ${unit}`);
   const active = Math.max(range[0], Math.min(range[1], hovered ?? range[1]));
+  const positioningDrawing = tool !== "move" || editingDrawing;
+  const showTooltip = !positioningDrawing && hovered !== null;
+  const drawingPosition = positioningDrawing && hovered !== null ? cursor : null;
   const selectedTrend = drawings.find(d => d.id === selected && d.type === "trend");
   const defaultChannel = { offset: Number(((high - low) * .15).toPrecision(6)), visible: false, middle: false };
   const selectedChannel = selectedTrend?.channel ?? defaultChannel;
@@ -208,7 +212,7 @@ function InteractiveStockPlot({ series, indicators, anchorDates, title, unit, st
     try { localStorage.setItem(storageKey, JSON.stringify(drawings)); setStorageError(false); }
     catch { setStorageError(true); }
   }, [drawings, storageKey]);
-  useEffect(() => { setDraft(null); drag.current = null; if (tool !== "move") setPickingReference(false); }, [tool]);
+  useEffect(() => { setDraft(null); drag.current = null; setEditingDrawing(false); if (tool !== "move") setPickingReference(false); }, [tool]);
   useEffect(() => {
     const node = svg.current; if (!node) return;
     const wheel = (event: WheelEvent) => {
@@ -220,14 +224,14 @@ function InteractiveStockPlot({ series, indicators, anchorDates, title, unit, st
     node.addEventListener("wheel", wheel, { passive: false }); return () => node.removeEventListener("wheel", wheel);
   }, [count, left, plotWidth]);
   useLayoutEffect(() => {
-    if (!container.current || !tooltip.current || !svg.current || !count) return;
+    if (!showTooltip || !container.current || !tooltip.current || !svg.current || !count) return;
     const target = series[0]?.points[active];
     if (!target) return;
     const matrix = svg.current.getScreenCTM(); if (!matrix) return;
     const position = new DOMPoint(x(target.date), y(target.value)).matrixTransform(matrix), bounds = container.current.getBoundingClientRect();
     setTooltipPosition({ left: Math.max(6, Math.min(container.current.clientWidth - tooltip.current.offsetWidth - 6, position.x - bounds.left - tooltip.current.offsetWidth / 2)), top: Math.max(0, Math.min(container.current.clientHeight - tooltip.current.offsetHeight - 6, position.y - bounds.top + 12)) });
-  }, [active, count, width, first, last, series, bottom, referenceDate]);
-  function cancel() { setDraft(null); setSelected(null); setPickingReference(false); if (drag.current?.drawing) setDrawings(drag.current.original); drag.current = null; onToolChange("move"); }
+  }, [showTooltip, active, count, width, first, last, series, bottom, referenceDate]);
+  function cancel() { setDraft(null); setSelected(null); setPickingReference(false); setEditingDrawing(false); if (drag.current?.drawing) setDrawings(drag.current.original); drag.current = null; onToolChange("move"); }
   const visibleDrawings = hideDrawings ? [] : drawings.filter(d => d.scale === scale && !d.hidden);
   const preview: ChartDrawing | null = draft && cursor ? { id: "draft", type: tool === "channel" || tool === "move" ? "trend" : tool, scale, start: draft, end: cursor, color, width: strokeWidth, dashed: true, ...(tool === "channel" ? { channel: { offset: defaultChannel.offset, visible: true, middle: true } } : {}) } : null;
   function drawLine(drawing: ChartDrawing) {
@@ -284,7 +288,7 @@ function InteractiveStockPlot({ series, indicators, anchorDates, title, unit, st
           const point = row.points.find(p => p.date === dates[active]);
           return <span key={row.ticker}><i style={{ background: row.color }} /><strong>{row.name}</strong><small>{point ? formatted(point.value) : "해당일 기록 없음"}</small></span>;
         })}</div>
-        <svg ref={svg} viewBox={`0 0 ${width} ${height}`} tabIndex={0} data-tool={pickingReference ? "reference" : tool} aria-label="주가 차트. 방향키로 날짜 이동, Enter로 기준점 고정, 더하기와 빼기로 확대·축소, Home과 End로 처음과 끝 조회" aria-describedby={tooltipId} style={{ cursor: tool === "move" && !pickingReference ? "grab" : "crosshair", height }}
+        <svg ref={svg} viewBox={`0 0 ${width} ${height}`} tabIndex={0} data-tool={pickingReference ? "reference" : tool} aria-label="주가 차트. 방향키로 날짜 이동, Enter로 기준점 고정, 더하기와 빼기로 확대·축소, Home과 End로 처음과 끝 조회" aria-describedby={showTooltip ? tooltipId : undefined} style={{ cursor: tool === "move" && !pickingReference ? "grab" : "crosshair", height }}
           onDoubleClick={reset} onPointerLeave={event => { if (!drag.current && event.pointerType !== "touch") { setHovered(null); setCursor(null); } }}
           onFocus={() => setHovered(range[1])} onBlur={() => { if (!drag.current) setHovered(null); }}
           onKeyDown={event => {
@@ -301,18 +305,25 @@ function InteractiveStockPlot({ series, indicators, anchorDates, title, unit, st
             const drawing = tool === "move" && !pickingReference ? drawings.find(d => d.id === target.dataset.drawing) : undefined;
             event.currentTarget.focus();
             if (tool !== "move") {
+              setCursor(position);
+              setHovered(nearestDate(dates, position.date));
               const twoPoints = tool !== "horizontal" && tool !== "vertical";
-              if (twoPoints && !draft) { setDraft(position); setCursor(position); return; }
+              if (twoPoints && !draft) { setDraft(position); return; }
               const start = draft ?? position;
               if (twoPoints && start.date === position.date) return;
               const id = crypto.randomUUID();
               save([...drawings, { id, type: tool === "channel" ? "trend" : tool, scale, start, end: position, color, width: strokeWidth, dashed, ...(tool === "channel" ? { channel: { offset: defaultChannel.offset, visible: true, middle: true } } : {}) }]); setDraft(null);
-              if (twoPoints) { setSelected(id); onToolChange("move"); }
+              if (twoPoints) { setSelected(id); setHovered(null); onToolChange("move"); }
               return;
             }
             setSelected(drawing?.id ?? null);
             if (drawing?.locked) return;
             drag.current = { x: event.clientX, range, anchor: position, drawing, endpoint: target.dataset.endpoint as "start" | "end" | undefined, channel: target.dataset.channel as "parallel" | "middle" | undefined, original: drawings, moved: false };
+            if (drawing) {
+              setEditingDrawing(true);
+              setCursor(position);
+              setHovered(nearestDate(dates, position.date));
+            }
             event.currentTarget.setPointerCapture(event.pointerId);
           }}
           onPointerMove={event => {
@@ -334,8 +345,23 @@ function InteractiveStockPlot({ series, indicators, anchorDates, title, unit, st
               setWindow(clampWindow(current.range[0] + shift, current.range[1] + shift, count));
             }
           }}
-          onPointerUp={event => { const current = drag.current; if (current?.drawing && current.moved) { setUndo(stack => [...stack.slice(-29), current.original]); setRedo([]); } if (current && !current.drawing && !current.moved) { if (!referenceDate || pickingReference) setReferenceDate(current.anchor.date); setPickingReference(false); setHovered(nearestDate(dates, current.anchor.date)); } drag.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}
-          onPointerCancel={() => { if (drag.current?.drawing) setDrawings(drag.current.original); drag.current = null; setDraft(null); }}>
+          onPointerUp={event => {
+            const current = drag.current;
+            if (current?.drawing && current.moved) {
+              setUndo(stack => [...stack.slice(-29), current.original]);
+              setRedo([]);
+              setHovered(null);
+            }
+            if (current && !current.drawing && !current.moved) {
+              if (!referenceDate || pickingReference) setReferenceDate(current.anchor.date);
+              setPickingReference(false);
+              setHovered(nearestDate(dates, current.anchor.date));
+            }
+            drag.current = null;
+            setEditingDrawing(false);
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => { if (drag.current?.drawing) setDrawings(drag.current.original); drag.current = null; setDraft(null); setEditingDrawing(false); }}>
           <defs><clipPath id={clipId}><rect x={left} y={top} width={plotWidth} height={plotHeight} /></clipPath></defs>
           {[0, .25, .5, .75, 1].map(part => <g key={part}>{grid && <line x1={left} x2={right} y1={top + part * plotHeight} y2={top + part * plotHeight} className="semiGridLine" />}<text x={left - 8} y={top + part * plotHeight + 4} textAnchor="end" className="semiAxisText">{formatted(high - part * (high - low))}</text></g>)}
           <g clipPath={`url(#${clipId})`}>
@@ -348,12 +374,13 @@ function InteractiveStockPlot({ series, indicators, anchorDates, title, unit, st
             {[...series, ...indicators].map((row, i) => { const points = row.points.filter(p => p.date >= first && p.date <= last), path = points.map((p, index) => `${index ? "L" : "M"}${x(p.date).toFixed(2)},${y(p.value).toFixed(2)}`).join(" "); return <g key={row.ticker}>{kind === "area" && i < series.length && points.length > 0 && <path d={`${path} L${x(points.at(-1)!.date)},${bottom} L${x(points[0].date)},${bottom} Z`} fill={row.color} fillOpacity={.1} className="chartAreaFill" />}<path data-series={row.ticker} d={path} className={i < series.length ? "semiLine chartPriceLine" : "chartAverageLine"} style={{ stroke: row.color }} /></g>; })}
             <line x1={x(dates[active])} x2={x(dates[active])} y1={top} y2={bottom} className="semiHoverLine" />
             {cursor && hovered !== null ? <line x1={left} x2={right} y1={y(cursor.value)} y2={y(cursor.value)} className="semiHoverLine" /> : null}
-            {series.map(row => { const point = row.points.find(p => p.date === dates[active]); return point ? <circle key={row.ticker} className="semiDot" cx={x(point.date)} cy={y(point.value)} r={4} style={{ fill: row.color }} /> : null; })}
+            {!positioningDrawing && series.map(row => { const point = row.points.find(p => p.date === dates[active]); return point ? <circle key={row.ticker} className="semiDot" cx={x(point.date)} cy={y(point.value)} r={4} style={{ fill: row.color }} /> : null; })}
             {visibleDrawings.map(drawLine)}{preview ? drawLine(preview) : null}
           </g>
           <text x={left} y={bottom + 24} className="semiAxisText">{first}</text><text x={right} y={bottom + 24} textAnchor="end" className="semiAxisText">{last}</text>
+          {drawingPosition && <text x={width / 2} y={bottom + 40} textAnchor="middle" className="chartDrawingCoordinates" pointerEvents="none">{drawingPosition.date} · {formatted(drawingPosition.value)}</text>}
         </svg>
-        <div ref={tooltip} id={tooltipId} className="semiChartReadout chartWorkspaceReadout" role="tooltip" style={{ left: tooltipPosition.left, top: tooltipPosition.top, visibility: hovered !== null ? "visible" : "hidden" }}><strong>{dates[active]}</strong>{series.map(row => { const point = row.points.find(p => p.date === dates[active]), measured = measurements.find(m => m.row.ticker === row.ticker); return <span key={row.ticker} style={{ color: row.color }}>{row.name}: {point ? formatted(point.value) : "미제공"}{measured?.percent !== null && measured?.percent !== undefined ? ` · 기준 대비 ${measured.percent >= 0 ? "+" : ""}${measured.percent.toFixed(2)}%` : ""}</span>; })}</div>
+        <div ref={tooltip} id={tooltipId} className="semiChartReadout chartWorkspaceReadout" role="tooltip" style={{ left: tooltipPosition.left, top: tooltipPosition.top, visibility: showTooltip ? "visible" : "hidden" }}><strong>{dates[active]}</strong>{series.map(row => { const point = row.points.find(p => p.date === dates[active]), measured = measurements.find(m => m.row.ticker === row.ticker); return <span key={row.ticker} style={{ color: row.color }}>{row.name}: {point ? formatted(point.value) : "미제공"}{measured?.percent !== null && measured?.percent !== undefined ? ` · 기준 대비 ${measured.percent >= 0 ? "+" : ""}${measured.percent.toFixed(2)}%` : ""}</span>; })}</div>
       </>}
     </div>
     {panes.map(pane => <ChartIndicatorPane key={pane.id} pane={pane} width={width} dates={dates} range={range} active={active} onHover={setHovered} />)}
