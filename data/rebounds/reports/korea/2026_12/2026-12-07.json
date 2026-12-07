@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-07",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "010130.KS",
+      "name": "고려아연",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 1004000,
+      "low": 906000,
+      "change_pct": 12.17877094972067,
+      "rebound_pct": 10.816777041942615,
+      "market_cap": 18251942949295,
+      "market_cap_currency": "KRW",
+      "sector": "Non-Energy Minerals",
+      "industry": "Other Metals/Minerals"
+    },
+    {
+      "ticker": "267250.KS",
+      "name": "HD현대",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 143400,
+      "low": 131100,
+      "change_pct": 11.769290724863602,
+      "rebound_pct": 9.382151029748286,
+      "market_cap": 9066759121704,
+      "market_cap_currency": "KRW",
+      "sector": "Producer Manufacturing",
+      "industry": "Trucks/Construction/Farm Machinery"
+    },
+    {
+      "ticker": "078930.KS",
+      "name": "GS",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 89000,
+      "low": 81400,
+      "change_pct": 11.25,
+      "rebound_pct": 9.336609336609335,
+      "market_cap": 7520727106726,
+      "market_cap_currency": "KRW",
+      "sector": "Retail Trade",
+      "industry": "Food Retail"
+    },
+    {
+      "ticker": "003380.KQ",
+      "name": "하림지주",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 12800,
+      "low": 11160,
+      "change_pct": 14.490161001788909,
+      "rebound_pct": 14.69534050179211,
+      "market_cap": 1087379959563.9999,
+      "market_cap_currency": "KRW",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors"
+    },
+    {
+      "ticker": "053800.KQ",
+      "name": "안랩",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 192700,
+      "low": 170000,
+      "change_pct": 15.805288461538462,
+      "rebound_pct": 13.35294117647059,
+      "market_cap": 1587455993652,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "347700.KQ",
+      "name": "스피어",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 22600,
+      "low": 21000,
+      "change_pct": 5.116279069767442,
+      "rebound_pct": 7.619047619047614,
+      "market_cap": 1064539598465,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "010170.KQ",
+      "name": "대한광통신",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 15240,
+      "low": 14330,
+      "change_pct": 8.008504606661942,
+      "rebound_pct": 6.3503140265178,
+      "market_cap": 2193902616577,
+      "market_cap_currency": "KRW",
+      "sector": "Producer Manufacturing",
+      "industry": "Electrical Products"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-07T06:58:11.180704+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2636,
+    "excluded": {
+      "below_market_cap": 2354,
+      "unsupported_listing": 104,
+      "below_rebound": 73,
+      "declining": 88,
+      "missing_market_cap": 7,
+      "stale_session": 3
+    },
+    "latest_session_by_board": {
+      "KOSDAQ": "2026-12-07",
+      "KOSPI": "2026-12-07"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}

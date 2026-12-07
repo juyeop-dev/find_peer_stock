@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "market": "taiwan",
+  "date": "2026-12-07",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "4174.TWO",
+      "name": "OBI Pharma, Inc.",
+      "exchange": "TPEX",
+      "category": "Health Technology",
+      "high_type": "52_week",
+      "reason": "업종: Health Technology · Pharmaceuticals: Major",
+      "description": "OBI Pharma, Inc. · Pharmaceuticals: Major",
+      "change_pct": 9.961685823754786,
+      "session_open": 76.7,
+      "session_close": 86.1,
+      "session_volume": 4140752,
+      "source_symbol": "TPEX:4174",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "5523.TWO",
+      "name": "Fong Chien Construction Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Consumer Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Durables · Homebuilding",
+      "description": "Fong Chien Construction Co., Ltd. · Homebuilding",
+      "change_pct": 7.1661237785016265,
+      "session_open": 32.7,
+      "session_close": 32.9,
+      "session_volume": 38938,
+      "source_symbol": "TPEX:5523",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6199.TWO",
+      "name": "TienPin United Enterprise Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Electronic Technology",
+      "high_type": "all_time",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "TienPin United Enterprise Co., Ltd. · Computer Peripherals",
+      "change_pct": 0.5698005698005698,
+      "session_open": 175.5,
+      "session_close": 176.5,
+      "session_volume": 9174963,
+      "source_symbol": "TPEX:6199",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6245.TWO",
+      "name": "Lanner Electronics Inc.",
+      "exchange": "TPEX",
+      "category": "Distribution Services",
+      "high_type": "52_week",
+      "reason": "업종: Distribution Services · Electronics Distributors",
+      "description": "Lanner Electronics Inc. · Electronics Distributors",
+      "change_pct": 9.856262833675558,
+      "session_open": 101,
+      "session_close": 107,
+      "session_volume": 19291140,
+      "source_symbol": "TPEX:6245",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6590.TWO",
+      "name": "Provision Information Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Technology Services",
+      "high_type": "all_time",
+      "reason": "업종: Technology Services · Packaged Software",
+      "description": "Provision Information Co., Ltd. · Packaged Software",
+      "change_pct": 9.90566037735849,
+      "session_open": 116.5,
+      "session_close": 116.5,
+      "session_volume": 272704,
+      "source_symbol": "TPEX:6590",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6690.TWO",
+      "name": "Acer Cyber Security, Inc.",
+      "exchange": "TPEX",
+      "category": "Technology Services",
+      "high_type": "all_time",
+      "reason": "업종: Technology Services · Information Technology Services",
+      "description": "Acer Cyber Security, Inc. · Information Technology Services",
+      "change_pct": 7.8431372549019605,
+      "session_open": 286.5,
+      "session_close": 302.5,
+      "session_volume": 7816373,
+      "source_symbol": "TPEX:6690",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "7863.TWO",
+      "name": "Central Taiwan Science Park Logistics Co. Ltd.",
+      "exchange": "TPEX",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Air Freight/Couriers",
+      "description": "Central Taiwan Science Park Logistics Co. Ltd. · Air Freight/Couriers",
+      "change_pct": 0,
+      "session_open": 59.1,
+      "session_close": 59.1,
+      "session_volume": 1005,
+      "source_symbol": "TPEX:7863",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "1341.TW",
+      "name": "Fulin Plastic Industry (Cayman) Holding Co., Ltd.",
+      "exchange": "TWSE",
+      "category": "Process Industries",
+      "high_type": "52_week",
+      "reason": "업종: Process Industries · Textiles",
+      "description": "Fulin Plastic Industry (Cayman) Holding Co., Ltd. · Textiles",
+      "change_pct": 0.9493670886075859,
+      "session_open": 63,
+      "session_close": 63.8,
+      "session_volume": 17027,
+      "source_symbol": "TWSE:1341",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "2254.TW",
+      "name": "Coplus Inc.",
+      "exchange": "TWSE",
+      "category": "Producer Manufacturing",
+      "high_type": "52_week",
+      "reason": "업종: Producer Manufacturing · Auto Parts: OEM",
+      "description": "Coplus Inc. · Auto Parts: OEM",
+      "change_pct": 0.43859649122807015,
+      "session_open": 114,
+      "session_close": 114.5,
+      "session_volume": 2586188,
+      "source_symbol": "TWSE:2254",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "2849.TW",
+      "name": "Entie Commercial Bank",
+      "exchange": "TWSE",
+      "category": "Finance",
+      "high_type": "52_week",
+      "reason": "업종: Finance · Regional Banks",
+      "description": "Entie Commercial Bank · Regional Banks",
+      "change_pct": 5.396825396825406,
+      "session_open": 15.95,
+      "session_close": 16.6,
+      "session_volume": 1088937,
+      "source_symbol": "TWSE:2849",
+      "currency": "TWD"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "taiwan",
+    "fetched_at": "2026-12-07T06:57:55.514098+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "TWSE",
+      "TPEX"
+    ],
+    "latest_session_by_exchange": {
+      "TWSE": "2026-12-07",
+      "TPEX": "2026-12-07"
+    },
+    "previous_session_by_exchange": {
+      "TWSE": "2026-12-04",
+      "TPEX": "2026-12-04"
+    },
+    "current_session_reference_symbols": {
+      "TWSE": "TWSE:01001T",
+      "TPEX": "TPEX:1240"
+    },
+    "scanned_symbols": 2372,
+    "current_session_symbols": 2297,
+    "excluded_symbols": {
+      "other_session": 75,
+      "bearish_or_down_close": 8
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-07T06:57:54.612820+00:00"
+}
