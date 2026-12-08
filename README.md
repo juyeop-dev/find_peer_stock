@@ -115,6 +115,8 @@ python scripts/generate_semiconductor_data.py publish
 
 신용 잔고는 금융투자협회 FreeSIS의 신용거래융자 잔고(백만원)를 사용합니다. 코스피·코스닥의 합계와 각 시장값을 `data/credit/index.json` 및 `frontend/public/data/credit/index.json`에 보존합니다. 신용거래대주·예탁증권담보융자·미수금은 포함하지 않으며, 제공처 발표 시차를 따라 최신 기준일을 화면에 표시합니다. 예약 빌드에서 갱신하고, 수동 갱신 명령은 `python scripts/generate_credit_data.py`입니다.
 
+예약 빌드는 [서울 배치 Worker](automation/credit-relay/wrangler.jsonc)를 통해 같은 FreeSIS 원본을 수집합니다. Worker 연결이 실패하면 FreeSIS에 직접 요청합니다. Worker 코드는 `automation/credit-relay`에서 `npx wrangler@4.131.1 deploy`로 배포합니다.
+
 반도체 종목 목록·섹터 구성 종목·종목 상세에는 최근 1년 매출·영업이익과 적용 기간을 표시합니다. 기본 기준은 TTM(최신 발표 분기까지 최근 4개 분기 개별 실적의 합계)이며, 현재 2026년 2Q까지 발표된 종목은 2025년 3Q~2026년 2Q를 합산합니다. 네이버 분기 자료의 추정치(`isConsensus=Y`)는 제외하고, 회사별 최신 발표 분기가 바뀌면 합산 기간도 바뀝니다. 연속 4개 분기가 부족하면 최근 결산 연간 실적을 사용하고 `결산 연간 · 대체`로 명시합니다. 지표 누락을 0으로 처리하거나 매출과 영업이익에 서로 다른 기간을 적용하지 않습니다. 계산 기준·포함 분기·금액은 각 종목의 `recent_financials`에 기록하며, 목록의 실적 값은 가격 선택 날짜와 관계없이 최신 발표 기준입니다.
 
 특정 종목과 peer 기업들의 주가 정보를 비교해서 보는 정적 웹 사이트입니다.

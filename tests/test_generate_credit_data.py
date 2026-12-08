@@ -14,6 +14,24 @@ import generate_credit_data as credit  # noqa: E402
 
 
 class CreditDataTests(unittest.TestCase):
+    def test_uses_relay_for_the_same_freesis_date_range(self) -> None:
+        rows = [{"TMPV1": "20261207", "TMPV2": 24611509, "TMPV3": 18715673, "TMPV4": 5895836}]
+        with patch.dict(credit.os.environ, {"KOFIA_FREESIS_RELAY_URL": "https://relay.example/"}):
+            with patch.object(credit, "fetch_rows", return_value=rows) as read:
+                self.assertEqual(credit.fetch_range("20261201", "20261208"), rows)
+        self.assertEqual(read.call_count, 1)
+        self.assertEqual(read.call_args.args[0].full_url, "https://relay.example/balances?start=20261201&end=20261208")
+        self.assertEqual(read.call_args.args[0].get_method(), "GET")
+
+    def test_retries_with_direct_freesis_when_relay_is_unavailable(self) -> None:
+        rows = [{"TMPV1": "20261207", "TMPV2": 24611509, "TMPV3": 18715673, "TMPV4": 5895836}]
+        with patch.dict(credit.os.environ, {"KOFIA_FREESIS_RELAY_URL": "https://relay.example"}):
+            with patch.object(credit, "fetch_rows", side_effect=[TimeoutError(), rows]) as read:
+                self.assertEqual(credit.fetch_range("20261201", "20261208"), rows)
+        self.assertEqual(read.call_count, 2)
+        self.assertEqual(read.call_args.args[0].full_url, credit.ENDPOINT)
+        self.assertEqual(read.call_args.args[0].get_method(), "POST")
+
     def test_retries_bad_responses_before_accepting_valid_rows(self) -> None:
         rows = [{"TMPV1": "20261202", "TMPV2": 100, "TMPV3": 60, "TMPV4": 40}]
         malformed = json.JSONDecodeError("invalid response", "<html>", 0)

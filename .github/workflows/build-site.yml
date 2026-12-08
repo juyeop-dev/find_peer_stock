@@ -87,6 +87,8 @@ jobs:
       - name: Refresh Korean margin loan balances
         id: credit
         continue-on-error: true
+        env:
+          KOFIA_FREESIS_RELAY_URL: https://find-peer-stock-freesis-relay.find-peer-stock-juyeop.workers.dev
         run: python scripts/generate_credit_data.py
 
       - name: Report retained margin loan balances

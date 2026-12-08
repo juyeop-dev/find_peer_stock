@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 from calendar import monthrange
 from datetime import datetime
@@ -20,19 +21,39 @@ ENDPOINT = "https://freesis.kofia.or.kr/meta/getMetaDataList.do"
 SOURCE_PAGE = "https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000070"
 
 
+def fetch_rows(request: urllib.request.Request, start_date: str, timeout: int = 12) -> list[dict]:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        payload = json.load(response)
+    rows = payload.get("ds1") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError(f"KOFIA response for {start_date} has no daily rows")
+    return rows
+
+
 def fetch_range(start_date: str, end_date: str) -> list[dict]:
+    relay = os.environ.get("KOFIA_FREESIS_RELAY_URL", "").rstrip("/")
+    if relay:
+        try:
+            query = urllib.parse.urlencode({"start": start_date, "end": end_date})
+            request = urllib.request.Request(f"{relay}/balances?{query}",
+                                             headers={"User-Agent": "Mozilla/5.0 (compatible; StockPeerSite/1.0)"})
+            rows = fetch_rows(request, start_date, timeout=15)
+            dated = normalize(rows)
+        except (OSError, ValueError) as error:
+            print(f"FreeSIS relay {start_date}–{end_date}: {error}. Trying the direct source.", file=sys.stderr)
+        else:
+            if dated and os.environ.get("GITHUB_ACTIONS") == "true" and end_date == datetime.now(tz=KST).strftime("%Y%m%d"):
+                print("::notice title=Margin loan balance source::"
+                      f"Seoul FreeSIS relay returned balances through {dated[-1]['date']}.")
+            return rows
+
     search = {"tmpV40": "1000000", "tmpV41": "1", "tmpV6": "2", "tmpV7": "1",
               "tmpV4": "", "tmpV11": "", "tmpV1": "RD", "tmpV45": start_date,
               "tmpV46": end_date, "OBJ_NM": "STATSCU0100000070BO"}
     request = urllib.request.Request(ENDPOINT, data=json.dumps({"dmSearch": search}).encode("utf-8"),
         headers={"User-Agent": "Mozilla/5.0 (compatible; StockPeerSite/1.0)",
                  "Content-Type": "application/json; charset=UTF-8", "Referer": SOURCE_PAGE})
-    with urllib.request.urlopen(request, timeout=12) as response:
-        payload = json.load(response)
-    rows = payload.get("ds1") if isinstance(payload, dict) else None
-    if not isinstance(rows, list):
-        raise ValueError(f"KOFIA response for {start_date} has no daily rows")
-    return rows
+    return fetch_rows(request, start_date)
 
 
 def normalize(rows: list[dict]) -> list[dict]:
