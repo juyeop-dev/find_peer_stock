@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "market": "taiwan",
+  "date": "2026-12-08",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "1259.TWO",
+      "name": "An-Shin Food Services Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Consumer Services",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Services · Restaurants",
+      "description": "An-Shin Food Services Co., Ltd. · Restaurants",
+      "change_pct": 0.7092198581560284,
+      "session_open": 71,
+      "session_close": 71,
+      "session_volume": 186532,
+      "source_symbol": "TPEX:1259",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "4198.TWO",
+      "name": "S&S Healthcare Holding Ltd.",
+      "exchange": "TPEX",
+      "category": "Health Technology",
+      "high_type": "52_week",
+      "reason": "업종: Health Technology · Medical Specialties",
+      "description": "S&S Healthcare Holding Ltd. · Medical Specialties",
+      "change_pct": 6.012024048096193,
+      "session_open": 49.85,
+      "session_close": 52.9,
+      "session_volume": 734591,
+      "source_symbol": "TPEX:4198",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "5490.TWO",
+      "name": "XAC Automation Corporation",
+      "exchange": "TPEX",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "XAC Automation Corporation · Computer Peripherals",
+      "change_pct": 3.7037037037036953,
+      "session_open": 34.65,
+      "session_close": 36.4,
+      "session_volume": 35509877,
+      "source_symbol": "TPEX:5490",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "5523.TWO",
+      "name": "Fong Chien Construction Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Consumer Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Durables · Homebuilding",
+      "description": "Fong Chien Construction Co., Ltd. · Homebuilding",
+      "change_pct": 2.4316109422492533,
+      "session_open": 32.9,
+      "session_close": 33.7,
+      "session_volume": 15658,
+      "source_symbol": "TPEX:5523",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6199.TWO",
+      "name": "TienPin United Enterprise Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Electronic Technology",
+      "high_type": "all_time",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "TienPin United Enterprise Co., Ltd. · Computer Peripherals",
+      "change_pct": 2.5495750708215295,
+      "session_open": 176.5,
+      "session_close": 181,
+      "session_volume": 10594815,
+      "source_symbol": "TPEX:6199",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6245.TWO",
+      "name": "Lanner Electronics Inc.",
+      "exchange": "TPEX",
+      "category": "Distribution Services",
+      "high_type": "52_week",
+      "reason": "업종: Distribution Services · Electronics Distributors",
+      "description": "Lanner Electronics Inc. · Electronics Distributors",
+      "change_pct": 5.607476635514018,
+      "session_open": 102.5,
+      "session_close": 113,
+      "session_volume": 41137148,
+      "source_symbol": "TPEX:6245",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6475.TWO",
+      "name": "Assem Technology Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Electronic Components",
+      "description": "Assem Technology Co., Ltd. · Electronic Components",
+      "change_pct": 53.92156862745098,
+      "session_open": 51.5,
+      "session_close": 78.5,
+      "session_volume": 1005067,
+      "source_symbol": "TPEX:6475",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6590.TWO",
+      "name": "Provision Information Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Technology Services",
+      "high_type": "all_time",
+      "reason": "업종: Technology Services · Packaged Software",
+      "description": "Provision Information Co., Ltd. · Packaged Software",
+      "change_pct": 9.871244635193133,
+      "session_open": 128,
+      "session_close": 128,
+      "session_volume": 1455411,
+      "source_symbol": "TPEX:6590",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "7863.TWO",
+      "name": "Central Taiwan Science Park Logistics Co. Ltd.",
+      "exchange": "TPEX",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Air Freight/Couriers",
+      "description": "Central Taiwan Science Park Logistics Co. Ltd. · Air Freight/Couriers",
+      "change_pct": 0,
+      "session_open": 59.1,
+      "session_close": 59.1,
+      "session_volume": 188,
+      "source_symbol": "TPEX:7863",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "7977.TWO",
+      "name": "Asia Pathogenomics Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "미분류",
+      "high_type": "all_time",
+      "reason": "업종: 미분류 · 업종 정보 미확인",
+      "description": "Asia Pathogenomics Co., Ltd. · 업종 정보 미확인",
+      "change_pct": null,
+      "session_open": 66,
+      "session_close": 72.6,
+      "session_volume": 173239,
+      "source_symbol": "TPEX:7977",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "2254.TW",
+      "name": "Coplus Inc.",
+      "exchange": "TWSE",
+      "category": "Producer Manufacturing",
+      "high_type": "52_week",
+      "reason": "업종: Producer Manufacturing · Auto Parts: OEM",
+      "description": "Coplus Inc. · Auto Parts: OEM",
+      "change_pct": 4.8034934497816595,
+      "session_open": 114.5,
+      "session_close": 120,
+      "session_volume": 3916564,
+      "source_symbol": "TWSE:2254",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6225.TW",
+      "name": "aiPlex Corporation",
+      "exchange": "TWSE",
+      "category": "Consumer Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Durables · Electronics/Appliances",
+      "description": "aiPlex Corporation · Electronics/Appliances",
+      "change_pct": 4.761904761904762,
+      "session_open": 107,
+      "session_close": 110,
+      "session_volume": 138423,
+      "source_symbol": "TWSE:6225",
+      "currency": "TWD"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "taiwan",
+    "fetched_at": "2026-12-08T06:57:56.901743+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "TWSE",
+      "TPEX"
+    ],
+    "latest_session_by_exchange": {
+      "TWSE": "2026-12-08",
+      "TPEX": "2026-12-08"
+    },
+    "previous_session_by_exchange": {
+      "TWSE": "2026-12-07",
+      "TPEX": "2026-12-07"
+    },
+    "current_session_reference_symbols": {
+      "TWSE": "TWSE:01001T",
+      "TPEX": "TPEX:1240"
+    },
+    "scanned_symbols": 2373,
+    "current_session_symbols": 2299,
+    "excluded_symbols": {
+      "other_session": 74,
+      "bearish_or_down_close": 4
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-08T06:57:56.005656+00:00"
+}
