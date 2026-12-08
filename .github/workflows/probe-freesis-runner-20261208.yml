@@ -1,0 +1,39 @@
+name: Probe FreeSIS connectivity on hosted runners
+
+on:
+  push:
+    branches: [codex/freesis-runner-probe-20261208]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-latest, macos-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Fetch and verify the official December balances
+        shell: bash
+        run: |
+          python - <<'PY'
+          from time import perf_counter
+          from scripts.generate_credit_data import fetch_range, normalize
+
+          started = perf_counter()
+          rows = normalize(fetch_range("20261201", "20261208"))
+          newest = next((row for row in rows if row["date"] == "2026-12-07"), None)
+          if newest != {"date": "2026-12-07", "total": 24611509, "kospi": 18715673, "kosdaq": 5895836}:
+              raise RuntimeError("FreeSIS response did not match the verified report")
+          print(f"FreeSIS returned {len(rows)} balances in {perf_counter() - started:.2f}s")
+          PY
