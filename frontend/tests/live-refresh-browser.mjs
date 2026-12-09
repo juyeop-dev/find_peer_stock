@@ -134,7 +134,7 @@ try {
     ["/semiconductors/000660.KS", ".semiDetailHeader", "details"],
     [`/new-highs?market=korea&date=${koreaHigh}`, ".newHighStockDetailLink", "scan"],
     ["/calendar-history?market=korea&view=year&year=2026", ".historyStocksTable tbody tr", "quotes"],
-    [`/market-stocks/${general.ticker}?market=korea&date=${koreaTurnover}&source=turnover`, ".marketStockPage h1", "details"],
+    [`/market-stocks/${general.ticker}?market=korea&date=${koreaTurnover}&source=turnover`, ".marketStockPage h1", "quotes"],
     ["/credit-balance", ".creditHeadline", "credit"],
   ];
   for (const [path, selector, kind] of pages) {
@@ -148,6 +148,7 @@ try {
     if (path === "/semiconductors" || path === "/semiconductors/trends") assert.equal(new Set(sent.flatMap(request => request.stocks ?? []).map(stock => stock.ticker)).size, semi.stocks.length);
     if (path.startsWith("/market-stocks")) assert.ok(await evaluate("document.querySelector('.stockInformationPanel').innerText.includes('Original reported financial test provider') && document.querySelector('.stockInformationPanel').innerText.includes('2025-12-31')"));
     if (path.startsWith("/market-stocks")) {
+      assert.ok(sent.some(request => request.kind === "history" && request.stocks.some(stock => stock.ticker === general.ticker)), "The page refresh must request daily prices for the selected stock.");
       const prior = requests.length;
       await evaluate("document.querySelector('.stockInformationPanel button').click()");
       await until(() => evaluate("!document.querySelector('.stockInformationPanel button').disabled"), "Information-only refresh did not finish.");

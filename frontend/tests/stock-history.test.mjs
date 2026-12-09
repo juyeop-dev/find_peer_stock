@@ -14,6 +14,7 @@ const { CHART_PERIODS, chartPeriodLabel, chartStart, historyRange, yearCovered, 
 const point = date => ({ date, close: 100, adjusted_close: 100, volume: null });
 test("a shorter refresh keeps verified historical prices and never splices incompatible adjustments or currencies", () => {
   const old = {ticker:"TEST",currency:"USD",source:"Stored original",history:["2020-01-02","2021-01-04","2021-01-05","2021-01-06"].map(point)};
+  old.history[0].adjusted_close = 80;
   const fresh = {...old,source:"Current original",history:["2021-01-04","2021-01-05","2021-01-06","2026-10-29"].map(point)};
   const merged = retainHistoricalPrices(old,fresh);
   assert.equal(merged.history[0].date,"2020-01-02");
@@ -21,6 +22,27 @@ test("a shorter refresh keeps verified historical prices and never splices incom
   const revised = retainHistoricalPrices(old,{...fresh,history:fresh.history.map(row=>({...row,adjusted_close:90}))});
   assert.deepEqual(revised.history,old.history);assert.ok(revised.warning);
   assert.equal(retainHistoricalPrices(old,{...fresh,currency:"EUR"}).history[0].date,"2021-01-04");
+});
+
+test("verified close-only archives accept the latest daily quotes without blending dividend adjustments", () => {
+  const previous = {ticker:"049720.KQ",currency:"KRW",source:"Yahoo Finance daily chart (spark)",first_trade_date:"2002-02-01",
+    history:["2010-01-04","2026-06-24","2026-06-25","2026-06-26","2026-11-02"].map(point)};
+  const fresh = {ticker:previous.ticker,currency:previous.currency,source:"Yahoo Finance daily chart",
+    history:[...previous.history.slice(1).map(row=>({...row,adjusted_close:row.date<"2026-11-02"?95:100})),
+      {date:"2026-12-09",close:110,adjusted_close:109,volume:6}]};
+  const merged = retainHistoricalPrices(previous,fresh);
+  assert.equal(merged.return_basis,"close");
+  assert.equal(merged.first_trade_date,"2002-02-01");
+  assert.deepEqual(merged.history.map(row=>row.date),[...previous.history.map(row=>row.date),"2026-12-09"]);
+  assert.ok(merged.history.every(row=>row.close===row.adjusted_close));
+  assert.equal(merged.history.at(-1).volume,6);
+  assert.equal(merged.warning,undefined);
+
+  const revision = {...fresh,history:fresh.history.map(row=>row.date==="2026-06-25"?{...row,close:130}:row)};
+  assert.deepEqual(retainHistoricalPrices(previous,revision).history,previous.history);
+  assert.ok(retainHistoricalPrices(previous,revision).warning);
+  const littleOverlap = {...fresh,history:fresh.history.slice(-3)};
+  assert.deepEqual(retainHistoricalPrices(previous,littleOverlap).history,previous.history);
 });
 
 test("one year follows calendar dates including leap days instead of using 360 days", () => {
@@ -40,6 +62,7 @@ test("one year follows calendar dates including leap days instead of using 360 d
 
 test("refresh cannot discard a recovered 2019 session even when both curves start on the same day", () => {
   const old={ticker:"RECOVERED",currency:"TWD",source:"Observed original",history:["2019-09-06","2019-09-09","2019-09-10","2019-09-11"].map(point)};
+  old.history[1].adjusted_close = 95;
   const fresh={...old,source:"Yahoo original",history:["2019-09-06","2019-09-10","2019-09-11","2026-10-30"].map(point)};
   const merged=retainHistoricalPrices(old,fresh);
   assert.deepEqual(merged.history.map(row=>row.date),["2019-09-06","2019-09-09","2019-09-10","2019-09-11","2026-10-30"]);

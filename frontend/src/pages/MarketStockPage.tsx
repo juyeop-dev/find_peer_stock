@@ -16,7 +16,8 @@ import "../styles/marketStock.css";
 import { DataRefreshStatus } from "../components/DataRefreshStatus";
 import { StockInformationPanel } from "../components/StockInformationPanel";
 import { getStockInformation } from "../dataClient/stockInformationClient";
-import { liveDetailFor, liveQuoteFor, refreshDetails } from "../dataClient/liveStockDataClient";
+import { liveQuoteFor, refreshQuotes } from "../dataClient/liveStockDataClient";
+import { refreshStockHistory } from "../dataClient/stockHistoryClient";
 import { getSectorStock } from "../dataClient/sectorDataClient";
 import { sectorLabel } from "../dataClient/sectorRankings";
 import { getReboundReport } from "../dataClient/reboundClient";
@@ -48,17 +49,39 @@ export function MarketStockPage() {
     if (report.market !== market || report.date !== date) throw new Error("선택한 날짜의 기록과 일치하지 않습니다.");
     const stock = report.entries.find((item) => item.ticker.toUpperCase() === ticker.toUpperCase());
     if (!stock) throw new Error("선택한 목록에서 이 종목을 찾을 수 없습니다.");
-    const metadata = fromSource ? await refreshDetails([{ ticker, exchange: stock.exchange }], signal) : {};
-    const information = await getStockInformation(ticker, stock.exchange, signal, fromSource).catch(error => {
-      if (signal.aborted) throw error;
-      if (fromSource) Object.assign(metadata, {refresh_warning: "일부 기업 정보·실적 조회에 실패해 이전 자료를 유지합니다."});
-      return undefined;
-    });
-    return { stock, source, market, date, information, ...metadata };
+    const selection = { stock, source, market, date };
+    const informationRequest = getStockInformation(ticker, stock.exchange, signal, fromSource);
+    if (!fromSource) {
+      const information = await informationRequest.catch(error => {
+        if (signal.aborted) throw error;
+        return undefined;
+      });
+      return { ...selection, information, chart_fetched_at: undefined };
+    }
+    const [price, chart, information] = await Promise.allSettled([
+      refreshQuotes([{ ticker, exchange: stock.exchange }], signal),
+      refreshStockHistory(ticker, stock.exchange, signal),
+      informationRequest,
+    ]);
+    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+    const warnings = [
+      price.status === "fulfilled" ? price.value.refresh_warning : "현재가 조회에 실패했습니다.",
+      chart.status === "fulfilled" ? chart.value.warning : "일봉 조회에 실패해 저장된 차트를 유지합니다.",
+      information.status === "rejected" ? "기업 정보·실적 조회에 실패해 이전 자료를 유지합니다." : undefined,
+    ].filter(Boolean);
+    const timestamps = [
+      price.status === "fulfilled" ? price.value.source_fetched_at : undefined,
+      chart.status === "fulfilled" && !chart.value.warning ? chart.value.fetched_at : undefined,
+      information.status === "fulfilled" ? information.value.fetched_at : undefined,
+    ];
+    const source_fetched_at = timestamps.filter((value): value is string => Boolean(value))
+      .sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+    return { ...selection, information: information.status === "fulfilled" ? information.value : undefined,
+      chart_fetched_at: chart.status === "fulfilled" ? chart.value.fetched_at : undefined,
+      source_fetched_at, refresh_warning: warnings.join(" ") || undefined };
   }, [source, market, date, ticker]);
   const { data, error, loading, refreshing, lastCheckedAt, lastSourceAt, refresh } = usePollingData(contextValid && ticker ? loadStock : null);
   const stock = data?.source === source && data.market === market && data.date === date && data.stock.ticker.toUpperCase() === ticker.toUpperCase() ? data.stock : null;
-  const sourceDetail = liveDetailFor(ticker);
   const currentQuote = liveQuoteFor(ticker);
   const currency = currentQuote?.currency ?? stock?.currency ?? (stock?.exchange === "LSE" ? "GBP" : stock?.exchange === "SIX" ? "CHF" : MARKET_CURRENCIES[market]) ?? "";
   const recordedPrice = stock && "price" in stock ? stock.price : stock && "session_close" in stock ? stock.session_close : null;
@@ -97,8 +120,8 @@ export function MarketStockPage() {
         <PeriodReturns values={"period_returns" in stock ? stock.period_returns : undefined} />
         {"description" in stock && stock.description ? <p className="marketStockDescription">{stock.description}</p> : null}
       </section>
-      <div className="marketStockChart"><StockHistoryChart ticker={stock.ticker} name={stock.name} exchange={stock.exchange} currency={currency} refreshKey={sourceDetail?.fetched_at} /></div>
-      <div className="marketStockFinancials"><StockInformationPanel ticker={ticker} exchange={stock.exchange} refreshKey={data?.information?.financials_fetched_at ?? sourceDetail?.fetched_at} /><div className="semiPanelHeading">
+      <div className="marketStockChart"><StockHistoryChart ticker={stock.ticker} name={stock.name} exchange={stock.exchange} currency={currency} refreshKey={data?.chart_fetched_at ?? currentQuote?.fetched_at} /></div>
+      <div className="marketStockFinancials"><StockInformationPanel ticker={ticker} exchange={stock.exchange} refreshKey={data?.information?.financials_fetched_at} /><div className="semiPanelHeading">
         <a className="semiTextButton" href={stock.exchange === "KOSPI" || stock.exchange === "KOSDAQ"
           ? `https://m.stock.naver.com/domestic/stock/${stock.ticker.split(".")[0]}/total` : symbol ? `${tradingViewUrl(symbol)}financials-overview/` : quote.href}
           target="_blank" rel="noreferrer">실적 원문 보기 ↗</a></div>

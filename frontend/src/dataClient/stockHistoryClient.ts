@@ -4,7 +4,7 @@ import { expandPriceArchive } from "./priceArchive";
 
 export interface StockHistory {
   ticker: string; currency: string; source: string; fetched_at?: string; first_trade_date?: string | null;
-  history: SemiconductorPrice[]; warning?: string;
+  history: SemiconductorPrice[]; warning?: string; return_basis?: "close";
   sector_quotes?: [date: string, close: number][];
   prior_snapshots?: {ticker: string; currency: string; source: string; fetched_at?: string; complete_history?: boolean; prices: [string, number, number][]}[];
 }
@@ -41,7 +41,7 @@ const histories = new Map<string, StockHistory>();
 const insufficient = "제공처에서 최근 1년 전체 일봉을 확인하지 못했습니다. 확인된 기간만 표시합니다.";
 
 function validate(value: StockHistory, ticker: string): StockHistory {
-  if (value.ticker.toUpperCase() !== ticker.toUpperCase() || !value.currency || !Array.isArray(value.history) || value.history.length < 2) throw new Error("종목 일봉을 확인할 수 없습니다.");
+  if (value?.ticker?.toUpperCase() !== ticker.toUpperCase() || !value.currency || !Array.isArray(value.history) || value.history.length < 2) throw new Error("종목 일봉을 확인할 수 없습니다.");
   let previous = "";
   for (const point of value.history) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(point.date) || point.date <= previous || !Number.isFinite(point.close) || point.close <= 0) throw new Error("일봉 날짜 또는 가격이 올바르지 않습니다.");
@@ -72,23 +72,44 @@ export function retainHistoricalPrices(previous: StockHistory | undefined, fresh
   const stored = new Map(previous.history.map(point => [point.date, point]));
   const overlap = fresh.history.filter(point => stored.has(point.date));
   const same = (a: number, b: number) => Math.abs(a - b) <= Math.max(.005, Math.max(Math.abs(a), Math.abs(b)) * 1e-5);
-  if (overlap.length < 3 || !overlap.every(point => {
+  const compatibleCloses = overlap.length >= 3 && overlap.every(point => same(stored.get(point.date)!.close, point.close));
+  const compatibleAdjustments = compatibleCloses && overlap.every(point => {
     const old = stored.get(point.date)!;
-    return same(old.close, point.close) && same(old.adjusted_close ?? old.close, point.adjusted_close ?? point.close);
-  })) return { ...previous, warning: "새 원본과 저장된 가격의 조정 기준을 일치시킬 수 없어, 저장된 연속 이력을 유지합니다." };
-  return { ...fresh, source: `${fresh.source} · 검증된 저장 과거 이력`, history: [...retained, ...fresh.history].sort((a, b) => a.date.localeCompare(b.date)) };
+    return same(old.adjusted_close ?? old.close, point.adjusted_close ?? point.close);
+  });
+  // The Spark archive can contain only closes while the full chart also returns
+  // dividend-adjusted prices. Keep both ranges on the verified close basis.
+  const closeOnly = compatibleCloses && !compatibleAdjustments
+    && previous.history.every(point => same(point.close, point.adjusted_close ?? point.close));
+  if (!compatibleAdjustments && !closeOnly) return { ...previous, warning: "새 원본과 저장된 가격의 조정 기준을 일치시킬 수 없어, 저장된 연속 이력을 유지합니다." };
+  const history = [...retained, ...fresh.history].sort((a, b) => a.date.localeCompare(b.date));
+  return { ...fresh, source: `${fresh.source} · 검증된 저장 과거 이력`,
+    first_trade_date: fresh.first_trade_date ?? previous.first_trade_date,
+    sector_quotes: fresh.sector_quotes ?? previous.sector_quotes, prior_snapshots: fresh.prior_snapshots ?? previous.prior_snapshots,
+    return_basis: closeOnly ? "close" : fresh.return_basis ?? previous.return_basis,
+    history: closeOnly ? history.map(point => ({ ...point, adjusted_close: point.close })) : history };
 }
 export async function refreshStockHistory(ticker: string, exchange?: string, signal?: AbortSignal): Promise<StockHistory> {
-  const response = await requestOriginal<{ items: StockHistory[]; errors: { message: string }[] }>({ kind: "history", stocks: [{ ticker: ticker.toUpperCase(), ...(exchange ? { exchange } : {}) }] }, signal);
-  const fresh = retainHistoricalPrices(histories.get(ticker.toUpperCase()), validate(response.items[0], ticker));
-  histories.set(ticker.toUpperCase(), fresh);
+  const key = ticker.toUpperCase();
+  const [response, archived] = await Promise.all([
+    requestOriginal<{ items: StockHistory[]; errors: { message: string }[] }>({ kind: "history", stocks: [{ ticker: key, ...(exchange ? { exchange } : {}) }] }, signal),
+    histories.has(key) ? undefined : getPublishedStockHistory(ticker, signal).catch(error => {
+      if (signal?.aborted) throw error;
+      return undefined;
+    }),
+  ]);
+  const fresh = retainHistoricalPrices(histories.get(key) ?? archived, validate(response.items[0], key));
+  histories.set(key, fresh);
   return fresh;
 }
 export async function getStockHistory(ticker: string, exchange?: string, signal?: AbortSignal, fromSource = false, initial?: StockHistory, onCached?: (value: StockHistory) => void): Promise<StockHistory> {
   if (fromSource) return refreshStockHistory(ticker, exchange, signal);
+  const key = ticker.toUpperCase();
   const detail = liveDetailFor(ticker);
-  let base = detail?.history?.length ? { ticker, currency: detail.quote.currency, source: detail.quote.source,
-    fetched_at: detail.fetched_at, history: detail.history } : histories.get(ticker.toUpperCase()) ?? initial;
+  let base = histories.get(key) ?? initial;
+  if (!base && detail?.history?.length) {
+    base = { ticker, currency: detail.quote.currency, source: "원본 일봉", fetched_at: detail.fetched_at, history: detail.history };
+  }
   // Inline peer/quote snapshots may still contain a shorter window. Consult
   // the durable archive before treating a fresh one-year snapshot as enough.
   const requestedStart = "2010-01-01";
@@ -99,7 +120,14 @@ export async function getStockHistory(ticker: string, exchange?: string, signal?
       if (!base || archived.history[0].date < base.history[0].date) base = archived;
     } catch (error) { if (signal?.aborted) throw error; }
   }
-  if (base && !signal?.aborted) { histories.set(ticker.toUpperCase(), base); onCached?.(base); }
+  if (base && !signal?.aborted) {
+    const cached = histories.get(key);
+    if (cached && cached.history[0].date <= base.history[0].date
+      && cached.history.at(-1)!.date >= base.history.at(-1)!.date
+      && Date.parse(cached.fetched_at ?? "") >= Date.parse(base.fetched_at ?? "")) base = cached;
+    histories.set(key, base);
+    onCached?.(base);
+  }
   const freshEnough = base?.history?.length && Date.now() - Date.parse(`${base.history.at(-1)!.date}T23:59:59Z`) < 7 * 86400000
     && Date.now() - Date.parse(base.fetched_at ?? "") < 6 * 3600000;
   const shortListing = Boolean(base?.first_trade_date && base.history.length && base.first_trade_date > chartStart(base.history.at(-1)!.date, "1y"));

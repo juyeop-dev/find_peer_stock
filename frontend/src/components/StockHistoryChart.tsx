@@ -35,7 +35,7 @@ function ArchivedStockHistoryChart({ ticker, name, exchange, currency, history, 
   const startCovered = latest && points[0] && points[0].date <= chartStart(latest.date, period);
   const gain = startCovered && points[0].adjusted_close > 0 ? (points.at(-1)!.adjusted_close / points[0].adjusted_close - 1) * 100 : null;
   return <section className="semiPanel semiChartPanel stockHistoryChart">
-    <div className="semiPanelHeading semiHeadingSplit"><div><h2>주가 차트</h2><p>{oldHistory ? `${latest!.date} 기준 ` : ""}{fixedStart ? `${period.slice(5, 9)}년 ${period === "since2024H2" ? 7 : 1}월 1일부터` : `최근 ${chartPeriodLabel(period)}`} · 일별 종가</p></div>
+    <div className="semiPanelHeading semiHeadingSplit"><div><h2>주가 차트</h2><p>{fixedStart ? `${period.slice(5, 9)}년 ${period === "since2024H2" ? 7 : 1}월 1일부터` : `최근 ${chartPeriodLabel(period)}`} · 일별 종가{latest ? ` · 최신 일봉 ${latest.date}` : ""}</p></div>
       <div className="semiPeriodTabs" aria-label="주가 차트 기간">{CHART_PERIODS.map(value => <button key={value} type="button" className={period === value ? "active" : ""} onClick={() => setPeriod(value)}>{chartPeriodLabel(value)}</button>)}</div>
     </div>
     {loading && !daily.length ? <LoadingSpinner /> : null}
@@ -47,7 +47,7 @@ function ArchivedStockHistoryChart({ ticker, name, exchange, currency, history, 
     {fixedStart && latest && points.length > 0 && points[0].date > chartStart(latest.date, period) ? <p className="semiFootnote" role="status">선택한 시작일까지의 일봉을 확인하지 못했습니다. 실제 제공 시작일 {points[0].date}부터 표시합니다.</p> : null}
     <StockChartWorkspace key={ticker} ticker={ticker} name={name} currency={shown?.currency ?? currency ?? ""} history={daily} points={points} period={period} />
     <div className="semiReturnSummary"><span>기본 종목 · {chartPeriodLabel(period)} 수익률</span><strong className={(gain ?? 0) >= 0 ? "semiUp" : "semiDown"}>{formatPercent(gain)}</strong></div>
-    {points.length ? <p className="semiFootnote">기본 종목 단독 이력: {points[0].date} ~ {points.at(-1)!.date} · {points.length}개 거래일 · {shown?.source ?? source} · 실제 제공된 일봉 기준. 수익률은 조정 종가가 제공되면 이를 사용하고, 없으면 제공 종가 기준입니다.</p> : null}
+    {points.length ? <p className="semiFootnote">기본 종목 단독 이력: {points[0].date} ~ {points.at(-1)!.date} · {points.length}개 거래일 · {shown?.source ?? source} · {shown?.return_basis === "close" ? "종가 기준 수익률에 배당 조정을 반영하지 않습니다." : "조정 종가가 제공되면 수익률에 반영합니다."}</p> : null}
     <button type="button" className="semiTextButton" disabled={refreshing} onClick={refresh}>{refreshing ? "일봉 조회 중…" : "일봉 다시 조회"}</button>
   </section>;
 }
