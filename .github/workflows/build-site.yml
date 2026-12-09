@@ -226,6 +226,8 @@ jobs:
           done
           npm run test:korean-search:browser
 
+      - name: Verify published 2010 histories
+        run: python scripts/audit_publication_2012.py --year 2010 --public frontend/dist/data
       - name: Verify published 2011 histories
         run: python scripts/audit_publication_2012.py --year 2011 --public frontend/dist/data
       - name: Verify published 2012 histories

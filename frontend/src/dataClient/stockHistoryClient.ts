@@ -8,7 +8,7 @@ export interface StockHistory {
   sector_quotes?: [date: string, close: number][];
   prior_snapshots?: {ticker: string; currency: string; source: string; fetched_at?: string; complete_history?: boolean; prices: [string, number, number][]}[];
 }
-export const CHART_PERIODS = [7, 30, 90, 180, "1y", "2y", "since2025", "since2024H2", "since2024", "since2023", "since2022", "since2021", "since2020", "since2019", "since2018", "since2017", "since2016", "since2015", "since2014", "since2013", "since2012", "since2011"] as const;
+export const CHART_PERIODS = [7, 30, 90, 180, "1y", "2y", "since2025", "since2024H2", "since2024", "since2023", "since2022", "since2021", "since2020", "since2019", "since2018", "since2017", "since2016", "since2015", "since2014", "since2013", "since2012", "since2011", "since2010"] as const;
 export type ChartPeriod = typeof CHART_PERIODS[number];
 export const chartPeriodLabel = (period: ChartPeriod) => {
   if (typeof period === "number") return `${period}일`;
@@ -91,7 +91,7 @@ export async function getStockHistory(ticker: string, exchange?: string, signal?
     fetched_at: detail.fetched_at, history: detail.history } : histories.get(ticker.toUpperCase()) ?? initial;
   // Inline peer/quote snapshots may still contain a shorter window. Consult
   // the durable archive before treating a fresh one-year snapshot as enough.
-  const requestedStart = "2011-01-01";
+  const requestedStart = "2010-01-01";
   const expectedStart = base?.first_trade_date && base.first_trade_date > requestedStart ? base.first_trade_date : requestedStart;
   if (!base || base.history[0].date > expectedStart) {
     try {

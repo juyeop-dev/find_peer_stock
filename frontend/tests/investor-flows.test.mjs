@@ -23,7 +23,8 @@ test("every archived day pairs both exact-date indices and source flows",()=>{
   assert.equal(archive.history.filter(row=>row.date.startsWith("2013-")).length,247);
   assert.equal(archive.history.filter(row=>row.date.startsWith("2012-")).length,248);
   assert.equal(archive.history.filter(row=>row.date.startsWith("2011-")).length,248);
-  assert.equal(archive.history[0].date,"2011-01-03");
+  assert.equal(archive.history.filter(row=>row.date.startsWith("2010-")).length,251);
+  assert.equal(archive.history[0].date,"2010-01-04");
   const anomaly=archive.history.find(row=>row.date==="2015-10-08").markets.find(row=>row.market==="KOSDAQ");
   assert.equal(anomaly.market_net_difference,45000000);
   assert.ok(anomaly.source_warning);

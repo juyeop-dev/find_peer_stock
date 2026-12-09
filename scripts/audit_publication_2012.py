@@ -46,7 +46,7 @@ def audit(public, year=2012):
                 for before, after in zip(original["entries"], published["entries"], strict=True):
                     assert all(before.get(key) == after.get(key) for key in fields), (kind, market, day, before["ticker"])
         assert counts.get("korea") == len(korea), (kind, counts)
-        if year == 2011:
+        if year <= 2011:
             assert set(counts) == set(calendars), (kind, counts)
         result[kind] = counts
 
@@ -66,7 +66,7 @@ def audit(public, year=2012):
         if kind == "investors":
             assert selected == korea
         else:
-            assert len(selected) == 249
+            assert len(selected) == (252 if year == 2010 else 249)
         result[kind] = len(selected)
 
     listings, periods = 0, 0
@@ -110,6 +110,6 @@ def audit(public, year=2012):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public", type=Path, default=ROOT / "frontend/public/data")
-    parser.add_argument("--year", type=int, choices=(2011, 2012), default=2012)
+    parser.add_argument("--year", type=int, choices=(2010, 2011, 2012), default=2012)
     args = parser.parse_args()
     audit(args.public, args.year)

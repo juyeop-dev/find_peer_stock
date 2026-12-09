@@ -19,8 +19,8 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "data/chart-replay/markets.json"
 PUBLIC = ROOT / "frontend/public/data/chart-replay/markets.json"
-START = "2011-01-01"
-FIRST_KOSPI_SESSION = "2011-01-03"
+START = "2010-01-01"
+FIRST_KOSPI_SESSION = "2010-01-04"
 GOLD_REFRESH_START = "2012-01-01"
 SYMBOLS = [("^KS11", "코스피", "Asia/Seoul"), ("GC=F", "금 선물 (연속)", "America/New_York")]
 
