@@ -14,6 +14,7 @@ export interface MarketIndexItem {
 }
 
 export interface StockIndexItem {
+  exclude_from_peer_comparison?: boolean;
   id: string;
   ticker: string;
   name_kr: string;

@@ -33,6 +33,17 @@ test('automatic Korean comparisons use another company instead of preferred shar
   const rows=['005930.KS','005935.KS','000660.KS','000665.KS'].map(ticker=>({ticker,name:ticker,industry:'Semiconductors'}));
   assert.deepEqual(similarChartSymbols(rows,'005930.KS').map(row=>row.symbol.ticker),['000660.KS']);
 });
+
+test('a stock excluded from peer comparison remains available for direct chart search',()=>{
+  const rows=[
+    {ticker:'267260.KS',name:'HD현대일렉트릭',industry:'Electrical Products'},
+    {ticker:'298040.KS',name:'효성중공업',industry:'Electrical Products'},
+    {ticker:'900290.KQ',name:'GRT',industry:'Electrical Products',exclude_from_peer_comparison:true},
+  ];
+  assert.deepEqual(similarChartSymbols(rows,'267260.KS').map(row=>row.symbol.ticker),['298040.KS']);
+  assert.deepEqual(similarChartSymbols(rows,'900290.KQ'),[]);
+  assert.equal(searchChartSymbols(rows,'GRT',[])[0]?.ticker,'900290.KQ');
+});
 const point=(date,close,adjusted_close=close)=>({date,close,adjusted_close,volume:null});
 const base={ticker:'BASE',name:'Base',currency:'KRW',color:'#000000',history:[point('2026-01-02',100),point('2026-01-05',50,100),point('2026-01-06',55,110),point('2026-01-07',60,120)]};
 

@@ -1,0 +1,97 @@
+{
+  "generated_at": "2026-12-09T13:52:20.351257+00:00",
+  "company": {
+    "id": "gev",
+    "name_kr": "GE 버노바",
+    "name_en": "GE Vernova",
+    "ticker": "GEV",
+    "country": "미국",
+    "theme": "전력망 / 발전 설비",
+    "market_note": "",
+    "sector": "전력망 / 발전 설비",
+    "note": "전력망 장비·발전 설비",
+    "title": "",
+    "is_target": false
+  },
+  "quote": {
+    "ticker": "GEV",
+    "price": 739.55,
+    "previous_close": 731.42,
+    "change": 8.13,
+    "change_pct": 1.1115364633179297,
+    "currency": "USD",
+    "source": "ChartExchange",
+    "fetched_at": "2026-12-09T13:52:20.351257+00:00",
+    "market_time": null,
+    "provider_date": "2026-12-08",
+    "basis_label": "2026-12-08 ??? ??",
+    "status": "ok",
+    "error": null,
+    "market": "NYSE/Nasdaq",
+    "market_country": "미국",
+    "market_timezone": "America/New_York",
+    "market_status": "closed",
+    "market_status_reason": "before regular session open in America/New_York",
+    "market_session": "09:30-16:00",
+    "refresh_status": "not_fetched",
+    "market_cap": null,
+    "market_cap_currency": null,
+    "market_cap_usd": null
+  },
+  "peer_groups": [
+    {
+      "group": {
+        "emoji": "↔",
+        "name": "연결된 대상 종목",
+        "summary": "이 종목을 peer로 보는 종목"
+      },
+      "peers": [
+        {
+          "company": {
+            "id": "hd_hyundai_electric",
+            "name_kr": "HD현대일렉트릭",
+            "name_en": "HD Hyundai Electric",
+            "ticker": "267260.KS",
+            "country": "한국",
+            "theme": "초고압 변압기 / 전력기기",
+            "market_note": "변압기·배전·전력망 설비를 생산하는 국내외 기업과 비교합니다.",
+            "sector": "변압기 / 전력기기",
+            "note": "",
+            "title": "HD현대일렉트릭 peer 체크",
+            "is_target": true
+          },
+          "quote": {
+            "ticker": "267260.KS",
+            "price": 544000,
+            "previous_close": 556000,
+            "change": -12000,
+            "change_pct": -2.158273381294964,
+            "currency": "KRW",
+            "source": "TradingView",
+            "fetched_at": "2026-12-08T23:43:19.839000+00:00",
+            "market_time": null,
+            "provider_date": "2026-12-08",
+            "basis_label": "2026-12-08 ??? ??",
+            "status": "ok",
+            "error": null,
+            "market": "KRX",
+            "market_country": "한국",
+            "market_timezone": "Asia/Seoul",
+            "market_status": "closed",
+            "market_status_reason": "before regular session open in Asia/Seoul",
+            "market_session": "09:00-15:30",
+            "refresh_status": "not_fetched",
+            "market_cap": 20011942581177,
+            "market_cap_currency": "KRW",
+            "market_cap_usd": null
+          },
+          "summary_path": "data/stocks/267260.KS.json"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "ChartExchange",
+    "TradingView"
+  ]
+}

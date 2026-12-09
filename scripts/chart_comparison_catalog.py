@@ -5,6 +5,7 @@ import math
 
 def enrich_chart_catalog(entries, information, root):
     classifications, peers, identities = {}, {}, {}
+    excluded = set()
     path = root / "data/seed/semiconductor_categories.json"
     if path.exists():
         for group in json.loads(path.read_text(encoding="utf-8")):
@@ -18,6 +19,8 @@ def enrich_chart_catalog(entries, information, root):
         if not ticker:
             continue
         identities[ticker] = company.get("id")
+        if company.get("exclude_from_peer_comparison") is True:
+            excluded.add(ticker)
         for group in summary.get("peer_groups", []):
             group_name = (group.get("group") or {}).get("name")
             business = f"피어 사업/{group_name}" if group_name and group_name != "연결된 대상 종목" else None
@@ -42,6 +45,8 @@ def enrich_chart_catalog(entries, information, root):
             entry["peer_tickers"] = sorted(peers[ticker])
         if identities.get(ticker):
             entry["company_id"] = identities[ticker]
+        if ticker in excluded:
+            entry["exclude_from_peer_comparison"] = True
         cap = quote.get("market_cap_usd")
         if type(cap) in (int, float) and math.isfinite(cap) and cap > 0:
             entry["market_cap_usd"] = cap

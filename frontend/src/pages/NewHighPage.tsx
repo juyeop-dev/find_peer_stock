@@ -95,7 +95,8 @@ export function NewHighPage() {
   const [month, setMonth] = useState("");
   const [search, setSearch] = useState("");
   const [highType, setHighType] = useState<HighType | "all">("all");
-  const peerTickers = useMemo(() => new Set(peerIndex?.stocks.map((stock) => stock.ticker) ?? []), [peerIndex]);
+  const peerTickers = useMemo(() => new Set(peerIndex?.stocks
+    .filter((stock) => !stock.exclude_from_peer_comparison).map((stock) => stock.ticker) ?? []), [peerIndex]);
 
   const market = index?.markets.find((item) => item.id === params.get("market"))
     ?? index?.markets.find((item) => item.id === "korea") ?? index?.markets[0];

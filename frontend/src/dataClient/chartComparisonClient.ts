@@ -2,18 +2,19 @@ export interface ChartSymbol {
   ticker: string; name: string; exchange?: string; market?: string;
   sector?: string; industry?: string; business_groups?: string[]; peer_tickers?: string[];
   company_id?: string; market_cap_usd?: number; history_start?: string; history_end?: string;
+  exclude_from_peer_comparison?: boolean;
 }
 
 const classification = (value?: string) => typeof value === "string" && !/^(unknown|unclassified|undefined|null|nan|n\/a|other|미분류|미등록)$/i.test(value.trim()) ? value.trim().toLocaleLowerCase() : "";
 export function similarChartSymbols(rows: ChartSymbol[], ticker: string): { symbol: ChartSymbol; reason: string }[] {
   const base = rows.find(row => row.ticker.toUpperCase() === ticker.toUpperCase());
-  if (!base) return [];
+  if (!base || base.exclude_from_peer_comparison) return [];
   const industry = classification(base.industry), sector = classification(base.sector);
   const groups = new Set(base.business_groups ?? []), peers = new Set(base.peer_tickers ?? []);
   const earliest = base.history_end ? Date.parse(base.history_end) - 90 * 86400000 : -Infinity;
   return rows.flatMap(symbol => {
     const koreanShare = /^[0-9A-Z]{6}\.(KS|KQ)$/.test(symbol.ticker);
-    if (symbol.ticker.toUpperCase() === ticker.toUpperCase() || (base.company_id && symbol.company_id === base.company_id)
+    if (symbol.exclude_from_peer_comparison || symbol.ticker.toUpperCase() === ticker.toUpperCase() || (base.company_id && symbol.company_id === base.company_id)
       || (koreanShare && (symbol.ticker[5] !== "0" || symbol.ticker.slice(0, 5) === base.ticker.slice(0, 5) && symbol.ticker.slice(-3) === base.ticker.slice(-3)))
       || symbol.ticker.startsWith("^") || symbol.ticker.includes("=") || (symbol.history_end && Date.parse(symbol.history_end) < earliest)) return [];
     const sameIndustry = Boolean(industry && classification(symbol.industry) === industry);
@@ -35,7 +36,7 @@ export function similarChartSymbols(rows: ChartSymbol[], ticker: string): { symb
 let catalog: Promise<ChartSymbol[]> | undefined;
 export function getChartSymbols(): Promise<ChartSymbol[]> {
   if (!catalog) catalog = (async () => {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/chart-catalog.json.gz?v=2`);
+    const response = await fetch(`${import.meta.env.BASE_URL}data/chart-catalog.json.gz?v=3`);
     if (!response.ok) throw new Error("종목 목록을 불러오지 못했습니다. 티커를 직접 입력할 수 있습니다.");
     const bytes = await response.arrayBuffer(), magic = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
     const text = magic[0] === 0x1f && magic[1] === 0x8b

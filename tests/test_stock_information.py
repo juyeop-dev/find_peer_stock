@@ -49,6 +49,19 @@ class StockInformationTests(unittest.TestCase):
             self.assertEqual(saved[1]["name"], "LVMH")
             self.assertNotIn("quote", saved[1])
 
+    def test_chart_catalog_keeps_an_excluded_stock_searchable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            summary_path = root / "data/generated/stocks/900290.KQ.json"
+            summary_path.parent.mkdir(parents=True)
+            summary_path.write_text(json.dumps({"company": {
+                "ticker": "900290.KQ", "exclude_from_peer_comparison": True,
+            }}), encoding="utf-8")
+            with patch.object(info, "ROOT", root):
+                rows = info.publish_chart_catalog({"900290.KQ": {"company": {"name": "GRT"}}})
+            self.assertEqual(rows[0]["name"], "GRT")
+            self.assertTrue(rows[0]["exclude_from_peer_comparison"])
+
     def test_company_profile_fills_missing_count_without_replacing_new_provider_data(self):
         profile = info.company_profile("055550.KS", {"sector": "Finance", "number_of_employees": None})
         self.assertEqual(profile["number_of_employees"], 184)

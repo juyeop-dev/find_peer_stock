@@ -345,6 +345,11 @@ def build_catalog(
     target_tickers: list[str] = []
     target_pages: dict[str, dict[str, Any]] = {}
     reverse_links: dict[str, list[str]] = {}
+    excluded = {
+        str((config.get("target") or {}).get("ticker") or "").strip()
+        for config in seed_configs
+        if config.get("exclude_from_peer_comparison") is True
+    }
 
     for config in seed_configs:
         target = config.get("target") or {}
@@ -359,11 +364,15 @@ def build_catalog(
                 "title": config.get("title"),
                 "market_note": config.get("market_note"),
                 "country": target.get("country") or infer_country(target_ticker),
-                "is_target": True,
+                "is_target": target_ticker not in excluded,
             },
             company_info=company_info,
         )
+        if target_ticker in excluded:
+            target_profile["exclude_from_peer_comparison"] = True
         merge_company(companies, target_profile)
+        if not target_profile["is_target"]:
+            continue
         target_tickers.append(target_ticker)
 
         page_groups = []
@@ -373,7 +382,7 @@ def build_catalog(
 
             peers = []
             for peer in group.get("peers") or []:
-                if peer.get("active") is False:
+                if peer.get("active") is False or str(peer.get("ticker") or "").strip() in excluded:
                     continue
 
                 peer_profile = normalize_company(
@@ -641,6 +650,8 @@ def write_static_data(
                 "summary_path": stock_summary_path(ticker),
             }
         )
+        if company.get("exclude_from_peer_comparison"):
+            stock_index[-1]["exclude_from_peer_comparison"] = True
 
     write_json(
         output_dir / "index.json",

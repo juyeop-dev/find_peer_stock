@@ -143,6 +143,23 @@ class GenerateStaticDataTests(unittest.TestCase):
             "Holy Stone Enterprise Co., Ltd.",
         )
 
+    def test_electric_equipment_peers_and_search_only_grt(self) -> None:
+        configs = data_gen.load_seed_configs(data_gen.SEED_DIR)
+        configs.append({"target": {"ticker": "TEST"}, "peer_groups": [{"peers": [{"ticker": "900290.KQ"}]}]})
+        catalog = data_gen.build_catalog(configs)
+        target = "267260.KS"
+        excluded = "900290.KQ"
+        peers = {"298040.KS", "010120.KS", "103590.KS", "062040.KS", "GEV"}
+        self.assertIn(target, catalog["target_tickers"])
+        self.assertEqual(set(data_gen.flatten_group_tickers(catalog["target_pages"][target]["peer_groups"])), peers)
+        for ticker in peers:
+            self.assertIn(target, data_gen.flatten_group_tickers(catalog["target_pages"][ticker]["peer_groups"]))
+        self.assertTrue(catalog["companies"][excluded]["exclude_from_peer_comparison"])
+        self.assertFalse(catalog["companies"][excluded]["is_target"])
+        self.assertNotIn(excluded, catalog["target_tickers"])
+        self.assertNotIn(excluded, catalog["target_pages"])
+        self.assertEqual(catalog["target_pages"]["TEST"]["peer_groups"], [])
+
     def test_tpex_ticker_uses_taiwan_schedule_and_yahoo_source(self) -> None:
         self.assertEqual(data_gen.infer_country("6175.TWO"), "대만")
         self.assertEqual(data_gen.infer_currency("6175.TWO"), "TWD")
