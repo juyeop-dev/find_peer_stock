@@ -2,11 +2,12 @@
   "schema_version": 1,
   "markets": {
     "korea": {
-      "last_success_at": "2026-12-09T07:42:34.595371+00:00",
-      "last_success_date": "2026-12-09",
-      "status": "pending",
+      "status": "updated",
       "target_date": "2026-12-10",
-      "message": "장 마감 후 일별 자료를 확인합니다."
+      "last_attempt_at": "2026-12-10T08:27:25.193383+00:00",
+      "last_success_at": "2026-12-10T08:27:25.193383+00:00",
+      "last_success_date": "2026-12-10",
+      "message": "장 마감 후 신고가 자료를 갱신했습니다."
     },
     "us": {
       "status": "updated",
@@ -16,33 +17,34 @@
       "last_success_at": "2026-12-09T22:52:42.312567+00:00"
     },
     "china": {
-      "last_success_at": "2026-12-09T08:38:15.791966+00:00",
-      "last_success_date": "2026-12-09",
-      "status": "pending",
+      "status": "updated",
       "target_date": "2026-12-10",
-      "message": "장 마감 후 일별 자료를 확인합니다."
+      "last_attempt_at": "2026-12-10T08:27:25.193383+00:00",
+      "last_success_at": "2026-12-10T08:27:25.193383+00:00",
+      "last_success_date": "2026-12-10",
+      "message": "장 마감 후 신고가 자료를 갱신했습니다."
     },
     "taiwan": {
       "status": "updated",
       "target_date": "2026-12-10",
-      "last_attempt_at": "2026-12-10T07:22:40.573634+00:00",
-      "last_success_at": "2026-12-10T07:22:40.573634+00:00",
+      "last_success_date": "2026-12-10",
+      "message": "이 거래일의 신고가 자료가 등록되었습니다.",
+      "last_success_at": "2026-12-10T07:22:40.573634+00:00"
+    },
+    "japan": {
+      "status": "updated",
+      "target_date": "2026-12-10",
+      "last_attempt_at": "2026-12-10T08:27:25.193383+00:00",
+      "last_success_at": "2026-12-10T08:27:25.193383+00:00",
       "last_success_date": "2026-12-10",
       "message": "장 마감 후 신고가 자료를 갱신했습니다."
     },
-    "japan": {
-      "last_success_at": "2026-12-09T07:42:34.595371+00:00",
+    "europe": {
+      "last_success_at": "2026-12-09T18:12:44.613776+00:00",
       "last_success_date": "2026-12-09",
       "status": "pending",
       "target_date": "2026-12-10",
       "message": "장 마감 후 일별 자료를 확인합니다."
-    },
-    "europe": {
-      "status": "updated",
-      "target_date": "2026-12-09",
-      "last_success_date": "2026-12-09",
-      "message": "이 거래일의 신고가 자료가 등록되었습니다.",
-      "last_success_at": "2026-12-09T18:12:44.613776+00:00"
     }
   }
 }
