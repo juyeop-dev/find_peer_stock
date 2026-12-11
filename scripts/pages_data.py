@@ -19,14 +19,27 @@ CREDIT = "data/credit/index.json"
 PUBLIC_CREDIT = f"frontend/public/{CREDIT}"
 STOCK_INDEX = "data/index.json"
 HEX_SHA = re.compile(r"[0-9a-f]{40}")
+PUBLISHING_TOOLS = {
+    ".github/workflows/deploy-prepared-snapshots.yml",
+    ".github/workflows/publish-verified-rollout.yml",
+    "scripts/pages-data.sh",
+    "scripts/pages_data.py",
+    "tests/test_pages_data.py",
+}
+COLLECTION_OUTPUTS = {
+    "data/rebounds/refresh-status.json",
+    "data/sectors/calendar.json",
+    "data/sectors/index.json",
+}
 
 
 def git(*args):
     return subprocess.check_output(["git", *args])
 
 
-def source_fingerprint():
-    inputs = git("ls-tree", "-z", "HEAD", "--", "data", "frontend", "scripts", "shared")
+def source_fingerprint(reused_data=False):
+    data = ("data/seed", CREDIT) if reused_data else ("data",)
+    inputs = git("ls-tree", "-z", "HEAD", "--", "frontend", "scripts", "shared", *data)
     return hashlib.sha256(inputs).hexdigest()
 
 
@@ -36,11 +49,13 @@ def release_mode(published):
     if subprocess.run(["git", "cat-file", "-e", f"{published}^{{commit}}"], capture_output=True).returncode:
         subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", published], check=True)
     changed = git("diff", "--no-renames", "--name-only", "-z", published, "HEAD", "--").decode().split("\0")
-    ui = credit = False
+    ui = credit = pending_collection = False
     for path in filter(None, changed):
         if path in {CREDIT, PUBLIC_CREDIT}:
             credit = True
-        elif path == "README.md" or path.startswith("docs/"):
+        elif path in COLLECTION_OUTPUTS:
+            pending_collection = True
+        elif path in PUBLISHING_TOOLS or path == "README.md" or path.startswith("docs/"):
             continue
         elif (
             path in {"frontend/index.html", "frontend/tsconfig.json"}
@@ -50,6 +65,8 @@ def release_mode(published):
             ui = True
         else:
             return "full"
+    if pending_collection and not (ui or credit):
+        return "full"
     if ui and credit:
         return "ui-credit"
     return "ui" if ui else "credit" if credit else "unchanged"
@@ -180,11 +197,19 @@ def patch_credit(site):
     dest.write_bytes(new_content)
 
 
-def stamp(site):
+def stamp(site, reused_data_from=None, credit_updated=False):
     quote_index((site / STOCK_INDEX).read_bytes())
     credit_snapshot((site / CREDIT).read_bytes())
     source_commit = git("rev-parse", "HEAD").decode().strip()
-    manifest = {"schema_version": 1, "source_commit": source_commit, "files": file_hashes(site)}
+    prior = read_object(reused_data_from.read_bytes(), MANIFEST) if reused_data_from else {}
+    previous_source = prior.get("source_commit", source_commit)
+    manifest = {
+        "schema_version": 1,
+        "source_commit": source_commit,
+        "data_source_commit": prior.get("data_source_commit", previous_source),
+        "credit_source_commit": source_commit if credit_updated else prior.get("credit_source_commit", previous_source),
+        "files": file_hashes(site),
+    }
     (site / MANIFEST).write_text(json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
@@ -223,9 +248,12 @@ def main():
     live = commands.add_parser("plan-live")
     live.add_argument("base")
     live.add_argument("live_manifest", type=Path)
-    for name in ("patch-credit", "stamp"):
-        commands.add_parser(name).add_argument("site", type=Path)
-    commands.add_parser("source-fingerprint")
+    commands.add_parser("patch-credit").add_argument("site", type=Path)
+    stamp_command = commands.add_parser("stamp")
+    stamp_command.add_argument("site", type=Path)
+    stamp_command.add_argument("--reused-data-from", type=Path)
+    stamp_command.add_argument("--credit-updated", action="store_true")
+    commands.add_parser("source-fingerprint").add_argument("--reused-data", action="store_true")
     for name in ("check-live-manifest", "verify-live"):
         verify = commands.add_parser(name)
         verify.add_argument("base")
@@ -242,9 +270,9 @@ def main():
         case "patch-credit":
             patch_credit(args.site)
         case "stamp":
-            stamp(args.site)
+            stamp(args.site, args.reused_data_from, args.credit_updated)
         case "source-fingerprint":
-            print(source_fingerprint())
+            print(source_fingerprint(args.reused_data))
         case "check-live-manifest":
             check_live_manifest(args.base, args.manifest_hash)
         case "verify-live":

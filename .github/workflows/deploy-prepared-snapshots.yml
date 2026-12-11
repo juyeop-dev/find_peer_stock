@@ -165,10 +165,19 @@ jobs:
       - name: Record verified Pages files for reuse
         id: manifest
         if: steps.plan.outputs.mode != 'unchanged'
+        env:
+          BUILD_MODE: ${{ steps.plan.outputs.mode }}
         run: |
-          python scripts/pages_data.py stamp frontend/dist
+          if [[ "$BUILD_MODE" == full ]]; then
+            python scripts/pages_data.py stamp frontend/dist
+            source=$(python scripts/pages_data.py source-fingerprint)
+          else
+            args=(--reused-data-from "$RUNNER_TEMP/live-pages-manifest.json")
+            if [[ "$BUILD_MODE" == *credit ]]; then args+=(--credit-updated); fi
+            python scripts/pages_data.py stamp frontend/dist "${args[@]}"
+            source=$(python scripts/pages_data.py source-fingerprint --reused-data)
+          fi
           echo "hash=$(sha256sum frontend/dist/pages-manifest.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-          source=$(python scripts/pages_data.py source-fingerprint)
           echo "source=$source" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         if: steps.plan.outputs.mode != 'unchanged'
@@ -198,7 +207,11 @@ jobs:
           BASE_HASH: ${{ needs.build.outputs.base_manifest_hash }}
           SOURCE: ${{ needs.build.outputs.source_fingerprint }}
         run: |
-          current=$(python3 scripts/pages_data.py source-fingerprint)
+          if [[ -n "$BASE_HASH" ]]; then
+            current=$(python3 scripts/pages_data.py source-fingerprint --reused-data)
+          else
+            current=$(python3 scripts/pages_data.py source-fingerprint)
+          fi
           if [[ "$current" != "$SOURCE" ]]; then
             echo '::notice::A newer source revision will be published by its own workflow.'
             exit 0

@@ -95,16 +95,33 @@ class PagesDataTests(unittest.TestCase):
         self.assertEqual((self.restored / CREDIT).read_bytes(), (self.repo / PUBLIC_CREDIT).read_bytes())
         for path in ("index.html", "404.html", "assets/previous.js", "data/index.json"):
             self.assertEqual((self.restored / path).read_bytes(), (self.published / path).read_bytes())
-        self.run_script("stamp", self.restored)
+        self.run_script("stamp", self.restored, "--reused-data-from", self.published / "pages-manifest.json", "--credit-updated")
         for site in (self.published, self.restored):
             manifest = json.loads((site / "pages-manifest.json").read_bytes())
             self.assertIn(CREDIT, manifest["files"])
+        previous = json.loads((self.published / "pages-manifest.json").read_bytes())
+        self.assertEqual(manifest["data_source_commit"], previous["source_commit"])
+        self.assertEqual(manifest["credit_source_commit"], manifest["source_commit"])
 
     def test_combined_change_rebuilds_ui_and_patches_credit(self):
         self.write(self.repo / "frontend/src/App.tsx", "new screen")
         self.write_credit(snapshot("2026-11-25", "2026-11-30"))
         self.commit("Update both")
         self.assertEqual(self.prepare().stdout.strip(), "ui-credit")
+
+    def test_ui_can_reuse_verified_assets_while_daily_collection_is_ahead(self):
+        prior = json.loads((self.published / "pages-manifest.json").read_bytes())
+        self.write(self.repo / "data/sectors/index.json", "Pending sector snapshot")
+        self.write(self.repo / "scripts/pages-data.sh", "Updated deployment tooling")
+        self.commit("Save collection output")
+        self.write(self.repo / "frontend/src/App.tsx", "Updated UI")
+        self.commit("Update the screen")
+        self.assertEqual(self.prepare().stdout.strip(), "ui")
+        self.run_script("stamp", self.restored, "--reused-data-from", self.published / "pages-manifest.json")
+        manifest = json.loads((self.restored / "pages-manifest.json").read_bytes())
+        self.assertNotEqual(manifest["source_commit"], prior["source_commit"])
+        self.assertEqual(manifest["data_source_commit"], prior["source_commit"])
+        self.assertEqual(manifest["credit_source_commit"], prior["source_commit"])
 
     def test_unrelated_bot_archive_requires_full_publish(self):
         self.write(self.repo / "data/stock-history/a.json.gz", "unrelated archive change")
@@ -132,6 +149,17 @@ class PagesDataTests(unittest.TestCase):
         self.write(self.repo / "frontend/src/App.tsx", "New screen")
         self.commit("UI change")
         self.assertNotEqual(self.run_script("source-fingerprint").stdout, published)
+
+    def test_reused_data_fingerprint_ignores_collection_but_keeps_build_inputs(self):
+        full = self.run_script("source-fingerprint").stdout
+        reused = self.run_script("source-fingerprint", "--reused-data").stdout
+        self.write(self.repo / "data/sectors/index.json", "Pending sector snapshot")
+        self.commit("Refresh daily sectors")
+        self.assertNotEqual(self.run_script("source-fingerprint").stdout, full)
+        self.assertEqual(self.run_script("source-fingerprint", "--reused-data").stdout, reused)
+        self.write(self.repo / "data/seed/company_profiles.json", "Updated frontend input")
+        self.commit("Update company profiles")
+        self.assertNotEqual(self.run_script("source-fingerprint", "--reused-data").stdout, reused)
 
     def test_renaming_credit_data_requires_full_build(self):
         (self.repo / CREDIT).rename(self.repo / "data/credit/renamed.json")
