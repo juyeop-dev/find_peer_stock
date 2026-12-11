@@ -1,0 +1,258 @@
+"""Plan and assemble GitHub Pages releases using a verified published snapshot."""
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import subprocess
+import tarfile
+from datetime import date, datetime
+from pathlib import Path, PurePosixPath
+from time import time_ns
+from urllib.parse import quote, urljoin
+from urllib.request import Request, urlopen
+
+
+MANIFEST = "pages-manifest.json"
+CREDIT = "data/credit/index.json"
+PUBLIC_CREDIT = f"frontend/public/{CREDIT}"
+STOCK_INDEX = "data/index.json"
+HEX_SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def source_fingerprint():
+    inputs = git("ls-tree", "-z", "HEAD", "--", "data", "frontend", "scripts", "shared")
+    return hashlib.sha256(inputs).hexdigest()
+
+
+def release_mode(published):
+    if not isinstance(published, str) or not HEX_SHA.fullmatch(published):
+        raise ValueError("The Pages manifest has no valid source commit")
+    if subprocess.run(["git", "cat-file", "-e", f"{published}^{{commit}}"], capture_output=True).returncode:
+        subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", published], check=True)
+    changed = git("diff", "--no-renames", "--name-only", "-z", published, "HEAD", "--").decode().split("\0")
+    ui = credit = False
+    for path in filter(None, changed):
+        if path in {CREDIT, PUBLIC_CREDIT}:
+            credit = True
+        elif path == "README.md" or path.startswith("docs/"):
+            continue
+        elif (
+            path in {"frontend/index.html", "frontend/tsconfig.json"}
+            or path.startswith(("frontend/src/", "frontend/tests/"))
+            or path.startswith("frontend/public/") and not path.startswith("frontend/public/data/")
+        ):
+            ui = True
+        else:
+            return "full"
+    if ui and credit:
+        return "ui-credit"
+    return "ui" if ui else "credit" if credit else "unchanged"
+
+
+def file_hashes(site):
+    files = {}
+    for path in site.rglob("*"):
+        relative = path.relative_to(site)
+        # Match the hidden-file exclusions used by upload-pages-artifact.
+        if relative.as_posix() == MANIFEST or any(part.startswith(".") for part in relative.parts):
+            continue
+        if path.is_symlink():
+            raise ValueError(f"Pages cannot publish a symbolic link: {relative}")
+        if path.is_file():
+            with path.open("rb") as stream:
+                files[relative.as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
+    return files
+
+
+def read_object(raw, label):
+    value = json.loads(raw)
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} must contain a JSON object")
+    return value
+
+
+def quote_index(raw):
+    value = read_object(raw, STOCK_INDEX)
+    timestamp(value.get("generated_at"))
+    stocks = value.get("stocks")
+    if not isinstance(stocks, list) or not stocks:
+        raise ValueError("The published stock index has no stocks")
+    for row in stocks:
+        ticker = row.get("ticker") if isinstance(row, dict) else None
+        if not isinstance(ticker, str) or row.get("summary_path") != f"data/stocks/{ticker}.json":
+            raise ValueError("The published stock index contains an invalid stock summary reference")
+    return value
+
+
+def timestamp(value):
+    if not isinstance(value, str):
+        raise ValueError("A release timestamp is missing")
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        raise ValueError(f"A release timestamp has no timezone: {value}")
+    return parsed
+
+
+def credit_snapshot(raw):
+    value = read_object(raw, CREDIT)
+    timestamp(value.get("generated_at"))
+    history = value.get("history")
+    if value.get("unit") != "KRW million" or not isinstance(history, list) or not history:
+        raise ValueError("The credit snapshot needs report rows in KRW millions")
+    dates = set()
+    previous = ""
+    for row in history:
+        if not isinstance(row, dict) or not isinstance(day := row.get("date"), str):
+            raise ValueError("A credit row is missing its report date")
+        if date.fromisoformat(day).isoformat() != day or day <= previous:
+            raise ValueError(f"Unsorted, duplicate, or invalid credit report date: {day}")
+        balances = [row.get(key) for key in ("total", "kospi", "kosdaq")]
+        if any(type(value) not in (int, float) or not math.isfinite(value) or value < 0 for value in balances):
+            raise ValueError(f"Invalid credit balance on {day}")
+        total, kospi, kosdaq = balances
+        if abs(total - kospi - kosdaq) > 1:
+            raise ValueError(f"Credit market balances do not sum on {day}")
+        dates.add(day)
+        previous = day
+    if value.get("latest_date") != previous:
+        raise ValueError("The credit snapshot has an incorrect latest report date")
+    return value, dates
+
+
+def plan(raw):
+    manifest = read_object(raw, MANIFEST)
+    if manifest.get("schema_version") != 1 or not isinstance(manifest.get("files"), dict):
+        raise ValueError("Pages manifest has an unsupported format")
+    return release_mode(manifest.get("source_commit")), manifest
+
+
+def prepare(archive, snapshot, live_manifest=None):
+    with tarfile.open(archive, "r:") as package:
+        member = package.getmember(f"./{MANIFEST}")
+        if not member.isfile():
+            raise ValueError("Pages manifest must be a regular file")
+        with package.extractfile(member) as stream:
+            raw = stream.read()
+        if live_manifest is not None and raw != live_manifest.read_bytes():
+            raise ValueError("The downloaded archive is different from the live release")
+        mode, manifest = plan(raw)
+        if mode in {"full", "unchanged"}:
+            return mode
+        paths = set()
+        for item in package.getmembers():
+            relative = PurePosixPath(item.name)
+            if relative.is_absolute() or ".." in relative.parts or "\\" in item.name or relative in paths:
+                raise ValueError(f"Invalid Pages archive entry: {item.name}")
+            if not (item.isdir() or item.isfile()):
+                raise ValueError(f"Unexpected Pages archive entry: {item.name}")
+            paths.add(relative)
+        snapshot.mkdir(parents=True)
+        package.extractall(snapshot, filter="data")
+    if file_hashes(snapshot) != manifest["files"]:
+        raise ValueError("Published files do not match the Pages manifest")
+    quote_index((snapshot / STOCK_INDEX).read_bytes())
+    credit_snapshot((snapshot / CREDIT).read_bytes())
+    return mode
+
+
+def check_credit_update(published_content, new_content):
+    published, previous_dates = credit_snapshot(published_content)
+    credit, dates = credit_snapshot(new_content)
+    if not previous_dates <= dates or timestamp(credit["generated_at"]) < timestamp(published["generated_at"]):
+        raise ValueError("The credit change would remove previously published reports or roll back the snapshot")
+    previous_rows = {row["date"]: row for row in published["history"]}
+    revised = sum(row["date"] in previous_rows and previous_rows[row["date"]] != row for row in credit["history"])
+    print(f"Verified {len(dates)} credit reports through {credit['latest_date']}: {len(dates - previous_dates)} added, {revised} revised")
+
+
+def patch_credit(site):
+    dest = site / CREDIT
+    new_content = Path(CREDIT).read_bytes()
+    if new_content != Path(PUBLIC_CREDIT).read_bytes():
+        raise ValueError("The committed public credit snapshot differs from its source")
+    check_credit_update(dest.read_bytes(), new_content)
+    dest.write_bytes(new_content)
+
+
+def stamp(site):
+    quote_index((site / STOCK_INDEX).read_bytes())
+    credit_snapshot((site / CREDIT).read_bytes())
+    source_commit = git("rev-parse", "HEAD").decode().strip()
+    manifest = {"schema_version": 1, "source_commit": source_commit, "files": file_hashes(site)}
+    (site / MANIFEST).write_text(json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def read_published(base, path):
+    request = Request(f"{urljoin(base, quote(path))}?check={time_ns()}", headers={"Cache-Control": "no-cache"})
+    with urlopen(request, timeout=20) as response:
+        return response.read()
+
+
+def check_live_manifest(base, expected_manifest):
+    raw_manifest = read_published(base, MANIFEST)
+    if hashlib.sha256(raw_manifest).hexdigest() != expected_manifest:
+        raise ValueError("The published Pages release has changed")
+    return read_object(raw_manifest, MANIFEST)
+
+
+def verify_live(base, expected_manifest):
+    manifest = check_live_manifest(base, expected_manifest)
+    paths = ["index.html", "404.html", STOCK_INDEX, CREDIT]
+    for path in paths:
+        raw = read_published(base, path)
+        if hashlib.sha256(raw).hexdigest() != manifest["files"][path]:
+            raise ValueError(f"The live Pages file differs from its verified artifact: {path}")
+        if path == CREDIT:
+            credit_snapshot(raw)
+    print(f"Verified {len(paths)} production files from {manifest['source_commit']}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    restore = commands.add_parser("prepare")
+    restore.add_argument("archive", type=Path)
+    restore.add_argument("snapshot", type=Path)
+    restore.add_argument("--live-manifest", type=Path)
+    live = commands.add_parser("plan-live")
+    live.add_argument("base")
+    live.add_argument("live_manifest", type=Path)
+    for name in ("patch-credit", "stamp"):
+        commands.add_parser(name).add_argument("site", type=Path)
+    commands.add_parser("source-fingerprint")
+    for name in ("check-live-manifest", "verify-live"):
+        verify = commands.add_parser(name)
+        verify.add_argument("base")
+        verify.add_argument("manifest_hash")
+    args = parser.parse_args()
+    match args.command:
+        case "prepare":
+            print(prepare(args.archive, args.snapshot, args.live_manifest))
+        case "plan-live":
+            raw = read_published(args.base, MANIFEST)
+            mode, _ = plan(raw)
+            args.live_manifest.write_bytes(raw)
+            print(mode)
+        case "patch-credit":
+            patch_credit(args.site)
+        case "stamp":
+            stamp(args.site)
+        case "source-fingerprint":
+            print(source_fingerprint())
+        case "check-live-manifest":
+            check_live_manifest(args.base, args.manifest_hash)
+        case "verify-live":
+            verify_live(args.base, args.manifest_hash)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyError, OSError, ValueError, tarfile.TarError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"Pages: {error}") from error

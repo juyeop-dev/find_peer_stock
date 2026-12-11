@@ -10,11 +10,20 @@ on:
     paths:
       - .github/workflows/deploy-prepared-snapshots.yml
       - frontend/src/**
+      - frontend/tests/**
+      - frontend/public/**
+      - '!frontend/public/data/**'
+      - frontend/index.html
+      - frontend/tsconfig.json
       - frontend/package.json
       - frontend/package-lock.json
+      - data/credit/index.json
+      - frontend/public/data/credit/index.json
 
 permissions:
+  actions: read
   contents: read
+  deployments: read
   pages: write
   id-token: write
 
@@ -25,24 +34,78 @@ jobs:
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+    outputs:
+      manifest_hash: ${{ steps.manifest.outputs.hash }}
+      base_manifest_hash: ${{ steps.plan.outputs.base_hash }}
+      source_fingerprint: ${{ steps.manifest.outputs.source }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Find the verified publication to reuse
+        id: previous
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if mode=$(python scripts/pages_data.py plan-live "$PAGES_URL" "$RUNNER_TEMP/live-pages-manifest.json"); then
+            run_id=''
+            if [[ "$mode" == ui || "$mode" == credit || "$mode" == ui-credit ]]; then
+              run_id=$(bash scripts/pages-data.sh) || run_id=''
+            fi
+            echo "mode=$mode" >> "$GITHUB_OUTPUT"
+            echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download the published Pages artifact
+        id: previous_artifact
+        if: steps.previous.outputs.run_id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v5
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/previous-pages
+          run-id: ${{ steps.previous.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify unchanged files and select the build
+        id: plan
+        env:
+          PREVIOUS_MODE: ${{ steps.previous.outputs.mode }}
+          PREVIOUS_ARTIFACT: ${{ steps.previous_artifact.outcome }}
+        run: |
+          mode=full
+          if [[ "$PREVIOUS_MODE" == unchanged ]]; then
+            mode=unchanged
+          elif [[ "$PREVIOUS_ARTIFACT" == success ]]; then
+            manifest="$RUNNER_TEMP/live-pages-manifest.json"
+            if verified=$(python scripts/pages_data.py prepare \
+                "$RUNNER_TEMP/previous-pages/artifact.tar" "$RUNNER_TEMP/verified-pages" \
+                --live-manifest "$manifest"); then
+              mode=$verified
+              echo "base_hash=$(sha256sum "$manifest" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Pages build mode: $mode" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v5
+        if: steps.plan.outputs.mode == 'full' || startsWith(steps.plan.outputs.mode, 'ui')
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Validate snapshot readers and original provider adapters
+        if: steps.plan.outputs.mode == 'full'
         run: |
           python -m unittest discover -s tests
           node --test automation/live-api/test/*.test.mjs
       - name: Install frontend dependencies
+        if: steps.plan.outputs.mode == 'full' || startsWith(steps.plan.outputs.mode, 'ui')
         working-directory: frontend
         run: npm ci
       - name: Validate chart coverage and reported statement retention
+        if: steps.plan.outputs.mode == 'full' || startsWith(steps.plan.outputs.mode, 'ui')
         working-directory: frontend
         run: |
           npm run test:stock-history
@@ -52,36 +115,69 @@ jobs:
           npm run test:rebounds
           node --test tests/sector-history-client.test.mjs
       - name: Publish committed market replay
+        if: steps.plan.outputs.mode == 'full'
         run: python scripts/refresh_chart_replay.py --publish
       - name: Build from committed stock snapshots
+        if: steps.plan.outputs.mode == 'full'
         working-directory: frontend
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run build
+      - name: Build only the frontend and reuse verified data
+        if: startsWith(steps.plan.outputs.mode, 'ui')
+        working-directory: frontend
+        shell: bash
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          npm run build:ui
+          tar -C public --exclude='./data' -cf - . | tar -C dist -xf -
+          mv "$RUNNER_TEMP/verified-pages/data" dist/data
       - name: Copy SPA fallback
+        if: steps.plan.outputs.mode == 'full' || startsWith(steps.plan.outputs.mode, 'ui')
         run: cp frontend/dist/index.html frontend/dist/404.html
+      - name: Reuse the frontend for a credit-only change
+        if: steps.plan.outputs.mode == 'credit'
+        run: mv "$RUNNER_TEMP/verified-pages" frontend/dist
+      - name: Replace and verify the credit snapshot
+        if: contains(steps.plan.outputs.mode, 'credit')
+        run: python scripts/pages_data.py patch-credit frontend/dist
       - name: Verify published 2010 histories
+        if: steps.plan.outputs.mode == 'full'
         run: python scripts/audit_publication_2012.py --year 2010 --public frontend/dist/data
       - name: Verify published 2011 histories
+        if: steps.plan.outputs.mode == 'full'
         run: python scripts/audit_publication_2012.py --year 2011 --public frontend/dist/data
       - name: Verify published 2012 histories against committed sources
+        if: steps.plan.outputs.mode == 'full'
         run: python scripts/audit_publication_2012.py --public frontend/dist/data
       - name: Verify published 2013 histories against committed sources
+        if: steps.plan.outputs.mode == 'full'
         run: python scripts/audit_publication_2013.py --public frontend/dist/data
 
       - name: Verify published 2014 and retained 2015/2016/2017 histories against committed sources
+        if: steps.plan.outputs.mode == 'full'
         run: |
           python scripts/audit_publication_2014.py --artifact frontend/dist
           python scripts/audit_publication_2015.py --artifact frontend/dist
           python scripts/audit_publication_2017.py --artifact frontend/dist
           python scripts/audit_publication_2016.py --artifact frontend/dist
+      - name: Record verified Pages files for reuse
+        id: manifest
+        if: steps.plan.outputs.mode != 'unchanged'
+        run: |
+          python scripts/pages_data.py stamp frontend/dist
+          echo "hash=$(sha256sum frontend/dist/pages-manifest.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          source=$(python scripts/pages_data.py source-fingerprint)
+          echo "source=$source" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
+        if: steps.plan.outputs.mode != 'unchanged'
         with:
           path: frontend/dist
   deploy:
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.manifest_hash != ''
     concurrency:
       group: pages
-      cancel-in-progress: true
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -89,6 +185,42 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts/pages_data.py
+          sparse-checkout-cone-mode: false
+      - name: Confirm source and reused files are still current
+        id: current
+        env:
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          BASE_HASH: ${{ needs.build.outputs.base_manifest_hash }}
+          SOURCE: ${{ needs.build.outputs.source_fingerprint }}
+        run: |
+          current=$(python3 scripts/pages_data.py source-fingerprint)
+          if [[ "$current" != "$SOURCE" ]]; then
+            echo '::notice::A newer source revision will be published by its own workflow.'
+            exit 0
+          fi
+          if [[ -n "$BASE_HASH" ]]; then
+            python3 scripts/pages_data.py check-live-manifest "$PAGES_URL" "$BASE_HASH"
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
       - name: Deploy to GitHub Pages
         id: deployment
+        if: steps.current.outputs.publish == 'true'
         uses: actions/deploy-pages@v4
+      - name: Verify the published files
+        if: steps.deployment.outcome == 'success'
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          MANIFEST_HASH: ${{ needs.build.outputs.manifest_hash }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if python3 scripts/pages_data.py verify-live "${PAGES_URL%/}/" "$MANIFEST_HASH"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

@@ -13,6 +13,16 @@ on:
   push:
     branches:
       - main
+    # The prepared Pages workflow handles changes confined to these inputs.
+    paths-ignore:
+      - frontend/src/**
+      - frontend/tests/**
+      - frontend/index.html
+      - frontend/tsconfig.json
+      - data/credit/index.json
+      - frontend/public/data/credit/index.json
+      - docs/**
+      - README.md
 
 permissions:
   contents: write
@@ -28,6 +38,8 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      source_fingerprint: ${{ steps.manifest.outputs.source }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -242,16 +254,21 @@ jobs:
           python scripts/audit_publication_2016.py --artifact frontend/dist
           python scripts/audit_publication_2017.py --artifact frontend/dist
 
+      - name: Record verified Pages files for reuse
+        id: manifest
+        run: |
+          python scripts/pages_data.py stamp frontend/dist
+          source=$(python scripts/pages_data.py source-fingerprint)
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: frontend/dist
 
   deploy:
-    # Replace a stuck Pages deployment without blocking the next archive build.
     concurrency:
       group: pages
-      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -259,6 +276,24 @@ jobs:
     needs: build
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts/pages_data.py
+          sparse-checkout-cone-mode: false
+      - name: Keep newer source changes from being superseded
+        id: current
+        env:
+          SOURCE: ${{ needs.build.outputs.source_fingerprint }}
+        run: |
+          current=$(python3 scripts/pages_data.py source-fingerprint)
+          if [[ "$current" == "$SOURCE" ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::notice::A newer source revision will be published by its own workflow.'
+          fi
       - name: Deploy to GitHub Pages
+        if: steps.current.outputs.publish == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
