@@ -8,7 +8,7 @@ import {compactPriceArchive} from '../build/compact-public-data.mjs';
 
 let source = await readFile(new URL("../src/dataClient/stockHistoryClient.ts", import.meta.url), "utf8");
 source = source.replace('from "./priceArchive"', `from "${priceArchiveUrl}"`);
-source = source.replace('import { liveDetailFor, requestOriginal } from "./liveStockDataClient";', 'const liveDetailFor = () => undefined; const requestOriginal = () => { throw new Error("unit test should not request live data"); };');
+source = source.replace('import { liveDetailFor, requestOriginal } from "./liveStockDataClient";', 'const liveDetailFor = () => undefined; const requestOriginal = (...args) => { if (globalThis.stockHistoryTestSource) return globalThis.stockHistoryTestSource(...args); throw new Error("unit test should not request live data"); };');
 const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { CHART_PERIODS, chartPeriodLabel, chartStart, historyRange, yearCovered, getStockHistory, retainHistoricalPrices } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
 const point = date => ({ date, close: 100, adjusted_close: 100, volume: null });
@@ -92,6 +92,31 @@ test("a fresh inline snapshot cannot hide the losslessly compressed 2023 archive
     assert.equal(result.history[0].date,"2022-12-30");
     assert.equal(result.source,"verified");
   } finally { globalThis.fetch = originalFetch; }
+});
+
+test("an open chart checks for a new session even when the published prices were just fetched", async () => {
+  const originalFetch = globalThis.fetch;
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const ticker = "AUTOMATIC";
+  const published = {ticker,currency:"KRW",source:"Saved",fetched_at:new Date().toISOString(),
+    prices:[["2024-01-03",100,100],[yesterday,100,100]]};
+  const fresh = {ticker,currency:"KRW",source:"Live",fetched_at:published.fetched_at,
+    history:[point("2024-01-03"),point(yesterday),{...point(today),close:110,adjusted_close:110}]};
+  const client = await import(`data:text/javascript;base64,${Buffer.from(javascript.replaceAll("import.meta.env.BASE_URL", '"/"')).toString("base64")}`);
+  let checks = 0;
+  globalThis.fetch = async () => new Response(gzipSync(JSON.stringify(published)));
+  globalThis.stockHistoryTestSource = async () => { checks++; return {items:[fresh]}; };
+  try {
+    const result = await client.getStockHistory(ticker);
+    assert.equal(result.history.at(-1).date,today);
+    assert.equal(result.history.at(-1).close,110);
+    await client.getStockHistory(ticker);
+    assert.equal(checks,1,"the successful source check can be reused during the polling interval");
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete globalThis.stockHistoryTestSource;
+  }
 });
 
 test("2017 and 2018 ranges include the prior close and retain later year controls", () => {

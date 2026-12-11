@@ -61,4 +61,7 @@ test("UTC original quotes supersede older KST snapshots across midnight", async 
   assert.equal(applyQuote(before).price,2);
   rememberInformationQuote({ticker:"TEST",price:0.25,status:"stale",provider_time:"2026-09-01T00:00:00Z",fetched_at:"2026-10-19T16:00:00Z"});
   assert.equal(applyQuote(before).price,2,"An old source bar must not overwrite a newer price just because it was queried later");
+  rememberInformationQuote({ticker:"TEST",price:3,status:"ok",provider_time:"2026-12-11T20:20:23+09:00",fetched_at:"2026-12-11T21:00:00+09:00"});
+  rememberInformationQuote({ticker:"TEST",price:2,status:"ok",provider_time:"2026-12-08T15:30:00+09:00",fetched_at:"2026-12-11T21:01:00+09:00"});
+  assert.equal(applyQuote(before).price,3,"A late response must not roll back a newer trading timestamp");
 });

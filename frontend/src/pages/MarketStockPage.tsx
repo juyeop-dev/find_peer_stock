@@ -16,7 +16,8 @@ import "../styles/marketStock.css";
 import { DataRefreshStatus } from "../components/DataRefreshStatus";
 import { StockInformationPanel } from "../components/StockInformationPanel";
 import { getStockInformation } from "../dataClient/stockInformationClient";
-import { liveQuoteFor, refreshQuotes } from "../dataClient/liveStockDataClient";
+import { refreshQuotes } from "../dataClient/liveStockDataClient";
+import { useStockQuote } from "../dataClient/useStockQuote";
 import { refreshStockHistory } from "../dataClient/stockHistoryClient";
 import { getSectorStock } from "../dataClient/sectorDataClient";
 import { sectorLabel } from "../dataClient/sectorRankings";
@@ -82,7 +83,8 @@ export function MarketStockPage() {
   }, [source, market, date, ticker]);
   const { data, error, loading, refreshing, lastCheckedAt, lastSourceAt, refresh } = usePollingData(contextValid && ticker ? loadStock : null);
   const stock = data?.source === source && data.market === market && data.date === date && data.stock.ticker.toUpperCase() === ticker.toUpperCase() ? data.stock : null;
-  const currentQuote = liveQuoteFor(ticker);
+  const live = useStockQuote(stock ? ticker : "", stock?.exchange);
+  const currentQuote = live.quote;
   const currency = currentQuote?.currency ?? stock?.currency ?? (stock?.exchange === "LSE" ? "GBP" : stock?.exchange === "SIX" ? "CHF" : MARKET_CURRENCIES[market]) ?? "";
   const recordedPrice = stock && "price" in stock ? stock.price : stock && "session_close" in stock ? stock.session_close : null;
   const price = currentQuote?.price ?? recordedPrice;
@@ -93,7 +95,7 @@ export function MarketStockPage() {
 
   return <main className="pageShell semiPage marketStockPage">
     <div className="semiBreadcrumb"><Link to={back}>← {back.startsWith("/calendar-history") ? "누적 기록" : sourceLabel}로 돌아가기</Link><span>/</span><span>{stock?.name ?? ticker}</span></div>
-    <DataRefreshStatus refreshing={refreshing} lastCheckedAt={lastCheckedAt} lastSourceAt={lastSourceAt ?? currentQuote?.fetched_at} onRefresh={refresh} />
+    <DataRefreshStatus refreshing={refreshing || live.refreshing} lastCheckedAt={lastCheckedAt} lastSourceAt={lastSourceAt ?? currentQuote?.fetched_at} onRefresh={refresh} />
     {!contextValid ? <ErrorNotice message="조회할 시장과 거래일이 없습니다. 캘린더에서 종목을 선택해 주세요." /> : null}
     {loading ? <LoadingSpinner /> : null}
     {error ? <div><ErrorNotice message={error} /><button className="semiTextButton" onClick={refresh}>다시 불러오기</button></div> : null}
@@ -101,9 +103,9 @@ export function MarketStockPage() {
       <header className="semiDetailHeader"><div><p className="eyebrow">{stock.exchange} / {category}</p><h1>{stock.name}</h1>
         <p>{stock.ticker} · {sourceLabel}</p><div className="marketStockActions"><a href={quote.href} target="_blank" rel="noreferrer">{quote.label} 외부 시세 ↗</a>
           {symbol ? <a href={tradingViewUrl(symbol)} target="_blank" rel="noreferrer">TradingView에서 보기 ↗</a> : null}</div></div>
-        <div className="semiQuoteHero"><span>{currentQuote ? "현재가 / 최근 제공 가격" : source === "sectors" ? "섹터 조회 가격" : "캘린더 기록 종가"}</span><strong>{priceLabel(price, currency)}</strong>
+        <div className="semiQuoteHero"><span>{currentQuote ? currentQuote.status === "stale" || live.error ? "최근 확인 가격" : "제공처 최신 가격" : source === "sectors" ? "섹터 조회 가격" : "캘린더 기록 종가"}</span><strong>{priceLabel(price, currency)}</strong>
           <b className={((currentQuote?.change_pct ?? stock.change_pct) ?? 0) >= 0 ? "semiUp" : "semiDown"}>{formatPercent(currentQuote?.change_pct ?? stock.change_pct)}</b>
-          <small>{currentQuote ? `${currentQuote.source} · ${currentQuote.provider_time?.replace("T", " ") ?? "기준 시각 미제공"}` : `${recordDate} 거래일 기준`}</small></div>
+          <small>{currentQuote ? `${currentQuote.source} · ${currentQuote.provider_time?.replace("T", " ") ?? currentQuote.provider_date ?? "기준 시각 미제공"}` : `${recordDate} 거래일 기준`}</small></div>
       </header>
       <section className="semiPanel marketStockSnapshot"><div className="semiPanelHeading"><h2>종목 기본 정보</h2><p>{source === "sectors" ? "선택한 거래일의 섹터 목록에 저장된 종목 정보입니다." : "선택한 거래일에 저장된 캘린더 기록입니다."} 외부 일봉 차트·실적은 제공처의 최신 자료를 표시합니다.</p></div>
         {"reconstruction_note" in stock && stock.reconstruction_note ? <p className="semiFootnote" role="status">{stock.reconstruction_note}</p> : null}
@@ -120,7 +122,7 @@ export function MarketStockPage() {
         <PeriodReturns values={"period_returns" in stock ? stock.period_returns : undefined} />
         {"description" in stock && stock.description ? <p className="marketStockDescription">{stock.description}</p> : null}
       </section>
-      <div className="marketStockChart"><StockHistoryChart ticker={stock.ticker} name={stock.name} exchange={stock.exchange} currency={currency} refreshKey={data?.chart_fetched_at ?? currentQuote?.fetched_at} /></div>
+      <div className="marketStockChart"><StockHistoryChart ticker={stock.ticker} name={stock.name} exchange={stock.exchange} currency={currency} refreshKey={data?.chart_fetched_at} /></div>
       <div className="marketStockFinancials"><StockInformationPanel ticker={ticker} exchange={stock.exchange} refreshKey={data?.information?.financials_fetched_at} /><div className="semiPanelHeading">
         <a className="semiTextButton" href={stock.exchange === "KOSPI" || stock.exchange === "KOSDAQ"
           ? `https://m.stock.naver.com/domestic/stock/${stock.ticker.split(".")[0]}/total` : symbol ? `${tradingViewUrl(symbol)}financials-overview/` : quote.href}

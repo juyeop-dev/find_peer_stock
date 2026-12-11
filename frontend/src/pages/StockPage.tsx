@@ -12,12 +12,20 @@ import { formatMarketCap } from "../dataClient/formatters";
 import type { StockSummary } from "../dataClient/types";
 import { StockHistoryChart } from "../components/StockHistoryChart";
 import { StockInformationPanel } from "../components/StockInformationPanel";
+import { applyQuote } from "../dataClient/liveStockDataClient";
+import { useStockQuote } from "../dataClient/useStockQuote";
 
 export function StockPage() {
   const params = useParams();
   const ticker = params.ticker ? decodeURIComponent(params.ticker) : "";
   const loadSummary = useCallback((signal: AbortSignal, fromSource = false, current?: StockSummary | null) => getStockSummary(ticker, signal, fromSource, current), [ticker]);
-  const { data: summary, error, loading, refreshing, lastCheckedAt, lastSourceAt, refresh } = usePollingData(ticker ? loadSummary : null);
+  const { data, error, loading, refreshing, lastCheckedAt, lastSourceAt, refresh } = usePollingData(ticker ? loadSummary : null);
+  const summary = data?.company.ticker.toUpperCase() === ticker.toUpperCase() ? data : null;
+  const live = useStockQuote(ticker);
+  const quote = summary ? applyQuote(summary.quote) : null;
+  const liveShown = live.quote && quote?.fetched_at === live.quote.fetched_at;
+  const priceLabel = liveShown ? live.quote?.status === "stale" || live.error ? "최근 확인 가격" : "제공처 최신 가격"
+    : live.refreshing ? "저장 가격 · 현재가 조회 중" : live.error ? "저장 가격 · 최신 조회 실패" : "저장 가격";
 
   return (
     <main className="pageShell stockDetailPage">
@@ -25,18 +33,19 @@ export function StockPage() {
       {error ? <ErrorNotice message={error} /> : null}
       {!ticker ? <ErrorNotice message="티커가 없습니다." /> : null}
 
-      <DataRefreshStatus refreshing={refreshing} lastCheckedAt={lastCheckedAt}
-        generatedAt={summary?.generated_at} lastSourceAt={lastSourceAt} onRefresh={refresh} />
+      <DataRefreshStatus refreshing={refreshing || live.refreshing} lastCheckedAt={lastCheckedAt}
+        generatedAt={summary?.generated_at} lastSourceAt={liveShown ? live.quote?.fetched_at : lastSourceAt} onRefresh={refresh} />
 
-      {summary ? (
+      {summary && quote ? (
         <>
           <StockHeader company={summary.company} />
           <QuoteSummary
             generatedAt={summary.generated_at}
-            quote={summary.quote}
+            quote={quote}
+            priceLabel={priceLabel}
           />
-          <StockHistoryChart ticker={ticker} name={summary.company.name_kr} currency={summary.quote.currency} refreshKey={summary.quote.fetched_at} />
-          <StockInformationPanel ticker={ticker} refreshKey={summary.quote.fetched_at} />
+          <StockHistoryChart ticker={ticker} name={summary.company.name_kr} currency={quote.currency} refreshKey={lastSourceAt ?? undefined} />
+          <StockInformationPanel ticker={ticker} refreshKey={lastSourceAt ?? undefined} />
 
           <section className="companyInfo">
             <div>
@@ -46,7 +55,7 @@ export function StockPage() {
             <dl>
               <div>
                 <dt>시가총액</dt>
-                <dd>{formatMarketCap(summary.quote)}</dd>
+                <dd>{formatMarketCap(quote)}</dd>
               </div>
               <div>
                 <dt>순위</dt>

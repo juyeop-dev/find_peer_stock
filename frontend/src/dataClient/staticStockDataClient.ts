@@ -67,7 +67,6 @@ export async function getSiteIndex(signal?: AbortSignal, fromSource = false, cur
 
 export async function getStockSummary(ticker: string, signal?: AbortSignal, fromSource = false, current?: StockSummary | null): Promise<StockSummary> {
   const base = fromSource && current ? current : await fetchJson<StockSummary>(`data/stocks/${encodeURIComponent(ticker)}.json`, signal);
-  if (!fromSource) await getStockInformation(ticker, undefined, signal).catch(error => { if (signal?.aborted) throw error; });
   const metadata = fromSource ? await refreshQuotes([{ ticker }, ...base.peer_groups.flatMap(group => group.peers.map(peer => ({ ticker: peer.company.ticker })))], signal) : {};
   if (fromSource) {
     try { await getStockInformation(ticker, undefined, signal, true); }

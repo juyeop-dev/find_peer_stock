@@ -6,9 +6,17 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 const frontend = fileURLToPath(new URL("../", import.meta.url));
-const readJson = async path => JSON.parse(await readFile(join(frontend, "dist/data", path), "utf8"));
+const dataRoot = process.env.STOCK_LIVE_REFRESH_DATA_DIR ?? join(frontend, "dist/data");
+async function readJson(path) {
+  try { return JSON.parse(await readFile(join(dataRoot, path), "utf8")); }
+  catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    return JSON.parse(gunzipSync(await readFile(join(dataRoot, path + ".gz"))));
+  }
+}
 const semi = await readJson("semiconductor/index.json");
 const semiTickers = new Set(semi.stocks.map(stock => stock.ticker));
 const highIndex = await readJson("new-highs/index.json");
@@ -37,9 +45,9 @@ const server = createServer(async (request, response) => {
   const pathname = new URL(request.url, "http://localhost").pathname;
   try {
     const relative = pathname.startsWith("/assets/") || pathname.startsWith("/data/") ? pathname.slice(1) : "index.html";
-    const body = await readFile(join(frontend, "dist", relative));
+    const body = await readFile(relative.startsWith("data/") ? join(dataRoot, relative.slice(5)) : join(frontend, "dist", relative));
     const mime = { ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".html": "text/html" };
-    response.writeHead(200, { "Content-Type": mime[extname(relative)] }).end(body);
+    response.writeHead(200, { "Content-Type": mime[extname(relative)] ?? "application/octet-stream" }).end(body);
   } catch { response.writeHead(404).end(); }
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -138,7 +146,17 @@ try {
     ["/credit-balance", ".creditHeadline", "credit"],
   ];
   for (const [path, selector, kind] of pages) {
+    const initial = requests.length;
     await navigate(path, selector);
+    if (path === "/stocks/000660.KS" || path === "/semiconductors/000660.KS" || path.startsWith("/market-stocks")) {
+      const ticker = path.startsWith("/market-stocks") ? general.ticker : "000660.KS";
+      await until(() => requests.slice(initial).some(request => request.kind === "quotes"
+        && request.stocks.length === 1 && request.stocks[0].ticker === ticker), `${path} did not check the current price automatically.`);
+      await until(() => evaluate("Boolean(document.querySelector('.quoteSummary .priceLine, .semiQuoteHero strong')?.innerText.includes('987,654'))"),
+        `${path} did not render the current price automatically.`);
+      await until(() => requests.slice(initial).some(request => request.kind === "history"
+        && request.stocks[0].ticker === ticker), `${path} did not check daily prices automatically.`);
+    }
     const start = requests.length;
     await refresh();
     const sent = requests.slice(start);

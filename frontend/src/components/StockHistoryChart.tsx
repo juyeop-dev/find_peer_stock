@@ -4,7 +4,7 @@ import { StockChartTabs } from "./StockChartTabs";
 import { ErrorNotice } from "./ErrorNotice";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { usePollingData } from "../dataClient/usePollingData";
-import { CHART_PERIODS, chartPeriodLabel, chartStart, getStockHistory, historyRange, yearCovered } from "../dataClient/stockHistoryClient";
+import { CHART_PERIODS, STOCK_HISTORY_POLL_MS, chartPeriodLabel, chartStart, getStockHistory, historyRange, yearCovered } from "../dataClient/stockHistoryClient";
 import type { ChartPeriod, StockHistory } from "../dataClient/stockHistoryClient";
 import type { SemiconductorPrice } from "../dataClient/semiconductorTypes";
 import { formatPercent } from "../dataClient/semiconductorMath";
@@ -12,19 +12,21 @@ import { formatPercent } from "../dataClient/semiconductorMath";
 interface Props {
   ticker: string; name: string; exchange?: string; currency?: string; history?: SemiconductorPrice[];
   source?: string; generatedAt?: string; refreshKey?: string;
+  onHistory?: (history: StockHistory) => void;
 }
 export function StockHistoryChart(props: Props) {
   return <StockChartTabs key={props.ticker} ticker={props.ticker} name={props.name} exchange={props.exchange}><ArchivedStockHistoryChart {...props} /></StockChartTabs>;
 }
-function ArchivedStockHistoryChart({ ticker, name, exchange, currency, history, source, generatedAt, refreshKey }: Props) {
+function ArchivedStockHistoryChart({ ticker, name, exchange, currency, history, source, generatedAt, refreshKey, onHistory }: Props) {
   const [period, setPeriod] = useState<ChartPeriod>("1y");
   const [cached, setCached] = useState<StockHistory>();
   useEffect(() => { setPeriod("1y"); }, [ticker]);
   const initial = useMemo<StockHistory | undefined>(() => history?.length ? ({ ticker, currency: currency ?? "KRW", source: source ?? "일별 가격 원본", fetched_at: generatedAt, history }) : undefined,
     [ticker, currency, source, generatedAt, history]);
   const load = useCallback((signal: AbortSignal, fromSource = false) => getStockHistory(ticker, exchange, signal, fromSource, initial, setCached), [ticker, exchange, initial, refreshKey]);
-  const { data, loading, refreshing, error, refresh } = usePollingData(load, 300000);
+  const { data, loading, refreshing, error, refresh } = usePollingData(load, STOCK_HISTORY_POLL_MS);
   const shown = data?.ticker.toUpperCase() === ticker.toUpperCase() ? data : cached?.ticker.toUpperCase() === ticker.toUpperCase() ? cached : initial;
+  useEffect(() => { if (shown) onHistory?.(shown); }, [shown, onHistory]);
   const daily = shown?.history ?? [];
   const points = historyRange(daily, period);
   const fixedStart = typeof period === "string" && period.startsWith("since");

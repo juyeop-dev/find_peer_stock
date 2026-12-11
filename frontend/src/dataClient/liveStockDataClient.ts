@@ -20,17 +20,30 @@ const API_BASE = import.meta.env.VITE_LIVE_API_URL || "https://find-peer-stock-l
 const quotes = new Map<string, LiveQuote>();
 const details = new Map<string, LiveDetail>();
 const reports = new Map<string, Report & SourceMetadata>();
+type QuoteTimestamp = { fetched_at: string; provider_time?: string | null; market_time?: string | null; provider_date?: string };
 export function sourceMetadata(value: unknown): SourceMetadata {
   if (!value || typeof value !== "object") return {};
   const metadata = value as SourceMetadata;
   return { source_fetched_at: metadata.source_fetched_at, refresh_warning: metadata.refresh_warning };
 }
 export const liveQuoteFor = (ticker: string) => quotes.get(ticker.toUpperCase());
-export function rememberInformationQuote(quote: LiveQuote) {
-  const key = quote.ticker.toUpperCase(), old = quotes.get(key);
-  if (old && quote.status === "stale" && Date.parse(quote.provider_time ?? quote.provider_date ?? quote.fetched_at) < Date.parse(old.provider_time ?? old.provider_date ?? old.market_time ?? old.fetched_at)) return;
-  if (!old || Date.parse(quote.fetched_at) >= Date.parse(old.fetched_at)) quotes.set(key, { ...old, ...quote });
+export function isNewerQuote(quote: LiveQuote, previous: QuoteTimestamp): boolean {
+  const candidateTime = quote.provider_time ?? quote.market_time ?? quote.provider_date;
+  const previousTime = previous.provider_time ?? previous.market_time ?? previous.provider_date
+    ?? (quote.status === "stale" ? previous.fetched_at : undefined);
+  if (candidateTime && previousTime) {
+    const datesOnly = candidateTime.length === 10 || previousTime.length === 10;
+    const candidate = Date.parse(datesOnly ? candidateTime.slice(0, 10) : candidateTime);
+    const stored = Date.parse(datesOnly ? previousTime.slice(0, 10) : previousTime);
+    if (Number.isFinite(candidate) && Number.isFinite(stored) && candidate !== stored) return candidate > stored;
+  }
+  return Date.parse(quote.fetched_at) >= Date.parse(previous.fetched_at);
 }
+function rememberQuote(quote: LiveQuote) {
+  const key = quote.ticker.toUpperCase(), old = quotes.get(key);
+  if (!old || isNewerQuote(quote, old)) quotes.set(key, { ...old, ...quote, provider_date: quote.provider_date });
+}
+export const rememberInformationQuote = rememberQuote;
 export const liveDetailFor = (ticker: string) => details.get(ticker.toUpperCase());
 export function livePriceLabel(ticker: string): string | null {
   const quote = liveQuoteFor(ticker);
@@ -86,10 +99,7 @@ function metadata(result: BatchResult<unknown>): SourceMetadata {
 }
 export async function refreshQuotes(stocks: StockRequest[], signal?: AbortSignal): Promise<SourceMetadata> {
   const result = await batches<LiveQuote>("quotes", stocks, signal);
-  for (const quote of result.items) {
-    const key = quote.ticker.toUpperCase();
-    quotes.set(key, { ...quotes.get(key), ...quote });
-  }
+  for (const quote of result.items) rememberQuote(quote);
   const partial = result.items.filter(item => item.warnings?.length);
   return { ...metadata(result), refresh_warning: partial.length ? `${partial.length}종목의 일부 지표를 가져오지 못했습니다. 해당 지표는 기존 값을 유지합니다.${result.errors.length ? ` ${result.errors.length}종목의 현재가 조회도 실패했습니다.` : ""}` : metadata(result).refresh_warning };
 }
@@ -99,15 +109,14 @@ export async function refreshDetails(stocks: StockRequest[], signal?: AbortSigna
     const key = detail.ticker.toUpperCase();
     const previous = details.get(key);
     details.set(key, { ...previous, ...detail, ...(detail.metrics ? { metrics: { ...previous?.metrics, ...detail.metrics } } : {}) });
-    quotes.set(key, { ...quotes.get(key), ...detail.quote });
+    rememberQuote(detail.quote);
   }
   const partial = result.items.filter(item => item.warnings.length);
   return { ...metadata(result), refresh_warning: result.errors.length || partial.length ? `${result.errors.length + partial.length}종목에서 일부 원본 자료를 가져오지 못했습니다. 해당 항목은 기존 값을 유지합니다.` : undefined };
 }
 export function applyQuote(base: QuoteSnapshot): QuoteSnapshot {
   const fresh = liveQuoteFor(base.ticker);
-  if (fresh?.status === "stale" && Date.parse(fresh.provider_time ?? fresh.provider_date ?? fresh.fetched_at) < Date.parse(base.provider_time ?? base.provider_date ?? base.market_time ?? base.fetched_at)) return base;
-  return fresh && Date.parse(fresh.fetched_at) >= Date.parse(base.fetched_at) ? { ...base, ...fresh, error: null, refresh_status: "fetched" } : base;
+  return fresh && isNewerQuote(fresh, base) ? { ...base, ...fresh, error: null, refresh_status: "fetched" } : base;
 }
 export function applySummary(base: StockSummary): StockSummary {
   return { ...base, quote: applyQuote(base.quote), peer_groups: base.peer_groups.map(group => ({ ...group, peers: group.peers.map(peer => ({ ...peer, quote: applyQuote(peer.quote) })) })) };
@@ -124,7 +133,7 @@ export function applySemiconductor(base: SemiconductorData): SemiconductorData {
     const recent = detail && Date.parse(detail.fetched_at) >= Date.parse(base.generated_at) ? detail : null;
     return { ...stock, ...(recent?.history ? { history: recent.history } : {}), ...(recent?.metrics ? { metrics: { ...stock.metrics, ...recent.metrics } } : {}),
       ...(recent?.annual_financials ? { annual_financials: recent.annual_financials } : {}), ...(recent?.quarterly_financials ? { quarterly_financials: recent.quarterly_financials } : {}),
-      ...(recent?.recent_financials ? { recent_financials: recent.recent_financials } : {}), quote: quote && quote.fetched_at >= stock.quote.fetched_at ? { ...stock.quote, ...quote } : stock.quote };
+      ...(recent?.recent_financials ? { recent_financials: recent.recent_financials } : {}), quote: quote && isNewerQuote(quote, stock.quote) ? { ...stock.quote, ...quote } : stock.quote };
   }) };
 }
 export async function refreshScan(kind: "new-highs" | "turnover", market: string, signal?: AbortSignal): Promise<Report & SourceMetadata> {

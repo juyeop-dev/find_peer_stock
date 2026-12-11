@@ -5,16 +5,17 @@ import { SourceMeta } from "./SourceMeta";
 interface QuoteSummaryProps {
   quote: QuoteSnapshot;
   generatedAt: string;
+  priceLabel: string;
 }
 
-export function QuoteSummary({ quote, generatedAt }: QuoteSummaryProps) {
+export function QuoteSummary({ quote, generatedAt, priceLabel }: QuoteSummaryProps) {
   const tone = changeTone(quote);
   const refreshNotice = quoteRefreshNotice(quote);
 
   return (
     <section className="quoteSummary" aria-label="가격 요약">
       <div>
-        <span className="eyebrow">현재 가격</span>
+        <span className="eyebrow">{priceLabel}</span>
         <div className="priceLine">{formatPrice(quote)}</div>
         <div className={`changeLine ${tone}`}>{formatChange(quote)}</div>
       </div>

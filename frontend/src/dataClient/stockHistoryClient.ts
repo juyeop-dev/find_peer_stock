@@ -37,7 +37,9 @@ export function historyRange(history: SemiconductorPrice[], period: ChartPeriod)
 export function yearCovered(history: SemiconductorPrice[]): boolean {
   return history.length >= 2 && history[0].date <= chartStart(history.at(-1)!.date, "1y");
 }
+export const STOCK_HISTORY_POLL_MS = 5 * 60_000;
 const histories = new Map<string, StockHistory>();
+const liveChecks = new Map<string, number>();
 const insufficient = "제공처에서 최근 1년 전체 일봉을 확인하지 못했습니다. 확인된 기간만 표시합니다.";
 
 function validate(value: StockHistory, ticker: string): StockHistory {
@@ -100,6 +102,7 @@ export async function refreshStockHistory(ticker: string, exchange?: string, sig
   ]);
   const fresh = retainHistoricalPrices(histories.get(key) ?? archived, validate(response.items[0], key));
   histories.set(key, fresh);
+  liveChecks.set(key, Date.now());
   return fresh;
 }
 export async function getStockHistory(ticker: string, exchange?: string, signal?: AbortSignal, fromSource = false, initial?: StockHistory, onCached?: (value: StockHistory) => void): Promise<StockHistory> {
@@ -128,8 +131,7 @@ export async function getStockHistory(ticker: string, exchange?: string, signal?
     histories.set(key, base);
     onCached?.(base);
   }
-  const freshEnough = base?.history?.length && Date.now() - Date.parse(`${base.history.at(-1)!.date}T23:59:59Z`) < 7 * 86400000
-    && Date.now() - Date.parse(base.fetched_at ?? "") < 6 * 3600000;
+  const freshEnough = Date.now() - (liveChecks.get(key) ?? -Infinity) < STOCK_HISTORY_POLL_MS;
   const shortListing = Boolean(base?.first_trade_date && base.history.length && base.first_trade_date > chartStart(base.history.at(-1)!.date, "1y"));
   if (base && freshEnough && (yearCovered(base.history) || shortListing)) return base;
   try { return await refreshStockHistory(ticker, exchange, signal); }
