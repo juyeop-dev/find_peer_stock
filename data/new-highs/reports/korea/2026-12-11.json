@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-11",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    },
+    {
+      "label": "Naver Finance 종목명·상장 시장·일봉 검증",
+      "url": "https://stock.naver.com/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "0091L0.KQ",
+      "name": "엔키화이트햇",
+      "exchange": "KOSDAQ",
+      "category": "미분류",
+      "high_type": "all_time",
+      "reason": "업종: 미분류 · 업종 정보 미확인",
+      "description": "엔키화이트햇 · 업종 정보 미확인",
+      "change_pct": null,
+      "session_open": 40150,
+      "session_close": 53700,
+      "session_volume": 25427951,
+      "source_symbol": "KRX:0091L0",
+      "currency": "KRW",
+      "name_original": "ENKI WHITEHAT CO LTD",
+      "name_source_url": "https://m.stock.naver.com/api/stock/0091L0/basic",
+      "high_verification": {
+        "source": "Naver Finance adjusted daily history",
+        "source_url": "https://api.finance.naver.com/siseJson.naver?symbol=0091L0&requestType=1&startTime=20251212&endTime=20261211&timeframe=day",
+        "date": "2026-12-11",
+        "open": 40150,
+        "daily_high": 56800,
+        "low": 38000,
+        "close": 53700,
+        "previous_close": null,
+        "volume": 25427951,
+        "prior_52_week_high": null,
+        "observed_bars": 1,
+        "first_observed_date": "2026-12-11",
+        "confirmed": true,
+        "matches_prior_high": false,
+        "bearish_candle": false,
+        "down_close": false,
+        "passes_close_filter": true
+      }
+    },
+    {
+      "ticker": "069510.KQ",
+      "name": "에스텍",
+      "exchange": "KOSDAQ",
+      "category": "Consumer Durables",
+      "high_type": "all_time",
+      "reason": "업종: Consumer Durables · Electronics/Appliances",
+      "description": "에스텍 · Electronics/Appliances",
+      "change_pct": 1.3409961685823755,
+      "session_open": 26100,
+      "session_close": 26150,
+      "session_volume": 50794,
+      "source_symbol": "KRX:069510",
+      "currency": "KRW",
+      "name_original": "Estec Corporation",
+      "name_source_url": "https://m.stock.naver.com/api/stock/069510/basic",
+      "high_verification": {
+        "source": "Naver Finance adjusted daily history",
+        "source_url": "https://api.finance.naver.com/siseJson.naver?symbol=069510&requestType=1&startTime=20251212&endTime=20261211&timeframe=day",
+        "date": "2026-12-11",
+        "open": 26100,
+        "daily_high": 27250,
+        "low": 25900,
+        "close": 26150,
+        "previous_close": 26100,
+        "volume": 50794,
+        "prior_52_week_high": 26600,
+        "observed_bars": 244,
+        "first_observed_date": "2025-12-12",
+        "confirmed": true,
+        "matches_prior_high": false,
+        "bearish_candle": false,
+        "down_close": false,
+        "passes_close_filter": true
+      }
+    },
+    {
+      "ticker": "089590.KS",
+      "name": "제주항공",
+      "exchange": "KOSPI",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Airlines",
+      "description": "제주항공 · Airlines",
+      "change_pct": 11.503416856492027,
+      "session_open": 8700,
+      "session_close": 9570,
+      "session_volume": 2072974,
+      "source_symbol": "KRX:089590",
+      "currency": "KRW",
+      "name_original": "JEJUAIR CO., LTD.",
+      "name_source_url": "https://m.stock.naver.com/api/stock/089590/basic",
+      "high_verification": {
+        "source": "Naver Finance adjusted daily history",
+        "source_url": "https://api.finance.naver.com/siseJson.naver?symbol=089590&requestType=1&startTime=20251212&endTime=20261211&timeframe=day",
+        "date": "2026-12-11",
+        "open": 8700,
+        "daily_high": 9990,
+        "low": 8670,
+        "close": 9570,
+        "previous_close": 8800,
+        "volume": 2072974,
+        "prior_52_week_high": 9550,
+        "observed_bars": 244,
+        "first_observed_date": "2025-12-12",
+        "confirmed": true,
+        "matches_prior_high": false,
+        "bearish_candle": false,
+        "down_close": false,
+        "passes_close_filter": true
+      }
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "korea",
+    "fetched_at": "2026-12-11T07:53:00.117639+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "KRX"
+    ],
+    "latest_session_by_exchange": {
+      "KRX": "2026-12-11"
+    },
+    "previous_session_by_exchange": {
+      "KRX": "2026-12-10"
+    },
+    "current_session_reference_symbols": {
+      "KRX": "KRX:000020",
+      "KOSPI": "KRX:000020",
+      "KOSDAQ": "KRX:0001A0"
+    },
+    "scanned_symbols": 2740,
+    "current_session_symbols": 2720,
+    "excluded_symbols": {
+      "other_session": 20,
+      "bearish_or_down_close": 4,
+      "korean_daily_history_disagrees": 1,
+      "unsupported_korean_board": 2
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-11T07:52:45.537573+00:00"
+}
