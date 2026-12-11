@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-11",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "218410.KQ",
+      "name": "RFHIC",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 70700,
+      "low": 63100,
+      "change_pct": 4.585798816568047,
+      "rebound_pct": 12.044374009508708,
+      "market_cap": 1716283750534,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    {
+      "ticker": "347700.KQ",
+      "name": "스피어",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 24750,
+      "low": 22500,
+      "change_pct": 2.0618556701030926,
+      "rebound_pct": 10.000000000000009,
+      "market_cap": 1143761149979,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "310210.KQ",
+      "name": "보로노이",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 176800,
+      "low": 162600,
+      "change_pct": 1.4925373134328357,
+      "rebound_pct": 8.733087330873301,
+      "market_cap": 3190878707886,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major"
+    },
+    {
+      "ticker": "053800.KQ",
+      "name": "안랩",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 215000,
+      "low": 200000,
+      "change_pct": 0.702576112412178,
+      "rebound_pct": 7.499999999999996,
+      "market_cap": 1844081992626,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "108490.KQ",
+      "name": "로보티즈",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 289500,
+      "low": 272000,
+      "change_pct": 2.6595744680851063,
+      "rebound_pct": 6.433823529411775,
+      "market_cap": 4122084320068,
+      "market_cap_currency": "KRW",
+      "sector": "Producer Manufacturing",
+      "industry": "Industrial Machinery"
+    },
+    {
+      "ticker": "277810.KQ",
+      "name": "레인보우로보틱스",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 551000,
+      "low": 521000,
+      "change_pct": 0.18181818181818182,
+      "rebound_pct": 5.758157389635321,
+      "market_cap": 10262524124146,
+      "market_cap_currency": "KRW",
+      "sector": "Producer Manufacturing",
+      "industry": "Industrial Machinery"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-11T07:07:43.956532+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2634,
+    "excluded": {
+      "below_market_cap": 2351,
+      "unsupported_listing": 102,
+      "declining": 154,
+      "stale_session": 9,
+      "missing_market_cap": 7,
+      "below_rebound": 5
+    },
+    "latest_session_by_board": {
+      "KOSDAQ": "2026-12-11",
+      "KOSPI": "2026-12-11"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "market": "taiwan",
+  "date": "2026-12-11",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "1259.TWO",
+      "name": "An-Shin Food Services Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Consumer Services",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Services · Restaurants",
+      "description": "An-Shin Food Services Co., Ltd. · Restaurants",
+      "change_pct": 1.763907734056984,
+      "session_open": 71.8,
+      "session_close": 75,
+      "session_volume": 91609,
+      "source_symbol": "TPEX:1259",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "4174.TWO",
+      "name": "OBI Pharma, Inc.",
+      "exchange": "TPEX",
+      "category": "Health Technology",
+      "high_type": "52_week",
+      "reason": "업종: Health Technology · Pharmaceuticals: Major",
+      "description": "OBI Pharma, Inc. · Pharmaceuticals: Major",
+      "change_pct": 6.425702811244986,
+      "session_open": 100,
+      "session_close": 106,
+      "session_volume": 4818819,
+      "source_symbol": "TPEX:4174",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "5490.TWO",
+      "name": "XAC Automation Corporation",
+      "exchange": "TPEX",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "XAC Automation Corporation · Computer Peripherals",
+      "change_pct": 1.3237063778580127,
+      "session_open": 40.1,
+      "session_close": 42.1,
+      "session_volume": 5385404,
+      "source_symbol": "TPEX:5490",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6150.TWO",
+      "name": "Tul Corporation",
+      "exchange": "TPEX",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "Tul Corporation · Computer Peripherals",
+      "change_pct": 3.2863849765258184,
+      "session_open": 85.8,
+      "session_close": 88,
+      "session_volume": 18353964,
+      "source_symbol": "TPEX:6150",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "6590.TWO",
+      "name": "Provision Information Co., Ltd.",
+      "exchange": "TPEX",
+      "category": "Technology Services",
+      "high_type": "all_time",
+      "reason": "업종: Technology Services · Packaged Software",
+      "description": "Provision Information Co., Ltd. · Packaged Software",
+      "change_pct": 9.70873786407767,
+      "session_open": 157,
+      "session_close": 169.5,
+      "session_volume": 1163772,
+      "source_symbol": "TPEX:6590",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "7863.TWO",
+      "name": "Central Taiwan Science Park Logistics Co. Ltd.",
+      "exchange": "TPEX",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Air Freight/Couriers",
+      "description": "Central Taiwan Science Park Logistics Co. Ltd. · Air Freight/Couriers",
+      "change_pct": 0,
+      "session_open": 61,
+      "session_close": 61,
+      "session_volume": 5,
+      "source_symbol": "TPEX:7863",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "8272.TWO",
+      "name": "Changing Information Technology, Inc.",
+      "exchange": "TPEX",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Information Technology Services",
+      "description": "Changing Information Technology, Inc. · Information Technology Services",
+      "change_pct": 0.4,
+      "session_open": 119,
+      "session_close": 125.5,
+      "session_volume": 1344128,
+      "source_symbol": "TPEX:8272",
+      "currency": "TWD"
+    },
+    {
+      "ticker": "2254.TW",
+      "name": "Coplus Inc.",
+      "exchange": "TWSE",
+      "category": "Producer Manufacturing",
+      "high_type": "52_week",
+      "reason": "업종: Producer Manufacturing · Auto Parts: OEM",
+      "description": "Coplus Inc. · Auto Parts: OEM",
+      "change_pct": 0,
+      "session_open": 124.5,
+      "session_close": 124.5,
+      "session_volume": 1255017,
+      "source_symbol": "TWSE:2254",
+      "currency": "TWD"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "taiwan",
+    "fetched_at": "2026-12-11T07:07:28.157643+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "TWSE",
+      "TPEX"
+    ],
+    "latest_session_by_exchange": {
+      "TWSE": "2026-12-11",
+      "TPEX": "2026-12-11"
+    },
+    "previous_session_by_exchange": {
+      "TWSE": "2026-12-10",
+      "TPEX": "2026-12-10"
+    },
+    "current_session_reference_symbols": {
+      "TWSE": "TWSE:01001T",
+      "TPEX": "TPEX:1240"
+    },
+    "scanned_symbols": 2373,
+    "current_session_symbols": 2319,
+    "excluded_symbols": {
+      "other_session": 54,
+      "bearish_or_down_close": 4
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-11T07:07:27.352192+00:00"
+}
