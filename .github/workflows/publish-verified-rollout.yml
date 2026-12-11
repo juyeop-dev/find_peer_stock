@@ -90,6 +90,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/compare/$VERIFIED_SOURCE...main" |
             jq -e '.status == "ahead" and all(.files[];
               .filename == ".github/workflows/publish-verified-rollout.yml" or
+              .filename == "scripts/pages-data.sh" or
               .filename == "data/rebounds/refresh-status.json" or
               .filename == "data/sectors/calendar.json" or
               .filename == "data/sectors/index.json")' >/dev/null
