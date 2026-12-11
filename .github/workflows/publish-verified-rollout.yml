@@ -1,0 +1,108 @@
+name: Publish verified incremental rollout
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-verified-rollout.yml
+
+permissions:
+  actions: read
+  contents: read
+  deployments: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    concurrency:
+      group: pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      VERIFIED_RUN: '48762539564'
+      VERIFIED_SOURCE: 67bb27f99dfe28d60c4dae27c00a35e1ae371be6
+      VERIFIED_ARTIFACT: '16516097622'
+      PREVIOUS_RUN: '48750032979'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Confirm the artifact passed the full publication checks
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const runId = Number(process.env.VERIFIED_RUN);
+            const run = (await github.rest.actions.getWorkflowRun({ ...context.repo, run_id: runId })).data;
+            if (run.head_sha !== process.env.VERIFIED_SOURCE || run.head_branch !== "main" ||
+                run.path !== ".github/workflows/deploy-prepared-snapshots.yml" || run.conclusion !== "success") {
+              core.setFailed("The selected archive did not come from the verified main build.");
+              return;
+            }
+            const jobs = (await github.rest.actions.listJobsForWorkflowRun({ ...context.repo, run_id: runId })).data.jobs;
+            const build = jobs.find(job => job.name === "build" && job.conclusion === "success");
+            if (!build?.steps.some(step => step.name.startsWith("Verify published 2014") && step.conclusion === "success")) {
+              core.setFailed("The selected archive did not complete historical verification.");
+              return;
+            }
+            const { artifacts } = (await github.rest.actions.listWorkflowRunArtifacts({
+              ...context.repo, run_id: runId, name: "github-pages"
+            })).data;
+            if (!artifacts.some(artifact => String(artifact.id) === process.env.VERIFIED_ARTIFACT && !artifact.expired)) {
+              core.setFailed("The verified Pages artifact is unavailable.");
+            }
+      - name: Restore the verified Pages archive
+        uses: actions/download-artifact@v5
+        with:
+          name: github-pages
+          run-id: ${{ env.VERIFIED_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-rollout
+      - name: Confirm file integrity before repackaging
+        id: manifest
+        run: |
+          mkdir "$RUNNER_TEMP/verified-site"
+          tar -xf "$RUNNER_TEMP/verified-rollout/artifact.tar" -C "$RUNNER_TEMP/verified-site"
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from scripts.pages_data import file_hashes
+
+          site = Path(os.environ["RUNNER_TEMP"]) / "verified-site"
+          manifest = json.loads((site / "pages-manifest.json").read_bytes())
+          if manifest["source_commit"] != os.environ["VERIFIED_SOURCE"] or manifest["files"] != file_hashes(site):
+              raise SystemExit("The restored files differ from the verified release.")
+          PY
+          manifest_hash=$(sha256sum "$RUNNER_TEMP/verified-site/pages-manifest.json" | cut -d ' ' -f 1)
+          echo "hash=$manifest_hash" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/verified-site
+      - name: Confirm no newer release or application changes superseded the archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$(bash scripts/pages-data.sh)" == "$PREVIOUS_RUN" ]]
+          gh api "repos/$GITHUB_REPOSITORY/compare/$VERIFIED_SOURCE...main" |
+            jq -e '.status == "ahead" and all(.files[];
+              .filename == ".github/workflows/publish-verified-rollout.yml" or
+              .filename == "data/rebounds/refresh-status.json" or
+              .filename == "data/sectors/calendar.json" or
+              .filename == "data/sectors/index.json")' >/dev/null
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the published files
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          MANIFEST_HASH: ${{ steps.manifest.outputs.hash }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if python3 scripts/pages_data.py verify-live "${PAGES_URL%/}/" "$MANIFEST_HASH"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
