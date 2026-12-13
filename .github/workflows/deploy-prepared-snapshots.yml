@@ -5,6 +5,11 @@ name: Deploy prepared stock snapshots
 # The 2014 release preserves source values and audits all retained 2015/2016/2017 histories too.
 on:
   workflow_dispatch:
+    inputs:
+      reuse_published_data:
+        description: "Build the current UI with the verified data from the live Pages release."
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -47,11 +52,14 @@ jobs:
           python-version: "3.12"
       - name: Find the verified publication to reuse
         id: previous
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || inputs.reuse_published_data
         env:
           GH_TOKEN: ${{ github.token }}
+          REUSE_PUBLISHED_DATA: ${{ inputs.reuse_published_data }}
         run: |
-          if mode=$(python scripts/pages_data.py plan-live "$PAGES_URL" "$RUNNER_TEMP/live-pages-manifest.json"); then
+          args=()
+          if [[ "$REUSE_PUBLISHED_DATA" == true ]]; then args+=(--reuse-published-data); fi
+          if mode=$(python scripts/pages_data.py plan-live "$PAGES_URL" "$RUNNER_TEMP/live-pages-manifest.json" "${args[@]}"); then
             run_id=''
             if [[ "$mode" == ui || "$mode" == credit || "$mode" == ui-credit ]]; then
               run_id=$(bash scripts/pages-data.sh) || run_id=''
@@ -74,18 +82,25 @@ jobs:
         env:
           PREVIOUS_MODE: ${{ steps.previous.outputs.mode }}
           PREVIOUS_ARTIFACT: ${{ steps.previous_artifact.outcome }}
+          REUSE_PUBLISHED_DATA: ${{ inputs.reuse_published_data }}
         run: |
           mode=full
+          args=()
+          if [[ "$REUSE_PUBLISHED_DATA" == true ]]; then args+=(--reuse-published-data); fi
           if [[ "$PREVIOUS_MODE" == unchanged ]]; then
             mode=unchanged
           elif [[ "$PREVIOUS_ARTIFACT" == success ]]; then
             manifest="$RUNNER_TEMP/live-pages-manifest.json"
             if verified=$(python scripts/pages_data.py prepare \
                 "$RUNNER_TEMP/previous-pages/artifact.tar" "$RUNNER_TEMP/verified-pages" \
-                --live-manifest "$manifest"); then
+                --live-manifest "$manifest" "${args[@]}"); then
               mode=$verified
               echo "base_hash=$(sha256sum "$manifest" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
             fi
+          fi
+          if [[ "$REUSE_PUBLISHED_DATA" == true && "$mode" != ui ]]; then
+            echo "::error::A verified archive of the current Pages publication could not be reused."
+            exit 1
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "Pages build mode: $mode" >> "$GITHUB_STEP_SUMMARY"

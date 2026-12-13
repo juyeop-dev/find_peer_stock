@@ -45,6 +45,14 @@ def numeric(value: object) -> float | None:
     return number if math.isfinite(number) else None
 
 
+def yahoo_regular_session_complete(meta: dict, now: datetime) -> bool:
+    regular_end = numeric((meta.get("currentTradingPeriod") or {}).get("regular", {}).get("end"))
+    if not regular_end or regular_end <= 0:
+        return False
+    end = datetime.fromtimestamp(regular_end, now.tzinfo)
+    return end.date() == now.date() and now >= end and (numeric(meta.get("regularMarketTime")) or 0) >= regular_end
+
+
 def fetch_history(ticker: str) -> list[dict]:
     now = datetime.now(tz=KST)
     start = min(now - timedelta(days=732), datetime(2013, 12, 20, tzinfo=KST))
@@ -60,15 +68,20 @@ def fetch_history(ticker: str) -> list[dict]:
     adjusted = (indicators.get("adjclose") or [{}])[0].get("adjclose") or []
     closes = quotes.get("close") or []
     volumes = quotes.get("volume") or []
+    today = now.date().isoformat()
+    confirmed_today = yahoo_regular_session_complete(result.get("meta") or {}, now)
     history = []
     for i, timestamp in enumerate(timestamps):
         close = numeric(closes[i]) if i < len(closes) else None
         if close is None or close <= 0:
             continue
+        day = datetime.fromtimestamp(timestamp, tz=KST).date().isoformat()
+        if day > today or (day == today and not confirmed_today):
+            continue
         adjusted_close = numeric(adjusted[i]) if i < len(adjusted) else None
         volume = numeric(volumes[i]) if i < len(volumes) else None
         history.append({
-            "date": datetime.fromtimestamp(timestamp, tz=KST).date().isoformat(),
+            "date": day,
             "close": round(close, 2),
             "adjusted_close": round(adjusted_close or close, 2),
             "volume": int(volume) if volume is not None else None,
@@ -265,7 +278,13 @@ def collect_full_entry(seed: dict, previous: dict | None) -> dict:
         entry["history"] = (previous or {}).get("history") or []
     if entry["history"]:
         try:
-            entry["history"] = fill_missing_recent_prices(entry["history"], fetch_recent_naver_prices(code))
+            # Naver's general daily feed can expose the consolidated NXT price.
+            # Only use entries corroborated by regular-session daily prices.
+            confirmed = {row["date"]: row["close"] for row in entry["history"]}
+            volumes = {row["date"]: row["volume"] for row in fetch_recent_naver_prices(code)
+                       if confirmed.get(row["date"]) == row["close"]}
+            entry["history"] = [{**row, "volume": volumes.get(row["date"])} if row.get("volume") is None and row["date"] in volumes else row
+                                for row in entry["history"]]
         except Exception as exc:
             errors.append(f"recent prices: {exc}")
     for period_type in ("annual", "quarter"):

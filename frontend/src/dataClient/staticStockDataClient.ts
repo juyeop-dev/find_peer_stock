@@ -122,8 +122,17 @@ export async function getSemiconductorData(signal?: AbortSignal, fromSource = fa
   const base = fromSource && current ? current : await fetchJson<SemiconductorData>("data/semiconductor/index.json", signal);
   const metadata = fromSource ? await refreshDetails(base.stocks.filter(stock => !tickers || tickers.includes(stock.ticker)), signal) : {};
   if (fromSource && tickers?.length === 1) {
-    try { await getStockInformation(tickers[0], undefined, signal, true); }
-    catch (error) { if (signal?.aborted) throw error; Object.assign(metadata, {refresh_warning: "일부 기업 정보·실적 조회에 실패해 이전 자료를 유지합니다."}); }
+    const ticker = tickers[0];
+    const exchange = base.stocks.find(stock => stock.ticker === ticker)?.market;
+    const [information, chart] = await Promise.allSettled([
+      getStockInformation(ticker, exchange, signal, true),
+      refreshStockHistory(ticker, exchange, signal),
+    ]);
+    signal?.throwIfAborted();
+    const warnings = ["refresh_warning" in metadata ? metadata.refresh_warning : undefined];
+    if (information.status === "rejected") warnings.push("일부 기업 정보·실적 조회에 실패해 이전 자료를 유지합니다.");
+    if (chart.status === "rejected") warnings.push("정규장 종가 조회에 실패해 이전 차트를 유지합니다.");
+    Object.assign(metadata, { refresh_warning: warnings.filter(Boolean).join(" ") || undefined });
   }
   return { ...applySemiconductor(base), ...metadata };
 }

@@ -59,10 +59,15 @@ export async function tradingViewHistory(stock, fetcher = fetch) {
               if (days.has(day)) throw new Error("중복 일봉이 포함돼 있습니다.");
               days.set(day, { date: day, close: values[4], adjusted_close: values[4], volume: numeric(values[5]) });
             }
-            const history = [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
+            const now = Date.now();
+            const today = localDay(now, info.timezone);
+            // TradingView's regular daily stream does not attest that today's
+            // bar is final. Completed exchange dates are safe to publish.
+            const history = [...days.values()].filter(point => point.date < today).sort((a, b) => a.date.localeCompare(b.date));
             if (history.length < 2) throw new Error("표시할 일봉이 부족합니다.");
             finish({ ticker: stock.ticker, currency: info.currency_code, source: cboe ? "TradingView · Cboe One split-adjusted daily chart" : "TradingView split-adjusted daily chart",
-              fetched_at: new Date().toISOString(), first_trade_date: null, history });
+              fetched_at: new Date(now).toISOString(), first_trade_date: null,
+              unfinished_session: days.has(today) ? today : undefined, history });
           }
         }
       } catch (error) { finish(null, error); }
@@ -82,6 +87,6 @@ export async function history(stock, fetcher = fetch) {
     if (fresh.symbol !== yahooSymbol(stock.ticker) || !["EQUITY", "ETF", "MUTUALFUND"].includes(fresh.instrument_type)) throw new Error("일봉 종목이 일치하지 않습니다.");
     if (fresh.history.length < 2) throw new Error("표시할 일봉이 부족합니다.");
     return { ticker: stock.ticker, currency: fresh.quote.currency, source: "Yahoo Finance daily chart", fetched_at: fresh.quote.fetched_at,
-      first_trade_date: fresh.first_trade_date, history: fresh.history };
+      first_trade_date: fresh.first_trade_date, unfinished_session: fresh.unfinished_session, history: fresh.history };
   } catch { return tradingViewHistory(stock, fetcher); }
 }

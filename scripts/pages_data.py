@@ -142,14 +142,21 @@ def credit_snapshot(raw):
     return value, dates
 
 
-def plan(raw):
+def plan(raw, reuse_published_data=False):
     manifest = read_object(raw, MANIFEST)
     if manifest.get("schema_version") != 1 or not isinstance(manifest.get("files"), dict):
         raise ValueError("Pages manifest has an unsupported format")
-    return release_mode(manifest.get("source_commit")), manifest
+    source_commit = manifest.get("source_commit")
+    if reuse_published_data:
+        if not isinstance(source_commit, str) or not HEX_SHA.fullmatch(source_commit):
+            raise ValueError("The Pages manifest has no valid source commit")
+        return "ui", manifest
+    return release_mode(source_commit), manifest
 
 
-def prepare(archive, snapshot, live_manifest=None):
+def prepare(archive, snapshot, live_manifest=None, reuse_published_data=False):
+    if reuse_published_data and live_manifest is None:
+        raise ValueError("Verified data reuse requires the live Pages manifest")
     with tarfile.open(archive, "r:") as package:
         member = package.getmember(f"./{MANIFEST}")
         if not member.isfile():
@@ -158,7 +165,7 @@ def prepare(archive, snapshot, live_manifest=None):
             raw = stream.read()
         if live_manifest is not None and raw != live_manifest.read_bytes():
             raise ValueError("The downloaded archive is different from the live release")
-        mode, manifest = plan(raw)
+        mode, manifest = plan(raw, reuse_published_data)
         if mode in {"full", "unchanged"}:
             return mode
         paths = set()
@@ -245,9 +252,11 @@ def main():
     restore.add_argument("archive", type=Path)
     restore.add_argument("snapshot", type=Path)
     restore.add_argument("--live-manifest", type=Path)
+    restore.add_argument("--reuse-published-data", action="store_true")
     live = commands.add_parser("plan-live")
     live.add_argument("base")
     live.add_argument("live_manifest", type=Path)
+    live.add_argument("--reuse-published-data", action="store_true")
     commands.add_parser("patch-credit").add_argument("site", type=Path)
     stamp_command = commands.add_parser("stamp")
     stamp_command.add_argument("site", type=Path)
@@ -261,10 +270,10 @@ def main():
     args = parser.parse_args()
     match args.command:
         case "prepare":
-            print(prepare(args.archive, args.snapshot, args.live_manifest))
+            print(prepare(args.archive, args.snapshot, args.live_manifest, args.reuse_published_data))
         case "plan-live":
             raw = read_published(args.base, MANIFEST)
-            mode, _ = plan(raw)
+            mode, _ = plan(raw, args.reuse_published_data)
             args.live_manifest.write_bytes(raw)
             print(mode)
         case "patch-credit":

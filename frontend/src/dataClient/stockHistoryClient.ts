@@ -5,6 +5,8 @@ import { expandPriceArchive } from "./priceArchive";
 export interface StockHistory {
   ticker: string; currency: string; source: string; fetched_at?: string; first_trade_date?: string | null;
   history: SemiconductorPrice[]; warning?: string; return_basis?: "close";
+  unfinished_session?: string;
+  unmerged_archive?: Omit<StockHistory, "unmerged_archive">;
   sector_quotes?: [date: string, close: number][];
   prior_snapshots?: {ticker: string; currency: string; source: string; fetched_at?: string; complete_history?: boolean; prices: [string, number, number][]}[];
 }
@@ -58,22 +60,53 @@ export async function getPublishedStockHistory(ticker: string, signal?: AbortSig
   if (response.status === 404) response = await fetch(`${import.meta.env.BASE_URL}data/stock-history/${filename}.json.gz?t=${Date.now()}`, options);
   if (response.status === 404) response = await fetch(`${import.meta.env.BASE_URL}data/stock-history/${filename}.json?t=${Date.now()}`, options);
   if (!response.ok) throw new Error("저장된 일봉 없음");
+  const packed = expandPriceArchive(await readHistoryJson(response)) as {ticker: string; currency: string; source: string; prices: [string, number, number][]};
+  return validate({ ...packed, history: packed.prices.map(([date, close, adjusted_close]: [string, number, number]) => ({ date, close, adjusted_close, volume: null })) }, ticker);
+}
+
+async function readHistoryJson(response: Response): Promise<unknown> {
   const bytes = await response.arrayBuffer();
   const magic = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
   const body = magic[0] === 0x1f && magic[1] === 0x8b
     ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
     : new TextDecoder().decode(bytes);
-  const packed = expandPriceArchive(JSON.parse(body)) as {ticker: string; currency: string; source: string; prices: [string, number, number][]};
-  return validate({ ...packed, history: packed.prices.map(([date, close, adjusted_close]: [string, number, number]) => ({ date, close, adjusted_close, volume: null })) }, ticker);
+  return JSON.parse(body);
+}
+
+async function getConfirmedRecentCloses(ticker: string, signal?: AbortSignal): Promise<StockHistory | undefined> {
+  if (typeof window === "undefined" || window.location.origin !== "https://juyeop-dev.github.io") return;
+  const shard = (ticker.charCodeAt(0) & 15).toString(16);
+  const timeout = AbortSignal.timeout(6000);
+  const response = await fetch(`https://raw.githubusercontent.com/juyeop-dev/find_peer_stock/main/data/stock-daily-closes/${shard}.json.gz`,
+    { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+  if (!response.ok) return;
+  const values = await readHistoryJson(response) as Record<string, { currency: string; closes: [string, number][] }>;
+  const item = values[ticker];
+  if (!item) return;
+  return validate({ ticker, currency: item.currency, source: "Yahoo Finance daily chart (spark)", return_basis: "close",
+    history: item.closes.map(([date, close]) => ({ date, close, adjusted_close: close, volume: null })) }, ticker);
 }
 export function retainHistoricalPrices(previous: StockHistory | undefined, fresh: StockHistory): StockHistory {
   if (!previous || previous.ticker !== fresh.ticker || previous.currency !== fresh.currency) return fresh;
+  const previousHistory = previous.history.filter(point => point.date !== fresh.unfinished_session);
+  const previousEnd = previousHistory.at(-1)?.date;
+  const freshEnd = fresh.history.at(-1)!.date;
+  if (previousEnd && freshEnd < previousEnd) return { ...previous, history: previousHistory };
+  const archive = previous.unmerged_archive ?? previous;
+  const archivedHistory = archive.history.filter(point => point.date !== fresh.unfinished_session);
   const freshDates = new Set(fresh.history.map(point => point.date));
-  const retained = previous.history.filter(point => !freshDates.has(point.date));
+  const retained = archivedHistory.filter(point => !freshDates.has(point.date));
   if (!retained.length) return fresh;
-  const stored = new Map(previous.history.map(point => [point.date, point]));
-  const overlap = fresh.history.filter(point => stored.has(point.date));
+  const stored = new Map(archivedHistory.map(point => [point.date, point]));
+  const archiveEnd = archivedHistory.at(-1)?.date;
+  // The former terminal bar can be an intraday snapshot. Match the rest of
+  // the overlap on the same adjustment basis before replacing that bar.
+  const sameProvider = (source: string) => source.split(" · 검증된 저장 과거 이력")[0].replace(/ \(spark\)$/, "");
+  const canCorrectLast = Boolean(archiveEnd && (freshEnd > archiveEnd || fresh.return_basis === "close")
+    && sameProvider(archive.source) === sameProvider(fresh.source));
   const same = (a: number, b: number) => Math.abs(a - b) <= Math.max(.005, Math.max(Math.abs(a), Math.abs(b)) * 1e-5);
+  const allOverlap = fresh.history.filter(point => stored.has(point.date));
+  const overlap = canCorrectLast && allOverlap.length >= 4 ? allOverlap.filter(point => point.date !== archiveEnd) : allOverlap;
   const compatibleCloses = overlap.length >= 3 && overlap.every(point => same(stored.get(point.date)!.close, point.close));
   const compatibleAdjustments = compatibleCloses && overlap.every(point => {
     const old = stored.get(point.date)!;
@@ -81,32 +114,56 @@ export function retainHistoricalPrices(previous: StockHistory | undefined, fresh
   });
   // The Spark archive can contain only closes while the full chart also returns
   // dividend-adjusted prices. Keep both ranges on the verified close basis.
-  const closeOnly = compatibleCloses && !compatibleAdjustments
-    && previous.history.every(point => same(point.close, point.adjusted_close ?? point.close));
-  if (!compatibleAdjustments && !closeOnly) return { ...previous, warning: "새 원본과 저장된 가격의 조정 기준을 일치시킬 수 없어, 저장된 연속 이력을 유지합니다." };
+  const closeOnly = compatibleCloses && (fresh.return_basis === "close" || (!compatibleAdjustments
+    && archivedHistory.every(point => same(point.close, point.adjusted_close ?? point.close))));
+  if (!compatibleAdjustments && !closeOnly) return {
+    ...fresh, unmerged_archive: { ...archive, history: archivedHistory },
+    warning: "최신 일봉을 표시합니다. 조정 기준이 다른 기존 이력은 저장 이력에서 확인할 수 있습니다.",
+  };
   const history = [...retained, ...fresh.history].sort((a, b) => a.date.localeCompare(b.date));
   return { ...fresh, source: `${fresh.source} · 검증된 저장 과거 이력`,
-    first_trade_date: fresh.first_trade_date ?? previous.first_trade_date,
-    sector_quotes: fresh.sector_quotes ?? previous.sector_quotes, prior_snapshots: fresh.prior_snapshots ?? previous.prior_snapshots,
-    return_basis: closeOnly ? "close" : fresh.return_basis ?? previous.return_basis,
+    first_trade_date: fresh.first_trade_date ?? archive.first_trade_date,
+    sector_quotes: fresh.sector_quotes ?? archive.sector_quotes, prior_snapshots: fresh.prior_snapshots ?? archive.prior_snapshots,
+    return_basis: closeOnly ? "close" : fresh.return_basis ?? archive.return_basis,
     history: closeOnly ? history.map(point => ({ ...point, adjusted_close: point.close })) : history };
 }
-export async function refreshStockHistory(ticker: string, exchange?: string, signal?: AbortSignal): Promise<StockHistory> {
+export async function refreshStockHistory(ticker: string, exchange?: string, signal?: AbortSignal, onCached?: (value: StockHistory) => void): Promise<StockHistory> {
   const key = ticker.toUpperCase();
-  const [response, archived] = await Promise.all([
-    requestOriginal<{ items: StockHistory[]; errors: { message: string }[] }>({ kind: "history", stocks: [{ ticker: key, ...(exchange ? { exchange } : {}) }] }, signal),
-    histories.has(key) ? undefined : getPublishedStockHistory(ticker, signal).catch(error => {
-      if (signal?.aborted) throw error;
-      return undefined;
-    }),
+  const fallback = Promise.all([
+    histories.has(key) ? undefined : getPublishedStockHistory(ticker, signal).catch(() => undefined),
+    getConfirmedRecentCloses(key, signal).catch(() => undefined),
+  ]).then(([archived, confirmed]) => {
+    const previous = histories.get(key) ?? archived;
+    const end = previous?.history.at(-1);
+    const lastConfirmed = confirmed?.history.at(-1);
+    if (!signal?.aborted && confirmed && lastConfirmed && (!end || lastConfirmed.date >= end.date)) {
+      onCached?.(retainHistoricalPrices(previous, confirmed));
+    }
+    return { archived, confirmed };
+  });
+  const [response, { archived, confirmed }] = await Promise.all([
+    requestOriginal<{ items: StockHistory[]; errors: { message: string }[] }>({ kind: "history", stocks: [{ ticker: key, ...(exchange ? { exchange } : {}) }] }, signal)
+      .then(result => ({ history: validate(result.items[0], key), error: undefined })).catch((error: unknown) => ({ history: undefined, error })),
+    fallback,
   ]);
-  const fresh = retainHistoricalPrices(histories.get(key) ?? archived, validate(response.items[0], key));
-  histories.set(key, fresh);
+  signal?.throwIfAborted();
+  const previous = histories.get(key) ?? archived;
+  const fresh = response.history ? retainHistoricalPrices(previous, response.history) : undefined;
+  if (fresh) histories.set(key, fresh);
+  const base = fresh ?? previous;
+  const lastConfirmed = confirmed?.history.at(-1);
+  const end = base?.history.at(-1);
+  if (confirmed && lastConfirmed && (!end || lastConfirmed.date > end.date
+    || (!fresh && lastConfirmed.date === end.date && lastConfirmed.close !== end.close))) {
+    if (!fresh && previous) histories.set(key, previous);
+    return retainHistoricalPrices(base, confirmed);
+  }
+  if (!fresh) throw response.error;
   liveChecks.set(key, Date.now());
   return fresh;
 }
 export async function getStockHistory(ticker: string, exchange?: string, signal?: AbortSignal, fromSource = false, initial?: StockHistory, onCached?: (value: StockHistory) => void): Promise<StockHistory> {
-  if (fromSource) return refreshStockHistory(ticker, exchange, signal);
+  if (fromSource) return refreshStockHistory(ticker, exchange, signal, onCached);
   const key = ticker.toUpperCase();
   const detail = liveDetailFor(ticker);
   let base = histories.get(key) ?? initial;
@@ -117,7 +174,7 @@ export async function getStockHistory(ticker: string, exchange?: string, signal?
   // the durable archive before treating a fresh one-year snapshot as enough.
   const requestedStart = "2010-01-01";
   const expectedStart = base?.first_trade_date && base.first_trade_date > requestedStart ? base.first_trade_date : requestedStart;
-  if (!base || base.history[0].date > expectedStart) {
+  if (!base || (!histories.has(key) && base.history[0].date > expectedStart)) {
     try {
       const archived = await getPublishedStockHistory(ticker, signal);
       if (!base || archived.history[0].date < base.history[0].date) base = archived;
@@ -134,7 +191,7 @@ export async function getStockHistory(ticker: string, exchange?: string, signal?
   const freshEnough = Date.now() - (liveChecks.get(key) ?? -Infinity) < STOCK_HISTORY_POLL_MS;
   const shortListing = Boolean(base?.first_trade_date && base.history.length && base.first_trade_date > chartStart(base.history.at(-1)!.date, "1y"));
   if (base && freshEnough && (yearCovered(base.history) || shortListing)) return base;
-  try { return await refreshStockHistory(ticker, exchange, signal); }
+  try { return await refreshStockHistory(ticker, exchange, signal, onCached); }
   catch (error) {
     if (signal?.aborted || !base) throw error;
     return { ...base, warning: yearCovered(base.history) ? "최신 일봉 조회에 실패해 저장된 가격 이력을 표시합니다." : insufficient };

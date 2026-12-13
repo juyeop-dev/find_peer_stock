@@ -70,13 +70,18 @@ export async function yahooData(ticker, fetcher = fetch, history = false) {
   const twoYearsAgo = new Date(); twoYearsAgo.setUTCFullYear(twoYearsAgo.getUTCFullYear() - 2);
   const start = Math.floor(Math.min(twoYearsAgo.getTime(), Date.parse("2011-12-20T00:00:00Z")) / 1000);
   const period = history ? `period1=${start}&period2=${Math.floor(Date.now() / 1000) + 60}` : "range=5d";
-  const payload = await jsonSource(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?${period}&interval=1d&includePrePost=true`, undefined, fetcher);
+  const payload = await jsonSource(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?${period}&interval=1d&includePrePost=${!history}`, undefined, fetcher);
   const result = payload.chart?.result?.[0];
   if (!result || payload.chart?.error) throw new Error("Yahoo Finance 가격 자료가 없습니다.");
   const meta = result.meta ?? {}, indicators = result.indicators ?? {};
   const closes = indicators.quote?.[0]?.close ?? [], adjusted = indicators.adjclose?.[0]?.adjclose ?? [];
   const volumes = indicators.quote?.[0]?.volume ?? [];
   const timezone = meta.exchangeTimezoneName ?? "UTC";
+  const now = Date.now();
+  const today = localDay(now, timezone);
+  const regularEnd = numeric(meta.currentTradingPeriod?.regular?.end);
+  const confirmedToday = regularEnd > 0 && localDay(regularEnd * 1000, timezone) === today
+    && now >= regularEnd * 1000 && numeric(meta.regularMarketTime) >= regularEnd;
   const points = (result.timestamp ?? []).flatMap((time, i) => numeric(closes[i]) > 0 ? [{
     date: localDay(time * 1000, timezone), close: numeric(closes[i]), adjusted_close: numeric(adjusted[i]) ?? numeric(closes[i]), volume: numeric(volumes[i]),
   }] : []);
@@ -91,7 +96,9 @@ export async function yahooData(ticker, fetcher = fetch, history = false) {
     change_pct: previous ? (price / previous - 1) * 100 : null, currency: meta.currency ?? "USD",
     provider_time: timestamp, market_time: timestamp, name: meta.longName ?? meta.shortName,
     exchange: ({ NMS: "NASDAQ", NGM: "NASDAQ", NCM: "NASDAQ", NYQ: "NYSE", ASE: "AMEX", PCX: "AMEX" })[meta.exchangeName],
-    source: "Yahoo Finance · 직접 조회", fetched_at: new Date().toISOString(), status: "ok" }, history: points };
+    source: "Yahoo Finance · 직접 조회", fetched_at: new Date(now).toISOString(), status: "ok" },
+    history: history ? points.filter(point => point.date < today || (point.date === today && confirmedToday)) : points,
+    unfinished_session: history && !confirmedToday && points.some(point => point.date === today) ? today : undefined };
 }
 export function tvSymbol(ticker, exchange = "") {
   if (ticker.includes(":")) return ticker.replace(/^XETRA:/, "XETR:");

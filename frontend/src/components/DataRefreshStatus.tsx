@@ -6,7 +6,7 @@ interface DataRefreshStatusProps {
   lastCheckedAt?: string | null;
   generatedAt?: string;
   lastSourceAt?: string | null;
-  cadence?: "quote" | "daily" | "turnover-korea" | "turnover-history" | "semiconductor" | "credit" | "sectors" | "sector-history" | "investors" | "rebounds";
+  cadence?: "quote" | "daily" | "turnover-korea" | "turnover-history" | "semiconductor" | "stock-history" | "credit" | "sectors" | "sector-history" | "investors" | "rebounds";
   onRefresh: () => void;
 }
 
@@ -19,7 +19,8 @@ export function DataRefreshStatus({ refreshing, lastCheckedAt, lastSourceAt, gen
   // The daily archive changes only after a market close, but its published
   // index should still be checked by the same site-wide deployment heartbeat.
   const freshnessTime = lastSourceAt ?? generatedAt;
-  const delayed = cadence !== "credit" && cadence !== "rebounds" && cadence !== "sector-history" && cadence !== "turnover-korea" && cadence !== "turnover-history" && cadence !== "investors" && Boolean(freshnessTime && now - new Date(freshnessTime).getTime() > 20 * 60_000);
+  const delayed = !["credit", "rebounds", "sector-history", "turnover-korea", "turnover-history", "investors", "stock-history"].includes(cadence)
+    && Boolean(freshnessTime && now - new Date(freshnessTime).getTime() > 20 * 60_000);
 
   return (
     <>
@@ -37,6 +38,8 @@ export function DataRefreshStatus({ refreshing, lastCheckedAt, lastSourceAt, gen
             ? "새로고침하면 국내 전체 종목의 업종·수익률·거래대금·시가총액을 원본에서 다시 조회합니다."
             : cadence === "semiconductor"
             ? "새로고침하면 현재가·일봉·투자 지표·실적을 원본 제공처에서 조회합니다."
+            : cadence === "stock-history"
+            ? "새로고침하면 정규장 일봉과 최신 기업 정보를 조회합니다."
             : cadence === "daily"
             ? "새로고침하면 최신 목록과 현재가를 원본에서 조회합니다. 과거 기록은 보존됩니다."
             : cadence === "turnover-korea"

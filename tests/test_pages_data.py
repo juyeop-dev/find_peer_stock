@@ -130,6 +130,15 @@ class PagesDataTests(unittest.TestCase):
         self.assertEqual(self.prepare().stdout.strip(), "full")
         self.assertFalse(self.restored.exists())
 
+    def test_explicit_ui_reuse_requires_matching_published_archive(self):
+        self.write(self.repo / "data/stock-history/a.json.gz", "Pending archive output")
+        self.commit("Update collection output")
+        args = ("prepare", self.archive, self.restored, "--reuse-published-data")
+        self.assertNotEqual(self.run_script(*args, check=False).returncode, 0)
+        manifest = self.published / "pages-manifest.json"
+        self.assertEqual(self.run_script(*args, "--live-manifest", manifest).stdout.strip(), "ui")
+        self.assertEqual((self.restored / "data/index.json").read_bytes(), (self.published / "data/index.json").read_bytes())
+
     def test_changed_dependency_requires_full_build(self):
         self.write(self.repo / "frontend/package-lock.json", "updated")
         self.commit("Update dependencies")

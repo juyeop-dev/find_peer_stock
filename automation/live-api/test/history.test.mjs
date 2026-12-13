@@ -16,6 +16,32 @@ test("history requests the exact Yahoo listing from at least January 2012", asyn
   assert.equal(result.currency, "USD");
 });
 
+test("Yahoo daily history excludes a live KRX bar and accepts the reported regular close", async t => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-11-13T04:31:28Z") });
+  const seconds = value => Date.parse(value) / 1000;
+  const end = seconds("2026-11-13T06:30:00Z");
+  const payload = yahoo("005930.KS");
+  const result = payload.chart.result[0];
+  result.meta.exchangeTimezoneName = "Asia/Seoul";
+  result.meta.currency = "KRW";
+  result.meta.currentTradingPeriod = { regular: { end } };
+  result.meta.regularMarketTime = seconds("2026-11-13T04:31:00Z");
+  result.timestamp = ["2026-11-11T00:00:00Z", "2026-11-12T00:00:00Z", "2026-11-13T00:00:00Z"].map(seconds);
+  result.indicators.quote[0].close = [206000, 208000, 206250];
+  const stock = { ticker: "005930.KS" };
+  const fetcher = async () => Response.json(payload);
+  const intraday = await history(stock, fetcher);
+  assert.equal(intraday.unfinished_session, "2026-11-13");
+  assert.equal(intraday.history.at(-1).date, "2026-11-12");
+
+  t.mock.timers.setTime(new Date("2026-11-13T06:45:00Z").getTime());
+  result.meta.regularMarketTime = end;
+  result.indicators.quote[0].close[2] = 206000;
+  const confirmed = await history(stock, fetcher);
+  assert.equal(confirmed.unfinished_session, undefined);
+  assert.equal(confirmed.history.at(-1).close, 206000);
+});
+
 class FakeChart extends EventTarget {
   constructor(wrong = false, cboe = false) { super(); this.wrong = wrong; this.cboe = cboe; }
   accept() {}

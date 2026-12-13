@@ -20,7 +20,9 @@ test("a shorter refresh keeps verified historical prices and never splices incom
   assert.equal(merged.history[0].date,"2020-01-02");
   assert.equal(merged.history.at(-1).date,"2026-10-29");
   const revised = retainHistoricalPrices(old,{...fresh,history:fresh.history.map(row=>({...row,adjusted_close:90}))});
-  assert.deepEqual(revised.history,old.history);assert.ok(revised.warning);
+  assert.equal(revised.history.at(-1).date,"2026-10-29");
+  assert.deepEqual(revised.unmerged_archive.history,old.history);
+  assert.ok(revised.warning);
   assert.equal(retainHistoricalPrices(old,{...fresh,currency:"EUR"}).history[0].date,"2021-01-04");
 });
 
@@ -39,10 +41,31 @@ test("verified close-only archives accept the latest daily quotes without blendi
   assert.equal(merged.warning,undefined);
 
   const revision = {...fresh,history:fresh.history.map(row=>row.date==="2026-06-25"?{...row,close:130}:row)};
-  assert.deepEqual(retainHistoricalPrices(previous,revision).history,previous.history);
+  assert.deepEqual(retainHistoricalPrices(previous,revision).unmerged_archive.history,previous.history);
   assert.ok(retainHistoricalPrices(previous,revision).warning);
   const littleOverlap = {...fresh,history:fresh.history.slice(-3)};
-  assert.deepEqual(retainHistoricalPrices(previous,littleOverlap).history,previous.history);
+  assert.deepEqual(retainHistoricalPrices(previous,littleOverlap).unmerged_archive.history,previous.history);
+});
+
+test("an intraday terminal price is replaced by the final close without losing the older curve", () => {
+  const source = "Yahoo Finance daily chart";
+  const dates = ["2026-11-10", "2026-11-11", "2026-11-12"];
+  const previous = { ticker: "005930.KS", currency: "KRW", source,
+    history: [point("2010-01-04"), ...dates.map(point), { ...point("2026-11-13"), close: 206250, adjusted_close: 206250 }] };
+  const fresh = { ticker: previous.ticker, currency: previous.currency, source,
+    history: [...dates.map(point), { ...point("2026-11-13"), close: 206000, adjusted_close: 206000 },
+      { ...point("2026-12-11"), close: 175900, adjusted_close: 175900 }] };
+  const merged = retainHistoricalPrices(previous, fresh);
+  assert.equal(merged.history[0].date, "2010-01-04");
+  assert.equal(merged.history.at(-2).close, 206000);
+  assert.equal(merged.history.at(-1).close, 175900);
+  assert.equal(merged.unmerged_archive, undefined);
+
+  const duringSession = retainHistoricalPrices(previous, {
+    ...fresh, history: dates.map(point), unfinished_session: "2026-11-13",
+  });
+  assert.equal(duringSession.history.at(-1).date, "2026-11-12");
+  assert.ok(duringSession.history.some(row => row.date === "2010-01-04"));
 });
 
 test("one year follows calendar dates including leap days instead of using 360 days", () => {
@@ -68,7 +91,9 @@ test("refresh cannot discard a recovered 2019 session even when both curves star
   assert.deepEqual(merged.history.map(row=>row.date),["2019-09-06","2019-09-09","2019-09-10","2019-09-11","2026-10-30"]);
   assert.deepEqual(merged.history[1],old.history[1]);
   const revised=retainHistoricalPrices(old,{...fresh,history:fresh.history.map(row=>({...row,adjusted_close:90}))});
-  assert.deepEqual(revised.history,old.history);assert.ok(revised.warning);
+  assert.deepEqual(revised.unmerged_archive.history,old.history);
+  assert.equal(revised.history.at(-1).date,"2026-10-30");
+  assert.ok(revised.warning);
 });
 test("a non-trading anniversary includes its previous close, and a recent IPO keeps its actual data", () => {
   const full = ["2025-10-01", "2025-10-17", "2025-10-20", "2026-10-19"].map(point);

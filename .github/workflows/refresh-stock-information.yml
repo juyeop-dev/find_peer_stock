@@ -30,8 +30,6 @@ jobs:
         run: python scripts/stock_information.py collect
       - name: Recover omitted 2025 statements
         run: python scripts/backfill_stock_information_2025.py
-      - name: Refresh continuous daily histories
-        run: python scripts/refresh_stock_information_history.py
       - name: Refresh current scanner quotes after collection
         run: python scripts/stock_information.py refresh-quotes
       - name: Save snapshots and progress
@@ -43,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/stock-information data/stock-history data/information-audit
+          git add data/stock-information data/information-audit
           if ! git diff --cached --quiet; then
             git commit -m "Refresh stock information and prices from January 2017"
             for attempt in 1 2 3; do

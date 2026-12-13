@@ -1,0 +1,46 @@
+name: Refresh confirmed daily closes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "45 22 * * 1-5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: confirmed-daily-closes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /data/seed/
+            /data/chart-audit/roster.json
+            /data/sectors/index.json
+            /data/stock-daily-closes/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Collect completed regular-session closes
+        run: python scripts/refresh_confirmed_daily_closes.py
+      - name: Publish confirmed closes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/stock-daily-closes
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh confirmed daily closes [skip ci]'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            git fetch origin main
+            git rebase origin/main
+          done

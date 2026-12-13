@@ -19,7 +19,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-from generate_semiconductor_data import classified_seeds, fetch_json
+from generate_semiconductor_data import classified_seeds, fetch_json, yahoo_regular_session_complete
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "data/chart-audit"
@@ -104,6 +104,9 @@ def parse_yahoo(payload: dict, ticker: str) -> dict:
     if not isinstance(meta.get("currency"), str) or not meta["currency"].strip():
         raise ValueError("Yahoo history currency is unavailable")
     zone = ZoneInfo(meta["exchangeTimezoneName"])
+    now = datetime.now(zone)
+    today = now.date().isoformat()
+    confirmed_today = yahoo_regular_session_complete(meta, now)
     indicators = result["indicators"]
     closes = indicators["quote"][0]["close"]
     adjusted = (indicators.get("adjclose") or [{}])[0].get("adjclose", [])
@@ -113,6 +116,8 @@ def parse_yahoo(payload: dict, ticker: str) -> dict:
         if type(close) not in (int, float) or not math.isfinite(close) or close <= 0:
             continue
         day = datetime.fromtimestamp(stamp, zone).date().isoformat()
+        if day > today or (day == today and not confirmed_today):
+            continue
         adj = adjusted[i] if i < len(adjusted) and type(adjusted[i]) in (int, float) and math.isfinite(adjusted[i]) and adjusted[i] > 0 else close
         prices.append([day, close, adj])
     dates = [point[0] for point in prices]
@@ -139,8 +144,10 @@ def parse_tradingview(payload: dict, ticker: str) -> dict:
     if not isinstance(info.get("currency_code"), str) or not info["currency_code"].strip():
         raise ValueError("TradingView history currency is unavailable")
     zone = ZoneInfo(info["timezone"])
+    today = datetime.now(zone).date().isoformat()
     prices = [[datetime.fromtimestamp(bar["timestamp"], zone).date().isoformat(), bar["close"], bar["close"]]
               for bar in payload["bars"] if bar["close"] > 0]
+    prices = [point for point in prices if point[0] < today]
     dates = [point[0] for point in prices]
     if dates != sorted(set(dates)):
         raise ValueError(f"TradingView daily history contains duplicate or unordered sessions: {ticker}")

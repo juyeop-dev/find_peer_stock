@@ -20,6 +20,7 @@ export function StockHistoryChart(props: Props) {
 function ArchivedStockHistoryChart({ ticker, name, exchange, currency, history, source, generatedAt, refreshKey, onHistory }: Props) {
   const [period, setPeriod] = useState<ChartPeriod>("1y");
   const [cached, setCached] = useState<StockHistory>();
+  const [showArchive, setShowArchive] = useState(false);
   useEffect(() => { setPeriod("1y"); }, [ticker]);
   const initial = useMemo<StockHistory | undefined>(() => history?.length ? ({ ticker, currency: currency ?? "KRW", source: source ?? "일별 가격 원본", fetched_at: generatedAt, history }) : undefined,
     [ticker, currency, source, generatedAt, history]);
@@ -27,7 +28,8 @@ function ArchivedStockHistoryChart({ ticker, name, exchange, currency, history, 
   const { data, loading, refreshing, error, refresh } = usePollingData(load, STOCK_HISTORY_POLL_MS);
   const shown = data?.ticker.toUpperCase() === ticker.toUpperCase() ? data : cached?.ticker.toUpperCase() === ticker.toUpperCase() ? cached : initial;
   useEffect(() => { if (shown) onHistory?.(shown); }, [shown, onHistory]);
-  const daily = shown?.history ?? [];
+  const displayed = (showArchive && shown?.unmerged_archive) || shown;
+  const daily = displayed?.history ?? [];
   const points = historyRange(daily, period);
   const fixedStart = typeof period === "string" && period.startsWith("since");
   const latest = daily.at(-1);
@@ -43,13 +45,14 @@ function ArchivedStockHistoryChart({ ticker, name, exchange, currency, history, 
     {loading && !daily.length ? <LoadingSpinner /> : null}
     {error ? <ErrorNotice message={error} /> : null}
     {data?.warning ? <p className="semiFootnote" role="status">{data.warning}</p> : null}
-    {shown?.source.includes("Cboe One") ? <p className="semiFootnote" role="status">미국 Cboe One의 대체 거래 자료입니다. 주 거래소의 종가와 다를 수 있습니다.</p> : null}
+    {shown?.unmerged_archive ? <button type="button" className="semiTextButton" aria-pressed={showArchive} onClick={() => setShowArchive(value => !value)}>{showArchive ? "최신 일봉 보기" : "저장 이력 보기"}</button> : null}
+    {displayed?.source.includes("Cboe One") ? <p className="semiFootnote" role="status">미국 Cboe One의 대체 거래 자료입니다. 주 거래소의 종가와 다를 수 있습니다.</p> : null}
     {oldHistory ? <p className="semiFootnote" role="status">제공처의 최근 일봉은 {latest!.date}입니다. 이후 제공되지 않은 가격은 채우지 않습니다.</p> : null}
     {daily.length > 0 && !covered ? <p className="semiFootnote" role="status">{shortListing ? `제공 이력은 1년 미만입니다. 최초 거래일: ${shown?.first_trade_date}` : "최근 1년 전체 이력이 부족합니다. 제공처에서 확인된 날짜만 표시합니다."}</p> : null}
     {fixedStart && latest && points.length > 0 && points[0].date > chartStart(latest.date, period) ? <p className="semiFootnote" role="status">선택한 시작일까지의 일봉을 확인하지 못했습니다. 실제 제공 시작일 {points[0].date}부터 표시합니다.</p> : null}
-    <StockChartWorkspace key={ticker} ticker={ticker} name={name} currency={shown?.currency ?? currency ?? ""} history={daily} points={points} period={period} />
+    <StockChartWorkspace key={ticker} ticker={ticker} name={name} currency={displayed?.currency ?? currency ?? ""} history={daily} points={points} period={period} />
     <div className="semiReturnSummary"><span>기본 종목 · {chartPeriodLabel(period)} 수익률</span><strong className={(gain ?? 0) >= 0 ? "semiUp" : "semiDown"}>{formatPercent(gain)}</strong></div>
-    {points.length ? <p className="semiFootnote">기본 종목 단독 이력: {points[0].date} ~ {points.at(-1)!.date} · {points.length}개 거래일 · {shown?.source ?? source} · {shown?.return_basis === "close" ? "종가 기준 수익률에 배당 조정을 반영하지 않습니다." : "조정 종가가 제공되면 수익률에 반영합니다."}</p> : null}
+    {points.length ? <p className="semiFootnote">기본 종목 단독 이력: {points[0].date} ~ {points.at(-1)!.date} · {points.length}개 거래일 · {displayed?.source ?? source} · {displayed?.return_basis === "close" ? "종가 기준 수익률에 배당 조정을 반영하지 않습니다." : "조정 종가가 제공되면 수익률에 반영합니다."}</p> : null}
     <button type="button" className="semiTextButton" disabled={refreshing} onClick={refresh}>{refreshing ? "일봉 조회 중…" : "일봉 다시 조회"}</button>
   </section>;
 }
