@@ -21,6 +21,7 @@ source = source.replace('import koreanCompanyNames from "../../../data/seed/kore
 source = source.replace('from "./sectorRankings";', `from "${rankUrl}";`).replace('import { classifiedSectorStock } from "./sectorRankings";', `import { classifiedSectorStock } from "${rankUrl}";`);
 const historySource = (await readFile(new URL("../src/dataClient/stockHistoryClient.ts", import.meta.url), "utf8"))
   .replace('from "./priceArchive"', `from "${priceArchiveUrl}"`)
+  .replace('from "../../../shared/verified-stock-history.mjs"', `from "${new URL("../../shared/verified-stock-history.mjs", import.meta.url)}"`)
   .replace('import { liveDetailFor, requestOriginal } from "./liveStockDataClient";', 'const liveDetailFor = () => undefined; const requestOriginal = () => {throw new Error("No live history expected");};')
   .replaceAll("import.meta.env.BASE_URL", '"/"');
 const explorer = resolveSectorReturns(await readFile(new URL("../src/dataClient/sectorExplorer.ts", import.meta.url), "utf8"))
