@@ -2,6 +2,7 @@ import type { QuoteSnapshot, SiteIndex, StockSummary } from "./types";
 import type { SemiconductorData, SemiconductorFinancial, SemiconductorPrice, RecentFinancials } from "./semiconductorTypes";
 import type { NewHighIndex, NewHighReport } from "./newHighTypes";
 import type { TurnoverIndex, TurnoverReport } from "./turnoverTypes";
+import { finalStockSession, tradingViewQuoteCurrencies, verifiedStockHistory } from "../../../shared/verified-stock-history.mjs";
 
 export interface LiveQuote {
   ticker: string; price: number; previous_close: number | null; change: number | null; change_pct: number | null;
@@ -20,7 +21,7 @@ const API_BASE = import.meta.env.VITE_LIVE_API_URL || "https://find-peer-stock-l
 const quotes = new Map<string, LiveQuote>();
 const details = new Map<string, LiveDetail>();
 const reports = new Map<string, Report & SourceMetadata>();
-type QuoteTimestamp = { fetched_at: string; provider_time?: string | null; market_time?: string | null; provider_date?: string };
+type QuoteTimestamp = { fetched_at: string; currency?: string; provider_time?: string | null; market_time?: string | null; provider_date?: string };
 export function sourceMetadata(value: unknown): SourceMetadata {
   if (!value || typeof value !== "object") return {};
   const metadata = value as SourceMetadata;
@@ -28,6 +29,18 @@ export function sourceMetadata(value: unknown): SourceMetadata {
 }
 export const liveQuoteFor = (ticker: string) => quotes.get(ticker.toUpperCase());
 export function isNewerQuote(quote: LiveQuote, previous: QuoteTimestamp): boolean {
+  const closed = verifiedStockHistory(quote.ticker);
+  if (closed) {
+    const final = closed.history.at(-1)!;
+    return quote.provider_date === final.date && quote.price === final.close
+      && quote.currency === closed.currency && quote.source === closed.source;
+  }
+  const currency = tradingViewQuoteCurrencies.get(quote.ticker.toUpperCase());
+  if (currency) {
+    const normalize = (unit?: string) => unit === "GBp" ? "GBX" : unit;
+    if (normalize(quote.currency) !== currency) return false;
+    if (normalize(previous.currency) !== currency) return true;
+  }
   const candidateTime = quote.provider_time ?? quote.market_time ?? quote.provider_date;
   const previousTime = previous.provider_time ?? previous.market_time ?? previous.provider_date
     ?? (quote.status === "stale" ? previous.fetched_at : undefined);
@@ -41,7 +54,9 @@ export function isNewerQuote(quote: LiveQuote, previous: QuoteTimestamp): boolea
 }
 function rememberQuote(quote: LiveQuote) {
   const key = quote.ticker.toUpperCase(), old = quotes.get(key);
-  if (!old || isNewerQuote(quote, old)) quotes.set(key, { ...old, ...quote, provider_date: quote.provider_date });
+  if ((!old && !finalStockSession(key) && !tradingViewQuoteCurrencies.has(key)) || isNewerQuote(quote, old ?? quote)) {
+    quotes.set(key, { ...old, ...quote, provider_date: quote.provider_date });
+  }
 }
 export const rememberInformationQuote = rememberQuote;
 export const liveDetailFor = (ticker: string) => details.get(ticker.toUpperCase());

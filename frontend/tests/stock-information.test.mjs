@@ -50,7 +50,9 @@ test("refresh preserves older reported periods while replacing a revised period 
   assert.equal(result.metrics.eps,undefined,"A TWD EPS must not survive under a USD currency label");
 });
 test("UTC original quotes supersede older KST snapshots across midnight", async () => {
-  const source = (await readFile(new URL("../src/dataClient/liveStockDataClient.ts", import.meta.url), "utf8")).replace("import.meta.env.VITE_LIVE_API_URL", "undefined");
+  const source = (await readFile(new URL("../src/dataClient/liveStockDataClient.ts", import.meta.url), "utf8"))
+    .replace("import.meta.env.VITE_LIVE_API_URL", "undefined")
+    .replace('from "../../../shared/verified-stock-history.mjs"', `from "${new URL("../../shared/verified-stock-history.mjs", import.meta.url)}"`);
   const javascript = ts.transpileModule(source, {compilerOptions: {module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
   const {rememberInformationQuote,applyQuote,applyIndex} = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
   rememberInformationQuote({ticker:"TEST",price:2,market_cap:20,currency:"USD",fetched_at:"2026-10-19T15:01:00Z"});
@@ -64,4 +66,19 @@ test("UTC original quotes supersede older KST snapshots across midnight", async 
   rememberInformationQuote({ticker:"TEST",price:3,status:"ok",provider_time:"2026-12-11T20:20:23+09:00",fetched_at:"2026-12-11T21:00:00+09:00"});
   rememberInformationQuote({ticker:"TEST",price:2,status:"ok",provider_time:"2026-12-08T15:30:00+09:00",fetched_at:"2026-12-11T21:01:00+09:00"});
   assert.equal(applyQuote(before).price,3,"A late response must not roll back a newer trading timestamp");
+  const closed = {ticker:"FSEA",price:17.25,currency:"USD",source:"Nasdaq 정규장",status:"stale",
+    provider_date:"2026-09-30",fetched_at:"2026-12-13T05:00:00Z"};
+  const invalid = {...closed,source:"Yahoo Finance daily chart (spark)",provider_date:"2026-10-05"};
+  rememberInformationQuote(invalid);
+  rememberInformationQuote(closed);
+  rememberInformationQuote({...invalid,fetched_at:"2026-12-13T05:01:00Z"});
+  const selected = applyQuote(invalid);
+  assert.equal(selected.provider_date,closed.provider_date);
+  assert.equal(selected.source,closed.source);
+  const wrongUnit = {ticker:"LSE:KAKU",price:0.925,currency:"USD",status:"ok",fetched_at:"2026-12-13T05:02:00Z"};
+  rememberInformationQuote(wrongUnit);
+  rememberInformationQuote({...wrongUnit,price:92.5,currency:"GBX",fetched_at:"2026-12-13T05:00:00Z"});
+  rememberInformationQuote({...wrongUnit,fetched_at:"2026-12-13T05:03:00Z"});
+  assert.equal(applyQuote(wrongUnit).currency,"GBX");
+  assert.equal(applyQuote(wrongUnit).price,92.5);
 });
