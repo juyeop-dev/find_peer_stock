@@ -8,10 +8,23 @@ import {compactPriceArchive} from '../build/compact-public-data.mjs';
 
 let source = await readFile(new URL("../src/dataClient/stockHistoryClient.ts", import.meta.url), "utf8");
 source = source.replace('from "./priceArchive"', `from "${priceArchiveUrl}"`);
+source = source.replace('from "../../../shared/verified-stock-history.mjs"', `from "${new URL("../../shared/verified-stock-history.mjs", import.meta.url)}"`);
 source = source.replace('import { liveDetailFor, requestOriginal } from "./liveStockDataClient";', 'const liveDetailFor = () => undefined; const requestOriginal = (...args) => { if (globalThis.stockHistoryTestSource) return globalThis.stockHistoryTestSource(...args); throw new Error("unit test should not request live data"); };');
 const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { CHART_PERIODS, chartPeriodLabel, chartStart, historyRange, yearCovered, getStockHistory, retainHistoricalPrices } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
 const point = date => ({ date, close: 100, adjusted_close: 100, volume: null });
+
+test("stored histories cut off after the verified final session and keep the older curve", async t => {
+  const archived = { ticker: "005030.KS", currency: "KRW", source: "Previous archive",
+    prices: [["2010-01-04", 150, 120], ["2026-10-08", 18, 18], ["2026-10-29", 18, 18]] };
+  const compiled = javascript.replaceAll("import.meta.env.BASE_URL", JSON.stringify("https://example.test/"));
+  const client = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+  t.mock.method(globalThis, "fetch", async () => new Response(gzipSync(JSON.stringify(archived))));
+  const result = await client.getStockHistory(archived.ticker);
+  assert.deepEqual(result.history.map(({date,close}) => [date,close]), [["2010-01-04",150],["2026-10-07",25],["2026-10-08",18]]);
+  assert.equal(result.last_trading_date, "2026-10-08");
+  assert.equal(result.history[0].adjusted_close, 120);
+});
 test("a shorter refresh keeps verified historical prices and never splices incompatible adjustments or currencies", () => {
   const old = {ticker:"TEST",currency:"USD",source:"Stored original",history:["2020-01-02","2021-01-04","2021-01-05","2021-01-06"].map(point)};
   old.history[0].adjusted_close = 80;

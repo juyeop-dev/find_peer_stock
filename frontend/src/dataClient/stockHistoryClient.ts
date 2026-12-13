@@ -1,11 +1,14 @@
 import type { SemiconductorPrice } from "./semiconductorTypes";
 import { liveDetailFor, requestOriginal } from "./liveStockDataClient";
 import { expandPriceArchive } from "./priceArchive";
+import { applyVerifiedStockHistory, finalStockSession } from "../../../shared/verified-stock-history.mjs";
 
 export interface StockHistory {
   ticker: string; currency: string; source: string; fetched_at?: string; first_trade_date?: string | null;
   history: SemiconductorPrice[]; warning?: string; return_basis?: "close";
   unfinished_session?: string;
+  last_trading_date?: string;
+  verified_close_source?: string;
   unmerged_archive?: Omit<StockHistory, "unmerged_archive">;
   sector_quotes?: [date: string, close: number][];
   prior_snapshots?: {ticker: string; currency: string; source: string; fetched_at?: string; complete_history?: boolean; prices: [string, number, number][]}[];
@@ -61,7 +64,9 @@ export async function getPublishedStockHistory(ticker: string, signal?: AbortSig
   if (response.status === 404) response = await fetch(`${import.meta.env.BASE_URL}data/stock-history/${filename}.json?t=${Date.now()}`, options);
   if (!response.ok) throw new Error("저장된 일봉 없음");
   const packed = expandPriceArchive(await readHistoryJson(response)) as {ticker: string; currency: string; source: string; prices: [string, number, number][]};
-  return validate({ ...packed, history: packed.prices.map(([date, close, adjusted_close]: [string, number, number]) => ({ date, close, adjusted_close, volume: null })) }, ticker);
+  return validate(applyVerifiedStockHistory({
+    ...packed, history: packed.prices.map(([date, close, adjusted_close]) => ({ date, close, adjusted_close, volume: null })),
+  }), ticker);
 }
 
 async function readHistoryJson(response: Response): Promise<unknown> {
@@ -129,6 +134,19 @@ export function retainHistoricalPrices(previous: StockHistory | undefined, fresh
 }
 export async function refreshStockHistory(ticker: string, exchange?: string, signal?: AbortSignal, onCached?: (value: StockHistory) => void): Promise<StockHistory> {
   const key = ticker.toUpperCase();
+  if (finalStockSession(key)) {
+    const cached = histories.get(key);
+    const stored = cached && yearCovered(cached.history) ? cached : await getPublishedStockHistory(key, signal).catch(error => {
+      if (signal?.aborted) throw error;
+      return cached;
+    });
+    if (stored) {
+      histories.set(key, stored);
+      liveChecks.set(key, Date.now());
+      onCached?.(stored);
+      return stored;
+    }
+  }
   const fallback = Promise.all([
     histories.has(key) ? undefined : getPublishedStockHistory(ticker, signal).catch(() => undefined),
     getConfirmedRecentCloses(key, signal).catch(() => undefined),
@@ -170,6 +188,7 @@ export async function getStockHistory(ticker: string, exchange?: string, signal?
   if (!base && detail?.history?.length) {
     base = { ticker, currency: detail.quote.currency, source: "원본 일봉", fetched_at: detail.fetched_at, history: detail.history };
   }
+  if (base) base = applyVerifiedStockHistory(base);
   // Inline peer/quote snapshots may still contain a shorter window. Consult
   // the durable archive before treating a fresh one-year snapshot as enough.
   const requestedStart = "2010-01-01";

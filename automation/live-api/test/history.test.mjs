@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { decodeFrames, history, tradingViewHistory } from "../src/history.js";
+import { quote } from "../src/providers.js";
 
 const frame = (m, p) => { const body = JSON.stringify({ m, p }); return `~m~${body.length}~m~${body}`; };
 const yahoo = symbol => ({ chart: { result: [{ meta: { symbol, instrumentType: "EQUITY", currency: "USD", exchangeTimezoneName: "America/New_York", regularMarketPrice: 120,
@@ -43,7 +44,9 @@ test("Yahoo daily history excludes a live KRX bar and accepts the reported regul
 });
 
 class FakeChart extends EventTarget {
-  constructor(wrong = false, cboe = false) { super(); this.wrong = wrong; this.cboe = cboe; }
+  constructor(wrong = false, cboe = false, info, points) {
+    super(); this.wrong = wrong; this.cboe = cboe; this.info = info; this.points = points;
+  }
   accept() {}
   close() {}
   send(raw) {
@@ -51,8 +54,8 @@ class FakeChart extends EventTarget {
     if (m !== "create_series") return;
     queueMicrotask(() => {
       const session = p[0];
-      const info = this.cboe ? {pro_name:"NYSE:EP/PC",name:"EP/PC",full_name:"BATS:EP/PC",source_id:"BATS",type:"stock",currency_code:"USD",timezone:"America/New_York"} : { pro_name: this.wrong ? "EURONEXT:OTHER" : "EURONEXT:MC", source_id: "EURONEXT", type: "stock", currency_code: "EUR", timezone: "Europe/Paris" };
-      const data = frame("symbol_resolved", [session, "symbol_1", info]) + frame("timescale_update", [session, { s1: { s: [
+      const info = this.info ?? (this.cboe ? {pro_name:"NYSE:EP/PC",name:"EP/PC",full_name:"BATS:EP/PC",source_id:"BATS",type:"stock",currency_code:"USD",timezone:"America/New_York"} : { pro_name: this.wrong ? "EURONEXT:OTHER" : "EURONEXT:MC", source_id: "EURONEXT", type: "stock", currency_code: "EUR", timezone: "Europe/Paris" });
+      const data = frame("symbol_resolved", [session, "symbol_1", info]) + frame("timescale_update", [session, { s1: { s: this.points ?? [
         { v: [1758211200, 90, 110, 80, 100, 1] }, { v: [1792177200, 100, 130, 90, 120, 2] },
       ] } }]) + frame("series_completed", [session, "s1"]);
       this.dispatchEvent(new MessageEvent("message", { data }));
@@ -64,6 +67,42 @@ test("European histories use the same TradingView symbol and reject a substitute
   assert.equal(result.currency, "EUR");
   assert.equal(result.history.length, 2);
   await assert.rejects(() => tradingViewHistory({ ticker: "EURONEXT:MC" }, async () => ({ webSocket: new FakeChart(true) })), /일치/);
+});
+
+test("a verified final trading session supplies history and price without asking providers for newer sessions", async () => {
+  const noRequest = () => assert.fail("Ended listings use verified regular-session closes");
+  const stock = { ticker: "005030.KS" };
+  const result = await history(stock, noRequest);
+  assert.equal(result.last_trading_date, "2026-10-08");
+  assert.deepEqual(result.history.map(({date, close}) => [date, close]), [["2026-10-07", 25], ["2026-10-08", 18]]);
+  const snapshot = await quote(stock, noRequest);
+  assert.equal(snapshot.provider_date, "2026-10-08");
+  assert.equal(snapshot.price, 18);
+  assert.equal(snapshot.currency, "KRW");
+});
+
+test("Kakuzi history and quote use London pence on the exact listing", async () => {
+  const stock = { ticker: "LSE:KAKU" };
+  const info = { pro_name: stock.ticker, source_id: "LSE", type: "stock", currency_code: "GBX", timezone: "Europe/London" };
+  const fetcher = async url => {
+    assert.match(url,/tradingview\.com/);
+    if (url.includes("websocket")) return { webSocket: new FakeChart(false, false, info) };
+    return Response.json({data:[{s:stock.ticker,d:[92.5,0,"GBX",null,1796976000,"Kakuzi",null]}]});
+  };
+  assert.equal((await history(stock, fetcher)).currency, "GBX");
+  const snapshot = await quote(stock, fetcher);
+  assert.equal(snapshot.price, 92.5);
+  assert.equal(snapshot.currency, "GBX");
+  await assert.rejects(() => history(stock, async () => ({ webSocket:new FakeChart(false, false, {...info,currency_code:"USD"}) })), /통화/);
+});
+
+test("an audited Kenmare session fills the same Dublin listing and preserves earlier observations", async () => {
+  const stock = { ticker: "EURONEXT:KMR" };
+  const info = { pro_name: stock.ticker, source_id: "EURONEXT", type: "stock", currency_code: "EUR", timezone: "Europe/Dublin" };
+  const points = ["2026-12-09","2026-12-10"].map(date => ({v:[Date.parse(date)/1000,3.58,3.68,3.52,3.68,10166]}));
+  const result = await history(stock, async () => ({ webSocket: new FakeChart(false, false, info, points) }));
+  assert.deepEqual(result.history.map(({date, volume}) => [date, volume]), [["2026-12-09",10166],["2026-12-10",10166],["2026-12-11",40000]]);
+  assert.equal(result.history.at(-1).close, 3.68);
 });
 test("TradingView framing handles non-ASCII descriptions without corrupting the next message", () => {
   const values = decodeFrames(frame("one", ["고영 ® 😀"]) + frame("two", []));

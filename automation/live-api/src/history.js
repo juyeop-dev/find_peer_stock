@@ -1,4 +1,5 @@
 import { localDay, numeric, tvSymbol, yahooData, yahooSymbol } from "./providers.js";
+import { applyVerifiedStockHistory, tradingViewQuoteCurrencies, verifiedStockHistory } from "../../../shared/verified-stock-history.mjs";
 
 const encode = (method, params) => {
   const body = JSON.stringify({ m: method, p: params });
@@ -82,11 +83,20 @@ export async function tradingViewHistory(stock, fetcher = fetch) {
 }
 
 export async function history(stock, fetcher = fetch) {
+  const terminal = verifiedStockHistory(stock.ticker);
+  if (terminal) return terminal;
+  const expectedCurrency = tradingViewQuoteCurrencies.get(stock.ticker);
+  if (expectedCurrency) {
+    const result = await tradingViewHistory(stock, fetcher);
+    const currency = result.currency === "GBp" ? "GBX" : result.currency;
+    if (currency !== expectedCurrency) throw new Error("일봉 거래 통화가 일치하지 않습니다.");
+    return { ...result, currency };
+  }
   try {
     const fresh = await yahooData(stock.ticker, fetcher, true);
     if (fresh.symbol !== yahooSymbol(stock.ticker) || !["EQUITY", "ETF", "MUTUALFUND"].includes(fresh.instrument_type)) throw new Error("일봉 종목이 일치하지 않습니다.");
     if (fresh.history.length < 2) throw new Error("표시할 일봉이 부족합니다.");
-    return { ticker: stock.ticker, currency: fresh.quote.currency, source: "Yahoo Finance daily chart", fetched_at: fresh.quote.fetched_at,
-      first_trade_date: fresh.first_trade_date, unfinished_session: fresh.unfinished_session, history: fresh.history };
-  } catch { return tradingViewHistory(stock, fetcher); }
+    return applyVerifiedStockHistory({ ticker: stock.ticker, currency: fresh.quote.currency, source: "Yahoo Finance daily chart",
+      fetched_at: fresh.quote.fetched_at, first_trade_date: fresh.first_trade_date, unfinished_session: fresh.unfinished_session, history: fresh.history });
+  } catch { return applyVerifiedStockHistory(await tradingViewHistory(stock, fetcher)); }
 }

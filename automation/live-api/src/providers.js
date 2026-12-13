@@ -1,3 +1,5 @@
+import { tradingViewQuoteCurrencies, verifiedStockHistory } from "../../../shared/verified-stock-history.mjs";
+
 const AGENT = "Mozilla/5.0 (compatible; StockPeerLive/1.0)";
 export const MARKETS = {
   korea: ["korea", { KRX: "Asia/Seoul" }],
@@ -120,6 +122,22 @@ export async function tradingViewQuote(ticker, exchange, fetcher = fetch) {
     name: row[5], source: "TradingView · 직접 조회", status: "ok", fetched_at: new Date().toISOString() };
 }
 export async function quote(stock, fetcher = fetch) {
+  const terminal = verifiedStockHistory(stock.ticker);
+  if (terminal) {
+    const [previous, final] = terminal.history;
+    const change = final.close - previous.close;
+    return { ticker: terminal.ticker, price: final.close, previous_close: previous.close, change,
+      change_pct: change / previous.close * 100, currency: terminal.currency, provider_date: final.date,
+      provider_time: null, market_time: null, source: terminal.source, status: "stale", fetched_at: new Date().toISOString() };
+  }
+  const expectedCurrency = tradingViewQuoteCurrencies.get(stock.ticker);
+  if (expectedCurrency) {
+    const snapshot = await tradingViewQuote(stock.ticker, stock.exchange, fetcher);
+    const currency = snapshot.currency === "GBp" ? "GBX" : snapshot.currency;
+    if (currency !== expectedCurrency) throw new Error("종목 거래 통화가 일치하지 않습니다.");
+    const provider_date = snapshot.source_bar_time ? localDay(Date.parse(snapshot.source_bar_time), "Europe/London") : undefined;
+    return { ...snapshot, currency, provider_date };
+  }
   const addCap = async snapshot => {
     try {
       const cap = await tradingViewQuote(stock.ticker, stock.exchange ?? snapshot.exchange, fetcher);
@@ -170,8 +188,10 @@ export async function detail(stock, fetcher = fetch) {
     try { return await operation(); } catch { warnings.push(`${label} 조회 실패`); return null; }
   };
   const korean = /^\d{6}\.(KS|KQ)$/.test(stock.ticker);
+  const terminal = verifiedStockHistory(stock.ticker);
+  const directHistory = terminal ?? (tradingViewQuoteCurrencies.has(stock.ticker) ? null : undefined);
   const [freshQuote, chart, annual, quarter] = await Promise.all([
-    safely("현재가", () => quote(stock, fetcher)), safely("일봉", () => yahooData(stock.ticker, fetcher, true)),
+    safely("현재가", () => quote(stock, fetcher)), directHistory === undefined ? safely("일봉", () => yahooData(stock.ticker, fetcher, true)) : directHistory,
     korean ? safely("연간 실적", () => naver(stock.ticker.slice(0, 6), "finance/annual", fetcher)) : null,
     korean ? safely("분기 실적", () => naver(stock.ticker.slice(0, 6), "finance/quarter", fetcher)) : null,
   ]);

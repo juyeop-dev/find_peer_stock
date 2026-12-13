@@ -47,7 +47,8 @@ function ArchivedStockHistoryChart({ ticker, name, exchange, currency, history, 
     {data?.warning ? <p className="semiFootnote" role="status">{data.warning}</p> : null}
     {shown?.unmerged_archive ? <button type="button" className="semiTextButton" aria-pressed={showArchive} onClick={() => setShowArchive(value => !value)}>{showArchive ? "최신 일봉 보기" : "저장 이력 보기"}</button> : null}
     {displayed?.source.includes("Cboe One") ? <p className="semiFootnote" role="status">미국 Cboe One의 대체 거래 자료입니다. 주 거래소의 종가와 다를 수 있습니다.</p> : null}
-    {oldHistory ? <p className="semiFootnote" role="status">제공처의 최근 일봉은 {latest!.date}입니다. 이후 제공되지 않은 가격은 채우지 않습니다.</p> : null}
+    {displayed?.last_trading_date ? <p className="semiFootnote" role="status">거래 종료 · 마지막 정규장 {displayed.last_trading_date}</p>
+      : oldHistory ? <p className="semiFootnote" role="status">제공처의 최근 일봉은 {latest!.date}입니다. 이후 제공되지 않은 가격은 채우지 않습니다.</p> : null}
     {daily.length > 0 && !covered ? <p className="semiFootnote" role="status">{shortListing ? `제공 이력은 1년 미만입니다. 최초 거래일: ${shown?.first_trade_date}` : "최근 1년 전체 이력이 부족합니다. 제공처에서 확인된 날짜만 표시합니다."}</p> : null}
     {fixedStart && latest && points.length > 0 && points[0].date > chartStart(latest.date, period) ? <p className="semiFootnote" role="status">선택한 시작일까지의 일봉을 확인하지 못했습니다. 실제 제공 시작일 {points[0].date}부터 표시합니다.</p> : null}
     <StockChartWorkspace key={ticker} ticker={ticker} name={name} currency={displayed?.currency ?? currency ?? ""} history={daily} points={points} period={period} />
