@@ -66,7 +66,7 @@ def audit(public, year=2012):
         if kind == "investors":
             assert selected == korea
         else:
-            assert len(selected) == (252 if year == 2010 else 249)
+            assert len(selected) == {2009: 254, 2010: 252, 2011: 249, 2012: 249}[year]
         result[kind] = len(selected)
 
     listings, periods = 0, 0
@@ -84,16 +84,26 @@ def audit(public, year=2012):
     assert listings >= financials["listings"] and periods >= financials["periods"], (listings, periods)
     result["financials"] = {"listings": listings, "periods": periods}
     updated, prices = 0, 0
+    collection = load(audit_root / "price-collection.json")
+    benchmarks = collection.get("verified_key_listings", {}).copy()
     for path in sorted((source / "stock-history").glob("[0-9a-f].json.gz")):
         for ticker, row in load(path).items():
-            if not row.get(f"historical_{year}_extension"):
+            extended = bool(row.get(f"historical_{year}_extension"))
+            # Include older points already present in the baseline for the 2009 release.
+            if year != 2009 and not extended and ticker not in benchmarks:
                 continue
             original = [point for point in row["prices"] if point[0].startswith(prefix)]
+            if ticker in benchmarks:
+                expected = benchmarks.pop(ticker)
+                assert len(original) == expected, ticker
+            if not original and not extended:
+                continue
             name = quote(ticker, safe="").replace("%", "~")
             exposed = load(public / "stock-history" / f"{name}.json")
             assert original == [point for point in exposed["prices"] if point[0].startswith(prefix)], ticker
             prices += len(original)
-            updated += 1
+            updated += int(extended)
+    assert not benchmarks, sorted(benchmarks)
     assert updated > 0
     result["prices"] = {"updated_listings": updated, "published_observations": prices}
     replay = load(public / "chart-replay/markets.json")["markets"]
@@ -110,6 +120,6 @@ def audit(public, year=2012):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public", type=Path, default=ROOT / "frontend/public/data")
-    parser.add_argument("--year", type=int, choices=(2010, 2011, 2012), default=2012)
+    parser.add_argument("--year", type=int, choices=(2009, 2010, 2011, 2012), default=2012)
     args = parser.parse_args()
     audit(args.public, args.year)

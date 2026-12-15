@@ -157,6 +157,9 @@ jobs:
       - name: Replace and verify the credit snapshot
         if: contains(steps.plan.outputs.mode, 'credit')
         run: python scripts/pages_data.py patch-credit frontend/dist
+      - name: Verify published 2009 histories
+        if: steps.plan.outputs.mode == 'full'
+        run: python scripts/audit_publication_2012.py --year 2009 --public frontend/dist/data
       - name: Verify published 2010 histories
         if: steps.plan.outputs.mode == 'full'
         run: python scripts/audit_publication_2012.py --year 2010 --public frontend/dist/data
