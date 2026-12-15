@@ -14,6 +14,12 @@ const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.Mo
 const { CHART_PERIODS, chartPeriodLabel, chartStart, historyRange, yearCovered, getStockHistory, retainHistoricalPrices } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
 const point = date => ({ date, close: 100, adjusted_close: 100, volume: null });
 
+test("the 2009 range starts at the beginning of the year", () => {
+  assert.ok(CHART_PERIODS.includes("since2009"));
+  assert.equal(chartStart("2026-12-15", "since2009"), "2009-01-01");
+  assert.equal(chartPeriodLabel("since2009"), "2009년~");
+});
+
 test("stored histories cut off after the verified final session and keep the older curve", async t => {
   const archived = { ticker: "005030.KS", currency: "KRW", source: "Previous archive",
     prices: [["2010-01-04", 150, 120], ["2026-10-08", 18, 18], ["2026-10-29", 18, 18]] };
