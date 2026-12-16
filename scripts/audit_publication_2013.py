@@ -11,14 +11,9 @@ from publication_readers import load, load_published_sector_day
 from stock_chart_history import ROOT, write_json
 
 
-def audit(public):
+def audit_reports(public, sessions):
     source = ROOT / "data"
-    calendar = load(source / "market-closures/2013.json")
-    weekdays = {str(day) for offset in range(365)
-                if (day := date(2013, 1, 1) + timedelta(days=offset)).weekday() < 5}
-    sessions = {row["market"]: (weekdays | row.get("additional_open_dates", {}).keys()) - row["dates"].keys()
-                for row in calendar["markets"]}
-    result = {"schema_version": 1, "year": 2013, "checked_at": datetime.now(timezone.utc).isoformat()}
+    result = {}
     input_hashes = {}
     for kind in ("new-highs", "turnover"):
         index = load(public / kind / "index.json")["reports"]
@@ -42,6 +37,20 @@ def audit(public):
                     assert all(before.get(key) == after.get(key) for key in fields), (kind, market, day, before["ticker"])
                 input_hashes[canonical.relative_to(source).as_posix()] = sha256(canonical.read_bytes()).hexdigest()
         result[kind] = {"total_sessions": sum(counts.values()), "markets": counts}
+    result["daily_source_manifest_sha256"] = sha256(json.dumps(input_hashes, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return result
+
+
+def audit(public, *, stocks=None, reports=None):
+    source = ROOT / "data"
+    calendar = load(source / "market-closures/2013.json")
+    weekdays = {str(day) for offset in range(365)
+                if (day := date(2013, 1, 1) + timedelta(days=offset)).weekday() < 5}
+    sessions = {row["market"]: (weekdays | row.get("additional_open_dates", {}).keys()) - row["dates"].keys()
+                for row in calendar["markets"]}
+    result = {"schema_version": 1, "year": 2013, "checked_at": datetime.now(timezone.utc).isoformat()}
+    check = lambda: audit_reports(public, sessions)
+    result.update(reports(check) if reports else check())
 
     for day in sorted(sessions["korea"]):
         original = load(source / "sectors/daily" / f"{day}.json.gz")
@@ -71,18 +80,20 @@ def audit(public):
     semiconductor = load(public / "semiconductor/index.json")["stocks"]
     result["semiconductor_tickers_with_2013_prices"] = sum(any(p["date"].startswith("2013-") for p in row["history"]) for row in semiconductor)
 
-    listings, periods = 0, 0
-    for path in sorted((source / "stock-information").glob("[0-9a-f].json.gz")):
-        for ticker, row in load(path).items():
-            reported = [entry for entry in row["financials"] if entry["period_end"].startswith("2013-")]
-            if reported:
-                snapshot = load(public / "stock-information" / (quote(ticker, safe="").replace("%", "~") + ".json"))
-                assert reported == [entry for entry in snapshot["financials"] if entry["period_end"].startswith("2013-")], ticker
-                listings += 1
-                periods += len(reported)
-    assert (listings, periods) == (2366, 10493), (listings, periods)
-    result["financials"] = {"listings": listings, "reported_periods": periods}
-    result["daily_source_manifest_sha256"] = sha256(json.dumps(input_hashes, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if stocks is not None:
+        result.update(stocks)
+    else:
+        listings, periods = 0, 0
+        for path in sorted((source / "stock-information").glob("[0-9a-f].json.gz")):
+            for ticker, row in load(path).items():
+                reported = [entry for entry in row["financials"] if entry["period_end"].startswith("2013-")]
+                if reported:
+                    snapshot = load(public / "stock-information" / (quote(ticker, safe="").replace("%", "~") + ".json"))
+                    assert reported == [entry for entry in snapshot["financials"] if entry["period_end"].startswith("2013-")], ticker
+                    listings += 1
+                    periods += len(reported)
+        assert (listings, periods) == (2366, 10493), (listings, periods)
+        result["financials"] = {"listings": listings, "reported_periods": periods}
     return result
 
 

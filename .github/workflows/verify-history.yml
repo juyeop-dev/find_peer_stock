@@ -1,0 +1,108 @@
+name: Verify stock history
+on:
+  workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: true
+      artifact:
+        type: string
+        required: true
+      sha256:
+        type: string
+        required: true
+      manifest:
+        type: string
+        required: true
+      full:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+            /shared/
+            /frontend/vite.config.*
+            /frontend/build/
+            /frontend/package*.json
+            /data/
+            !/data/generated/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Restore exact build
+        uses: actions/download-artifact@v5
+        with:
+          artifact-ids: ${{ inputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/candidate
+      - name: Check candidate identity
+        id: identity
+        env:
+          EXPECTED: ${{ inputs.sha256 }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          archive="$RUNNER_TEMP/candidate/candidate.tar"
+          test "$(sha256sum "$archive" | cut -d ' ' -f 1)" = "$EXPECTED"
+          tar -xf "$archive"
+          echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore completed checks for this week
+        uses: actions/cache/restore@v4
+        with:
+          path: .audit/completed.json
+          key: history-v1-${{ steps.identity.outputs.week }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            history-v1-${{ steps.identity.outputs.week }}-${{ github.run_id }}-
+            ${{ !inputs.full && format('history-v1-{0}-', steps.identity.outputs.week) || 'no-weekly-restore-for-forced-audit-' }}
+      - name: Compare published histories
+        env:
+          MANIFEST: ${{ inputs.manifest }}
+          FULL: ${{ inputs.full }}
+        run: |
+          args=()
+          if [[ "$FULL" == true && "$GITHUB_RUN_ATTEMPT" == 1 ]]; then args+=(--full); fi
+          python scripts/audit_publication.py --manifest-sha256 "$MANIFEST" \
+            --state .audit/completed.json --report .audit/report.json "${args[@]}"
+      - name: Preserve successful checks even after a later failure
+        if: ${{ !cancelled() && hashFiles('.audit/completed.json') != '' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .audit/completed.json
+          key: history-v1-${{ steps.identity.outputs.week }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Summarize verification
+        if: ${{ !cancelled() && hashFiles('.audit/report.json') != '' }}
+        run: |
+          {
+            echo '### History checks'
+            echo '| Check | Result | Seconds |'
+            echo '| --- | --- | ---: |'
+            jq -r '.checks[] | "| \(.check) | \(.result) | \(.seconds) |"' .audit/report.json
+            jq -r '"Total \(.seconds)s, \(.status)"' .audit/report.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save verification report
+        if: ${{ !cancelled() && hashFiles('.audit/report.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-report-${{ github.run_attempt }}
+          path: .audit/report.json
+          include-hidden-files: true
+          retention-days: 7
+      - name: Upload verified Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: frontend/dist

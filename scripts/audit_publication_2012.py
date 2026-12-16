@@ -9,17 +9,11 @@ from publication_readers import load, load_published_sector_day
 from stock_chart_history import ROOT
 
 
-def audit(public, year=2012):
-    prefix = f"{year}-"
+def audit_reports(public, year, calendars):
     source = ROOT / "data"
-    audit_root = source / f"information-audit/{year}"
-    calendar = load(source / f"market-closures/{year}.json")
-    weekdays = {str(day) for offset in range((date(year + 1, 1, 1) - date(year, 1, 1)).days)
-                if (day := date(year, 1, 1) + timedelta(days=offset)).weekday() < 5}
-    calendars = {row["market"]: (weekdays | row.get("additional_open_dates", {}).keys()) - row["dates"].keys()
-                 for row in calendar["markets"]}
-    korea = calendars["korea"]
     result = {}
+    prefix = f"{year}-"
+    korea = calendars["korea"]
     for kind, fields in {
         "new-highs": ("ticker", "session_close", "change_pct", "currency", "high_type"),
         "turnover": ("ticker", "price", "turnover", "change_pct", "currency"),
@@ -49,6 +43,22 @@ def audit(public, year=2012):
         if year <= 2011:
             assert set(counts) == set(calendars), (kind, counts)
         result[kind] = counts
+    return result
+
+
+def audit(public, year=2012, *, stocks=None, reports=None):
+    prefix = f"{year}-"
+    source = ROOT / "data"
+    audit_root = source / f"information-audit/{year}"
+    calendar = load(source / f"market-closures/{year}.json")
+    weekdays = {str(day) for offset in range((date(year + 1, 1, 1) - date(year, 1, 1)).days)
+                if (day := date(year, 1, 1) + timedelta(days=offset)).weekday() < 5}
+    calendars = {row["market"]: (weekdays | row.get("additional_open_dates", {}).keys()) - row["dates"].keys()
+                 for row in calendar["markets"]}
+    korea = calendars["korea"]
+    result = {}
+    check = lambda: audit_reports(public, year, calendars)
+    result.update(reports(check) if reports else check())
 
     for day in korea:
         original = load(source / "sectors/daily" / f"{day}.json.gz")
@@ -69,43 +79,46 @@ def audit(public, year=2012):
             assert len(selected) == {2009: 254, 2010: 252, 2011: 249, 2012: 249}[year]
         result[kind] = len(selected)
 
-    listings, periods = 0, 0
-    for path in sorted((source / "stock-information").glob("[0-9a-f].json.gz")):
-        for ticker, row in load(path).items():
-            original = [entry for entry in row["financials"] if entry["period_end"].startswith(prefix)]
-            if not original:
-                continue
-            name = quote(ticker, safe="").replace("%", "~")
-            exposed = load(public / "stock-information" / f"{name}.json")
-            assert original == [entry for entry in exposed["financials"] if entry["period_end"].startswith(prefix)], ticker
-            listings += 1
-            periods += len(original)
-    financials = load(audit_root / "sec-applied.json")
-    assert listings >= financials["listings"] and periods >= financials["periods"], (listings, periods)
-    result["financials"] = {"listings": listings, "periods": periods}
-    updated, prices = 0, 0
-    collection = load(audit_root / "price-collection.json")
-    benchmarks = collection.get("verified_key_listings", {}).copy()
-    for path in sorted((source / "stock-history").glob("[0-9a-f].json.gz")):
-        for ticker, row in load(path).items():
-            extended = bool(row.get(f"historical_{year}_extension"))
-            # Include older points already present in the baseline for the 2009 release.
-            if year != 2009 and not extended and ticker not in benchmarks:
-                continue
-            original = [point for point in row["prices"] if point[0].startswith(prefix)]
-            if ticker in benchmarks:
-                expected = benchmarks.pop(ticker)
-                assert len(original) == expected, ticker
-            if not original and not extended:
-                continue
-            name = quote(ticker, safe="").replace("%", "~")
-            exposed = load(public / "stock-history" / f"{name}.json")
-            assert original == [point for point in exposed["prices"] if point[0].startswith(prefix)], ticker
-            prices += len(original)
-            updated += int(extended)
-    assert not benchmarks, sorted(benchmarks)
-    assert updated > 0
-    result["prices"] = {"updated_listings": updated, "published_observations": prices}
+    if stocks is not None:
+        result.update(stocks)
+    else:
+        listings, periods = 0, 0
+        for path in sorted((source / "stock-information").glob("[0-9a-f].json.gz")):
+            for ticker, row in load(path).items():
+                original = [entry for entry in row["financials"] if entry["period_end"].startswith(prefix)]
+                if not original:
+                    continue
+                name = quote(ticker, safe="").replace("%", "~")
+                exposed = load(public / "stock-information" / f"{name}.json")
+                assert original == [entry for entry in exposed["financials"] if entry["period_end"].startswith(prefix)], ticker
+                listings += 1
+                periods += len(original)
+        financials = load(audit_root / "sec-applied.json")
+        assert listings >= financials["listings"] and periods >= financials["periods"], (listings, periods)
+        result["financials"] = {"listings": listings, "periods": periods}
+        updated, prices = 0, 0
+        collection = load(audit_root / "price-collection.json")
+        benchmarks = collection.get("verified_key_listings", {}).copy()
+        for path in sorted((source / "stock-history").glob("[0-9a-f].json.gz")):
+            for ticker, row in load(path).items():
+                extended = bool(row.get(f"historical_{year}_extension"))
+                # Include older points already present in the baseline for the 2009 release.
+                if year != 2009 and not extended and ticker not in benchmarks:
+                    continue
+                original = [point for point in row["prices"] if point[0].startswith(prefix)]
+                if ticker in benchmarks:
+                    expected = benchmarks.pop(ticker)
+                    assert len(original) == expected, ticker
+                if not original and not extended:
+                    continue
+                name = quote(ticker, safe="").replace("%", "~")
+                exposed = load(public / "stock-history" / f"{name}.json")
+                assert original == [point for point in exposed["prices"] if point[0].startswith(prefix)], ticker
+                prices += len(original)
+                updated += int(extended)
+        assert not benchmarks, sorted(benchmarks)
+        assert updated > 0
+        result["prices"] = {"updated_listings": updated, "published_observations": prices}
     replay = load(public / "chart-replay/markets.json")["markets"]
     assert replay == load(source / "chart-replay/markets.json")["markets"]
     kospi = next(row for row in replay if row["ticker"] == "^KS11")
@@ -114,7 +127,7 @@ def audit(public, year=2012):
     gold_count = sum(row["date"].startswith(prefix) for row in gold["bars"])
     assert gold_count >= load(audit_root / "replay.json")["GC=F"]["observations"]
     result["replay"] = {"^KS11": len(korea), "GC=F": gold_count}
-    print(result, flush=True)
+    return result
 
 
 if __name__ == "__main__":
@@ -122,4 +135,4 @@ if __name__ == "__main__":
     parser.add_argument("--public", type=Path, default=ROOT / "frontend/public/data")
     parser.add_argument("--year", type=int, choices=(2009, 2010, 2011, 2012), default=2012)
     args = parser.parse_args()
-    audit(args.public, args.year)
+    print(audit(args.public, args.year), flush=True)

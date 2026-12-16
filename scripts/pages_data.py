@@ -236,6 +236,17 @@ def check_live_manifest(base, expected_manifest):
 def verify_live(base, expected_manifest):
     manifest = check_live_manifest(base, expected_manifest)
     paths = ["index.html", "404.html", STOCK_INDEX, CREDIT]
+    # Include one dated report per archived year and a compacted stock curve.
+    reports = {}
+    for name in sorted(manifest["files"]):
+        match = re.fullmatch(r"data/new-highs/korea/(\d{4})-\d{2}-\d{2}\.json(?:\.gz)?", name)
+        if match and int(match[1]) <= 2017:
+            reports.setdefault(match[1], name)
+    required = {str(year) for year in range(2009, 2018)}
+    if not required.issubset(reports):
+        raise ValueError(f"Missing history samples: {sorted(required - reports.keys())}")
+    paths.extend(reports.values())
+    paths.append("data/stock-history/005930.KS.delta-v1.json.gz")
     for path in paths:
         raw = read_published(base, path)
         if hashlib.sha256(raw).hexdigest() != manifest["files"][path]:

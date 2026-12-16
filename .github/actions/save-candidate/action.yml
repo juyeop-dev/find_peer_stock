@@ -1,0 +1,33 @@
+name: Save audit candidate
+description: Keep the built site and generated reference reports for independent verification
+outputs:
+  commit:
+    description: Source revision including any collector commits
+    value: ${{ steps.package.outputs.commit }}
+  sha256:
+    description: Content digest of the exact build and reference reports
+    value: ${{ steps.package.outputs.sha256 }}
+  artifact:
+    description: Immutable candidate artifact ID
+    value: ${{ steps.upload.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+    - id: package
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        # The generator can refresh metadata in these reports during prebuild.
+        # Compare with those exact files rather than a later checkout of main.
+        find data/generated/new-highs data/generated/turnover -type f -name '201[4-7]-*.json' -print0 |
+          tar -cf "$RUNNER_TEMP/candidate.tar" frontend/dist --null -T -
+        echo "sha256=$(sha256sum "$RUNNER_TEMP/candidate.tar" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v4
+      id: upload
+      with:
+        name: history-candidate-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/candidate.tar
+        if-no-files-found: error
+        compression-level: 1
+        retention-days: 1
