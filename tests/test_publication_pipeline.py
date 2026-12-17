@@ -106,6 +106,17 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "ABC"):
             stocks.verify_prices(self.public)
 
+    def test_prices_already_stored_before_the_2008_extension_are_counted(self):
+        benchmarks = {year: {} for year in stocks.EARLY}
+        totals = {year: {"published_observations": 0, "updated_listings": 0} for year in stocks.EARLY}
+        row = {"prices": [["2008-12-30", 1, 1], ["2009-01-02", 2, 2]]}
+        stocks.verify_early_prices("XYZ", row, benchmarks, totals)
+        for year in (2008, 2009):
+            self.assertEqual(totals[year], {"published_observations": 1, "updated_listings": 0})
+        benchmarks[2008]["XYZ"] = 2
+        with self.assertRaises(AssertionError):
+            stocks.verify_early_prices("XYZ", row, benchmarks, totals)
+
     def test_missing_financial_period_fails(self):
         value = {"ticker": "XYZ", "financials": [{"period_end": "2010-03-31"}]}
         self.write(self.data / "stock-information/0.json.gz", {"XYZ": value})
@@ -143,7 +154,7 @@ class PublicationTests(unittest.TestCase):
              patch.object(pages, "credit_snapshot"), patch.object(pages, "read_published", return_value=b"ok"):
             pages.verify_live("base", "hash")
             files[samples[0]] = "wrong"
-            with self.assertRaisesRegex(ValueError, "2009-01-02"):
+            with self.assertRaisesRegex(ValueError, "2008-01-02"):
                 pages.verify_live("base", "hash")
             del files[samples[0]]
             with self.assertRaisesRegex(ValueError, "Missing history"):

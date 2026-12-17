@@ -242,7 +242,7 @@ def verify_live(base, expected_manifest):
         match = re.fullmatch(r"data/new-highs/korea/(\d{4})-\d{2}-\d{2}\.json(?:\.gz)?", name)
         if match and int(match[1]) <= 2017:
             reports.setdefault(match[1], name)
-    required = {str(year) for year in range(2009, 2018)}
+    required = {str(year) for year in range(2008, 2018)}
     if not required.issubset(reports):
         raise ValueError(f"Missing history samples: {sorted(required - reports.keys())}")
     paths.extend(reports.values())

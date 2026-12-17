@@ -76,7 +76,7 @@ def audit(public, year=2012, *, stocks=None, reports=None):
         if kind == "investors":
             assert selected == korea
         else:
-            assert len(selected) == {2009: 254, 2010: 252, 2011: 249, 2012: 249}[year]
+            assert len(selected) == {2008: 249, 2009: 254, 2010: 252, 2011: 249, 2012: 249}[year]
         result[kind] = len(selected)
 
     if stocks is not None:
@@ -102,8 +102,8 @@ def audit(public, year=2012, *, stocks=None, reports=None):
         for path in sorted((source / "stock-history").glob("[0-9a-f].json.gz")):
             for ticker, row in load(path).items():
                 extended = bool(row.get(f"historical_{year}_extension"))
-                # Include older points already present in the baseline for the 2009 release.
-                if year != 2009 and not extended and ticker not in benchmarks:
+                # Include older points already present in the baseline for 2008 and 2009.
+                if year > 2009 and not extended and ticker not in benchmarks:
                     continue
                 original = [point for point in row["prices"] if point[0].startswith(prefix)]
                 if ticker in benchmarks:
@@ -133,6 +133,6 @@ def audit(public, year=2012, *, stocks=None, reports=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public", type=Path, default=ROOT / "frontend/public/data")
-    parser.add_argument("--year", type=int, choices=(2009, 2010, 2011, 2012), default=2012)
+    parser.add_argument("--year", type=int, choices=(2008, 2009, 2010, 2011, 2012), default=2012)
     args = parser.parse_args()
     print(audit(args.public, args.year), flush=True)

@@ -6,7 +6,7 @@ from publication_readers import load
 from stock_chart_history import ROOT, sector_closes
 
 
-EARLY = (2009, 2010, 2011, 2012)
+EARLY = (2008, 2009, 2010, 2011, 2012)
 COVERAGE = (2014, 2015, 2016)
 
 
@@ -73,7 +73,7 @@ def verify_prices(public):
 
 def verify_early_prices(ticker, value, benchmarks, years):
     # Full price equality above also proves equality for every year subset.
-    selected = {year for year in EARLY if year == 2009 or ticker in benchmarks[year]
+    selected = {year for year in EARLY if year <= 2009 or ticker in benchmarks[year]
                 or value.get(f"historical_{year}_extension")}
     lengths = {str(year): 0 for year in selected}
     for point in value["prices"]:
