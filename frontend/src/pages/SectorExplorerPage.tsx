@@ -1,3 +1,4 @@
+import { MobileTable } from "../components/MobileLayout";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -122,7 +123,9 @@ function DomesticSectorExplorer({mode, sector, data, error, loading, refreshing,
         {mode === "stocks" && !listHasReturns && !historyKey && <p className="semiFootnote">섹터나 업종을 선택하면 수익률을 계산합니다.</p>}
         {mode === "stocks" && historyKey && !histories && <p role="status">선택한 종목의 일봉을 불러오는 중…</p>}
         {mode === "stocks" && histories && progress && progress.errors > 0 && <p className="semiFootnote" role="status">{progress.errors}개 종목의 일봉을 불러오지 못했습니다.</p>}
+        <MobileTable>
         <div className="semiTableWrap"><table className="semiTable sectorExplorerMembers"><thead><tr>{memberHeading("name", "종목")}<th scope="col">섹터 · 업종</th>{memberHeading("exchange", "시장")}{memberHeading("price", "최근 가격")}{memberHeading("return", `${label} 수익률`)}{memberHeading("turnover", "거래대금")}{memberHeading("marketCap", "시가총액")}</tr></thead><tbody>{stockList.visible.map(stock => <tr key={stock.ticker}><th scope="row"><Link className="semiStockLink" to={stockLink(stock)}><strong>{stock.name}</strong><span>{stock.code}</span></Link></th><td>{sectorLabel(stock.sector)}<small>{sectorLabel(stock.industry)}</small></td><td>{stock.exchange}</td><td className="semiNumber"><PriceWithChange price={stock.price} change={stock.change_pct} /></td><td className={`semiNumber ${tone(stock.returns[period])}`}>{formatPercent(stock.returns[period])}</td><td className="semiNumber">{sectorMoney(stock.turnover)}</td><td className="semiNumber">{sectorMoney(stock.market_cap)}</td></tr>)}</tbody></table></div>
+        </MobileTable>
         {!members.length && <p className="semiEmpty">조건에 맞는 종목이 없습니다.</p>}
         <MoreStocks {...stockList.more} />
       </section>

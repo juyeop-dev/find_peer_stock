@@ -1,3 +1,4 @@
+import { MobileTable } from "./MobileLayout";
 import { Link } from "react-router-dom";
 import { getExternalQuoteLink } from "../dataClient/externalLinks";
 import {
@@ -32,6 +33,7 @@ export function PeerGroupSection({ group }: PeerGroupSectionProps) {
         </h2>
         {group.group.summary ? <span>{group.group.summary}</span> : null}
       </div>
+      <MobileTable>
       <div className="tableWrap">
         <table className="peerTable">
           <thead>
@@ -82,6 +84,7 @@ export function PeerGroupSection({ group }: PeerGroupSectionProps) {
           </tbody>
         </table>
       </div>
+      </MobileTable>
       <MoreStocks {...stockList.more} />
     </section>
   );

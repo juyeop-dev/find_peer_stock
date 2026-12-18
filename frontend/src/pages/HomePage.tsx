@@ -1,3 +1,4 @@
+import { useMobile } from "../components/MobileLayout";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { compareMarketCapDesc, formatDateTime, formatMarketCap } from "../dataClient/formatters";
@@ -10,6 +11,7 @@ import { MoreStocks, useStockList } from "../components/StockListPagination";
 import { livePriceLabel } from "../dataClient/liveStockDataClient";
 
 export function HomePage() {
+  const small = useMobile();
   const { data: index, error, loading, refreshing, lastCheckedAt, lastSourceAt, refresh } = usePollingData(getSiteIndex);
 
   const featured = useMemo(() => {
@@ -23,11 +25,11 @@ export function HomePage() {
   const stockList = useStockList(featured);
 
   return (
-    <main className="pageShell">
+    <main className="pageShell homePage">
       <header className="siteHeader">
         <div>
           <p className="eyebrow">Peer Market Dashboard</p>
-          <h1>Stock Peer Site</h1>
+          <h1>{small ? "Peer 비교" : "Stock Peer Site"}</h1>
         </div>
         <div className="generatedBadge">데이터 생성 · {index ? formatDateTime(index.generated_at) : "-"}</div>
       </header>

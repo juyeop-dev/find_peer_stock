@@ -1,3 +1,4 @@
+import { MobileDetails } from "./MobileLayout";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ImeSearchInput } from "./ImeSearchInput";
 import { getStockHistory } from "../dataClient/stockHistoryClient";
@@ -104,6 +105,7 @@ export function StockChartWorkspace({ ticker, name, currency, history, points, p
     const shortcut: Record<string, DrawingTool> = { t: "trend", h: "horizontal", v: "vertical", f: "fibonacci", r: "rectangle", c: "channel", m: "measure" };
     if (shortcut[event.key.toLowerCase()]) { event.preventDefault(); setTool(shortcut[event.key.toLowerCase()]); }
   }}>
+    <MobileDetails label={expanded ? "차트 설정 · 크게 보기 닫기" : "차트 설정 · 지표 · 종목 비교"}>
     <div className="chartWorkspaceToolbar">
       <span className="chartAnalysisTitle">그리기·분석</span>
       <label className="chartTypeControl">차트 유형<select aria-label="분석 차트 유형" value={kind} onChange={event => setPreferences(p => ({ ...p, kind: event.target.value as typeof kind }))}><option value="line">선</option><option value="area">영역</option></select></label>
@@ -135,11 +137,16 @@ export function StockChartWorkspace({ ticker, name, currency, history, points, p
       </div>
       <div className="chartIndicators" role="group" aria-label="이동평균선">{[20, 60, 120].map(length => <label key={length}><input type="checkbox" checked={averages.includes(length)} disabled={scale !== "price"} onChange={() => setAverages(values => values.includes(length) ? values.filter(v => v !== length) : [...values, length].sort((a, b) => a - b))} />MA {length}</label>)}</div>
     </div>
+    </MobileDetails>
     {catalogError ? <p className="chartStatus" role="status">{catalogError}</p> : null}
     {comparisons.length > 0 ? <div className="chartComparisonChips">{comparisons.map(row => <div key={row.symbol.ticker} className={row.error ? "hasError" : ""} style={{ borderLeftColor: row.color }}><span><strong>{row.symbol.name}</strong> <small>{row.symbol.ticker}{row.loading ? " · 조회 중…" : ""}</small></span><button type="button" aria-label={`${row.symbol.ticker} 비교 제거`} onClick={() => removeComparison(row.symbol.ticker)}>×</button>{row.error || row.data?.warning ? <small role="status">{row.error ?? row.data?.warning}</small> : null}</div>)}</div> : null}
     {scale === "percent" ? <p className="chartBasis" role="status">{compared.start ? `${compared.start} = 0% · 모든 종목에 실제 기록이 있는 같은 거래일만 비교 · 각 통화 기준 수익률 (환율 미반영)` : "선택 기간에 공통 거래일이 2개 이상 있어야 비교할 수 있습니다. 기간을 늘리거나 비교 종목을 제거해 주세요."}</p> : null}
     {exportError && <p role="status" className="chartStatus">{exportError}</p>}
-    <div className="chartAnalysisLayout"><aside className="chartDrawingToolbar" role="toolbar" aria-label="차트 그리기 도구">{TOOLS.map(([value, icon, label]) => <button key={value} type="button" aria-pressed={tool === value} onClick={() => setTool(value)} title={label}><span aria-hidden="true">{icon}</span><span>{label}</span></button>)}</aside><div className="chartAnalysisMain">
+    <div className="chartAnalysisLayout">
+    <MobileDetails label={`그리기 도구 · ${TOOLS.find(([value]) => value === tool)?.[2] ?? ""}`}>
+    <aside className="chartDrawingToolbar" role="toolbar" aria-label="차트 그리기 도구">{TOOLS.map(([value, icon, label]) => <button key={value} type="button" aria-pressed={tool === value} onClick={() => setTool(value)} title={label}><span aria-hidden="true">{icon}</span><span>{label}</span></button>)}</aside>
+    </MobileDetails>
+    <div className="chartAnalysisMain">
     <InteractiveStockPlot key={`${ticker}:${period}:${basis}`} series={series} indicators={scale === "price" ? indicators : []} panes={panes} kind={kind} grid={grid} strokeWidth={preferences.width} dashed={preferences.dashed} anchorDates={scale === "price" ? history.map(p => p.date) : compared.series[0]?.points.map(p => p.date) ?? []} title={`${name} 주가`} unit={chartUnit} storageKey={drawingStorageKey(ticker, basis)} scale={scale} tool={tool} color={color} onToolChange={setTool} />
     </div></div>
     <div className="chartWorkspaceFooter"><div className="chartDrawingColors" role="group" aria-label="그리기 색상">{DRAWING_COLORS.map((value, index) => <button type="button" key={value} style={{ background: value }} aria-label={["청록색", "주황색", "보라색", "파란색"][index]} aria-pressed={color === value} onClick={() => setColor(value)} />)}</div><span>휠로 확대 · 드래그로 이동 · 선을 선택해 끝점 수정 · Esc 취소</span></div>

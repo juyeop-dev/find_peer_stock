@@ -1,3 +1,4 @@
+import { MobileCalendar, MobileDetails, useMobile } from "../components/MobileLayout";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ErrorNotice } from "../components/ErrorNotice";
@@ -86,6 +87,7 @@ function isWeekend(value: string): boolean {
 }
 
 export function NewHighPage() {
+  const small = useMobile();
   const [params, setParams] = useSearchParams();
   const requestedMarket = params.get("market") ?? "korea";
   const loadIndex = useCallback((signal: AbortSignal, fromSource = false, current?: NewHighIndex | null) => getNewHighIndex(signal, fromSource, current, requestedMarket), [requestedMarket]);
@@ -183,7 +185,7 @@ export function NewHighPage() {
           <h1>신고가 캘린더</h1>
           <p className="newHighLead">새로운 고점을 만든 종목의 업종과 당시 종가를 날짜별로 살펴보세요.</p>
         </div>
-        <Link className="newHighButton" to={`/calendar-history?kind=new-highs&market=${marketId}`}>월별·연도별 누적 기록 →</Link>
+        <Link className="newHighButton" to={`/calendar-history?kind=new-highs&market=${marketId}`}>{small ? "누적 기록 →" : "월별·연도별 누적 기록 →"}</Link>
       </header>
 
       <DataRefreshStatus refreshing={indexRefreshing || reportRefreshing || peersRefreshing}
@@ -192,7 +194,7 @@ export function NewHighPage() {
       {indexError ? <ErrorNotice message={indexError} /> : null}
       {!index && indexLoading ? <LoadingSpinner /> : null}
       {index && market ? <>
-        <div className="newHighMarkets" role="group" aria-label="국가별 시장">
+        {!small && <div className="newHighMarkets" role="group" aria-label="국가별 시장">
           {index.markets.map((item) => {
             const recorded = index.reports.some((record) => record.market === item.id);
             const refreshStatus = index.refresh?.[item.id]?.status;
@@ -201,8 +203,9 @@ export function NewHighPage() {
               {item.label}<span>{refreshStatus ? REFRESH_LABELS[refreshStatus] : recorded ? "기록 있음" : "기록 대기"}</span>
             </button>;
           })}
-        </div>
+        </div>}
 
+        <MobileDetails label={`${market.label} 자동 갱신 · ${marketRefresh ? REFRESH_LABELS[marketRefresh.status] : "갱신 정보 대기"}`}>
         <div className={`newHighRefreshNotice ${marketRefresh?.status ?? "pending"}`} role="status">
           <strong>{market.label} 자동 갱신 · {marketRefresh ? REFRESH_LABELS[marketRefresh.status] : "갱신 정보 대기"}</strong>
           {marketRefresh ? <p>{REFRESH_DESCRIPTIONS[marketRefresh.status]}</p> : null}
@@ -218,7 +221,11 @@ export function NewHighPage() {
             ? <p>갱신 시작 · 현지 거래일 {market.refresh_after} 이후 ({market.timezone})</p> : null}
         </div>
 
+        </MobileDetails>
         <div className="newHighLayout">
+          <MobileCalendar date={selectedDate} records={marketReports} onSelect={selectDate}
+            onLatest={() => setParams({ market: marketId, exchange })} markets={index.markets} market={marketId} onMarket={selectMarket}>
+          {(select, latest) =>
           <aside className="newHighSidebar" aria-label="신고가 날짜 선택">
             <div className="newHighScope">
               <span className="eyebrow">조회 시장</span>
@@ -234,7 +241,7 @@ export function NewHighPage() {
             </div>
             <NewHighCalendar month={month || selectedDate.slice(0, 7)} selectedDate={selectedDate}
               today={today} days={days} closedDates={closedDates}
-              onMonthChange={setMonth} onSelectDate={selectDate} />
+              onMonthChange={setMonth} onSelectDate={select} />
             <div className="newHighArchiveMeta">
               <label>월 바로 이동
                 <input type="month" aria-label="조회할 달" value={month || selectedDate.slice(0, 7)}
@@ -245,19 +252,23 @@ export function NewHighPage() {
               </label>
               <p><strong>{marketReports.length}일</strong>의 기록이 쌓였어요.</p>
               {marketReports[0] ? <button className="newHighTextButton"
-                onClick={() => setParams({ market: marketId, exchange })}>최신 기록 자동 보기 · {marketReports[0].date} →</button>
+                onClick={latest}>최신 기록 자동 보기 · {marketReports[0].date} →</button>
                 : <p>첫 기록이 등록되면 달력에 표시됩니다.</p>}
               <p>{validDate(requestedDate)
                 ? "선택한 날짜를 보고 있습니다. 최신 기록 자동 보기로 돌아갈 수 있습니다."
                 : "새 거래일 기록이 등록되면 자동으로 이동합니다."}</p>
               <p className="newHighTimezone">날짜는 각 시장의 현지 거래일 기준입니다.</p>
             </div>
-          </aside>
+          </aside>}
+          </MobileCalendar>
 
           <section className="newHighReport" aria-label="선택한 날짜의 신고가" aria-busy={reportLoading}>
             <div className="newHighReportHeading">
               <div>
-                <p className="eyebrow">{market.label} · {exchangeLabel}</p>
+                {small ? <select aria-label="거래소 선택" value={exchange} onChange={event => selectExchange(event.target.value)}>
+                  <option value="all">전체 거래소</option>
+                  {market.exchanges.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+                </select> : <p className="eyebrow">{market.label} · {exchangeLabel}</p>}
                 <h2>{readableDate(selectedDate)}</h2>
               </div>
               <span className={`newHighRecordStatus${hasReport ? " isRecorded" : isClosedDate ? " isClosed" : ""}`}>
@@ -270,7 +281,9 @@ export function NewHighPage() {
               <div className="allTimeStat"><span><i />역대 신고가</span><strong>{counts?.high_all_time ?? "—"}<small>종목</small></strong></div>
               <div className="weekStat"><span><i />52주 신고가</span><strong>{counts?.high_52_week ?? "—"}<small>종목</small></strong></div>
             </div>
-            <p className="newHighCountNote">장중 신고가 기준이며 음봉과 전일 대비 하락 마감은 제외합니다. 역대 신고가는 52주 신고가에 중복 집계하지 않습니다.</p>
+            <MobileDetails label={report?.summary ? "집계 기준 · 시장 메모" : "신고가 집계 기준"}><p className="newHighCountNote">장중 신고가 기준이며 음봉과 전일 대비 하락 마감은 제외합니다. 역대 신고가는 52주 신고가에 중복 집계하지 않습니다.</p>
+              {small && report?.summary && <div className="newHighDailyNote"><span>오늘의 시장 메모</span><p>{report.summary}</p></div>}
+            </MobileDetails>
 
             {reportLoading ? <LoadingSpinner /> : null}
             {reportError ? <ErrorNotice message={reportError} /> : null}
@@ -291,7 +304,7 @@ export function NewHighPage() {
             </div> : null}
 
             {report ? <>
-              {report.summary ? <div className="newHighDailyNote"><span>오늘의 시장 메모</span><p>{report.summary}</p></div> : null}
+              {!small && report.summary ? <div className="newHighDailyNote"><span>오늘의 시장 메모</span><p>{report.summary}</p></div> : null}
               <div className="newHighFilters">
                 <div className="newHighTypeFilters" role="group" aria-label="신고가 유형">
                   <button aria-pressed={highType === "all"} onClick={() => setHighType("all")}>전체</button>

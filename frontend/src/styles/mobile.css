@@ -1,0 +1,203 @@
+/* Keep the desktop layout intact. Match useMobile in MobileLayout.tsx. */
+@media (max-width: 720px) {
+  body { min-width: 0; }
+  body:has(.mobileMenu[open]) { overflow: hidden; }
+  #root .siteNav {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; padding: 6px 16px;
+  }
+  #root .siteBrand { min-height: 44px; margin: 0; }
+  #root .siteBrand span { display: none; }
+  .siteBrand::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #3265c8; }
+  .siteNav button, .pageShell .tableToggle {
+    min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #2855a7;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .mobileMenu { width: min(420px, 94vw); color: #183251; border: 0; border-radius: 16px; padding: 14px; }
+  .mobileMenu::backdrop { background: #0d23396b; }
+  .mobileMenu > div:first-child { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 10px; }
+  #root .mobileMenu .siteNavLinks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #root .mobileMenu .siteNavLinks a {
+    display: flex; align-items: center; min-height: 48px; padding: 7px 10px;
+    white-space: normal; word-break: keep-all; font-size: 14px; border: 1px solid #e2e9f1;
+  }
+  #root .mobileMenu .siteNavLinks a.active { border-color: #9cbaf2; }
+  #root .pageShell { width: calc(100% - 28px); padding-top: 12px; }
+  .pageShell :is(button, input[type="search"], select, .semiHeroLink, .stockListMore) { min-height: 44px; }
+  .pageShell :is(input[type="search"], input[type="text"], select) { max-width: 100%; min-width: 0; font-size: 16px; }
+  .pageShell :focus-visible { outline: 3px solid #80adef; outline-offset: 1px; }
+  .pageShell .dataRefreshStatus { margin: 0 0 8px; padding: 0; flex-wrap: nowrap; align-items: flex-start; gap: 6px; }
+  .dataRefreshStatus .refreshButton { min-width: 94px; padding: 0 10px; font-size: 14px; }
+  .dataRefreshStatus .mobileDetails { flex: 1; }
+  .mobileDetails { min-width: 0; color: #4b637c; font-size: 13px; }
+  .mobileDetails > summary { padding: 11px 2px; min-height: 44px; font-size: 14px; font-weight: 700; color: #315785; cursor: pointer; overflow-wrap: anywhere; }
+  .mobileDetails[open] > summary { color: #245bb4; }
+  .dataAgeNotice { margin-bottom: 10px; padding: 8px 10px; font-size: 12px; }
+  .homePage .siteHeader { display: block; margin: 0; }
+  .homePage .siteHeader .eyebrow, .homePage .marketBoard { display: none; }
+  .homePage .siteHeader h1 { margin: 0; font-size: 24px; }
+  .homePage .generatedBadge { padding: 3px 0 6px; min-width: 0; text-align: left; background: none; border: none; font-size: 12px; }
+  .homePage .sectionTitle { margin: 14px 0 8px; }
+  .homePage h2 { font-size: 17px; }
+  .stockGrid { grid-template-columns: minmax(0, 1fr); gap: 0; border-radius: 14px; border: 1px solid #dce4ee; background: white; }
+  .stockTile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-items: center;
+    margin: 0 12px; padding: 13px 0; min-height: 0; border: 0; border-radius: 0; overflow-wrap: anywhere; }
+  .stockTile + .stockTile { border-top: 1px solid #e5eaf2; }
+  .stockTile strong { grid-area: 1 / 1; margin: 0; font-size: 17px; }
+  .stockTile .tickerText { grid-area: 2 / 1; display: block; background: none; min-height: 0; padding: 0; font-size: 12px; }
+  .stockTile .marketCapText { grid-area: 1 / 2 / 3; margin: 0; text-align: right; color: #28486b; font-size: 13px; }
+  .stockTile p, .stockTile .sourceQuote { grid-column: 1 / -1; font-size: 13px; }
+
+  /* Archive screens share a trading-day picker and retain their original calendars. */
+  .pageShell :is(.newHighHeader, .turnoverHeader, .sectorHero) {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px; justify-content: space-between; margin: 0 0 6px;
+  }
+  .pageShell :is(.newHighHeader, .turnoverHeader, .sectorHero, .semiHero) h1 { margin: 0; font-size: 22px; letter-spacing: -.04em; }
+  .pageShell :is(.newHighHeader, .turnoverHeader, .sectorHero, .semiHero) > div > p { display: none; }
+  .pageShell :is(.newHighHeader, .turnoverHeader, .sectorHero) > a {
+    display: inline-flex; align-items: center; margin: 0; min-height: 44px; padding: 0; font-size: 12px; border: 0; background: transparent;
+  }
+  .pageShell :is(.newHighLayout, .turnoverLayout) { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .mobileCalendar { min-width: 0; margin: 0 0 4px; }
+  .mobileDateBar { display: flex; gap: 4px; }
+  .pageShell .mobileDateBar > * { min-width: 44px; border: 1px solid #d7e1ef; border-radius: 9px; background: white; color: #254c7e; padding: 0 5px; font-weight: 700; font-size: 14px; }
+  .pageShell .mobileDateBar select { flex: 1; }
+  .pageShell .mobileDateBar .dateToggle { flex: 1.35; min-width: 80px; white-space: nowrap; }
+  .pageShell .mobileDateBar button[aria-expanded="true"] { background: #e4eeff; border-color: #88abe2; }
+  .pageShell .mobileDateBar button[aria-label$="기록"] { font-size: 22px; }
+  .mobileDateBar button:disabled { opacity: .4; }
+  .mobileCalendar :is(aside, .sectorCalendar) { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+  .mobileCalendar .newHighScope { display: none; }
+  .pageShell :is(.turnoverReport, .newHighReport) { padding: 10px; }
+  .pageShell :is(.turnoverReportHeading, .newHighReportHeading) { gap: 4px; margin-bottom: 6px; }
+  .pageShell :is(.turnoverReportHeading, .newHighReportHeading) h2 { font-size: 16px; margin: 0; }
+  .turnoverReportHeading .eyebrow { margin: 0; }
+  .turnoverToolbar { gap: 2px; margin-bottom: 4px; }
+  .turnoverRows { padding: 0; margin: 0; list-style: none; font-variant-numeric: tabular-nums; }
+  .turnoverRows li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 45%; padding: 10px 0; border-bottom: 1px solid #e3eaf4; }
+  .turnoverRows .turnoverRank, .turnoverRows .turnoverCompany { position: relative; grid-row: 1; align-self: start; z-index: 1; }
+  .turnoverRows .turnoverRank { grid-column: 1; font-weight: 750; font-size: 14px; color: #315ca2; text-align: left; padding-top: 7px; }
+  .turnoverRows .turnoverCompany { grid-column: 2; display: grid; gap: 0; padding-top: 2px; min-height: 48px; }
+  .turnoverRows .turnoverCompany strong { font-size: 15px; }
+  .turnoverRows .turnoverCompany small { font-size: 11px; color: #5a718d; }
+  .turnoverRows details { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
+  .turnoverRows summary { width: 45%; margin-left: auto; text-align: right; min-height: 48px; cursor: pointer; padding: 2px 17px 0 0; position: relative; list-style: none; overflow-wrap: anywhere; }
+  .turnoverRows summary::-webkit-details-marker { display: none; }
+  .turnoverRows summary::after { content: "⌄"; position: absolute; right: 0; top: 7px; color: #536c8e; }
+  .turnoverRows details[open] summary::after { transform: rotate(180deg); }
+  .turnoverRows summary strong { display: block; font-size: 14px; color: #173d6b; }
+  .turnoverRows summary span:not(.sectorSrOnly) { display: block; font-size: 13px; font-weight: 700; }
+  .turnoverRows .up { color: #be3836; }
+  .turnoverRows .down { color: #2264b4; }
+  .turnoverExtra { display: grid; gap: 6px; margin-top: 8px; padding: 12px; background: #f4f7fb; border-radius: 9px; font-size: 13px; overflow-wrap: anywhere; }
+  .turnoverExtra a { display: flex; align-items: center; min-height: 44px; color: #245bb4; }
+  .newHighReportHeading > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+  .newHighReportHeading select { padding: 0 6px; background: white; border-radius: 7px; border: 1px solid #dce2e8; margin-bottom: 4px; }
+  .newHighPage .mobileDetails:has(.newHighRefreshNotice.error) summary { color: #99421a; }
+  .newHighStats > div { padding: 8px 5px; }
+  .newHighStats strong { font-size: 20px; }
+  .newHighFilters { margin: 4px 0 12px; gap: 6px; flex-direction: column; align-items: stretch; }
+  .newHighFilters input { width: 100%; }
+  .newHighTypeFilters button { flex: auto; padding: 6px; }
+  .newHighTypeSection > header { margin-bottom: 6px; }
+
+  /* Keep the same links, sort buttons and data in the compact and full tables. */
+  .pageShell .semiHero { padding: 13px 15px; margin-bottom: 8px; border-radius: 12px; }
+  .semiHero .semiHeroLink { margin: 4px 0 0; padding: 0; border: none; font-size: 13px; color: #c2e6fd; }
+  .pageShell .semiPanel:not(.sectorRankingPanel) { padding: 12px; margin-bottom: 12px; min-width: 0; }
+  .semiHeadingSplit { gap: 8px; }
+  .semiPanelHeading { margin-bottom: 8px; }
+  .semiPanelHeading h2 { font-size: 18px; }
+  .pageShell.sectorUniverseSelector { padding-bottom: 0; }
+  .sectorUniverseSelector p { display: none; }
+  .sectorUniverseSelector > a { display: flex; align-items: center; min-height: 44px; }
+  .domesticSectorExplorer .semiFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .domesticSectorExplorer .semiFilters label:nth-child(n+3) { grid-column: 1 / -1; }
+  .pageShell .semiPeriodTabs { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+  .pageShell .semiPeriodTabs button { flex-shrink: 0; }
+  .semiTableWrap, .tableWrap, .historyTableScroll { max-width: 100%; }
+  .semiTableWrap > table:not(.sectorRankingTable) > :is(thead, tbody) > tr > :first-child,
+  .fullTable .peerTable tr > :first-child,
+  .sectorRankingTable > :is(thead, tbody) > tr:not(.sectorExpansionRow) > :nth-child(2) {
+    position: sticky; left: 0; background: white; z-index: 1; box-shadow: 1px 0 #dce5ef;
+    max-width: 38vw; white-space: normal; overflow-wrap: anywhere;
+  }
+  .fullTable .peerTable tr > :first-child { width: 36vw; padding: 8px 5px; }
+  .pageShell .compactTable :is(.semiTable, .peerTable) { table-layout: fixed; min-width: 0; width: 100%; }
+  .pageShell .compactTable tr > :is(th,td) { width: auto; padding: 8px 3px; white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+  .compactTable :is(.peerTable,.sectorExplorerMembers) tr > :is(:nth-child(2), :nth-child(3), :nth-child(n+6)),
+  .compactTable .sectorMemberTable tr > :is(:nth-child(2), :nth-child(n+5)) { display: none; }
+  .compactTable .semiSortButton { white-space: normal; word-break: keep-all; font-size: 12px; gap: 2px; }
+  .compactTable .semiStockLink strong { font-size: 13px; }
+  .compactTable .semiStockLink, .compactTable .companyLink { min-height: 44px; justify-content: center; }
+  .compactTable .tickerText { padding: 2px; font-size: 11px; }
+  .compactTable .semiTable tr > :first-child { position: static; box-shadow: none; }
+  .stockDetailPage :is(.quoteSummary, .peerSection) { padding: 12px; gap: 6px; margin-bottom: 12px; }
+  .stockDetailPage .stockHeader { margin-bottom: 12px; }
+  .stockDetailPage .stockHeader h1 { font-size: 25px; }
+  .stockDetailPage .stockMeta { margin: 5px 0 0; }
+  .quoteSummary .mobileDetails > summary { padding-bottom: 4px; }
+  .chartAnalysisLayout { grid-template-columns: minmax(0, 1fr); }
+  .replayPage .semiHero { display: none; }
+  .chartReplayWorkspace .replayHeading { gap: 6px; margin-bottom: 6px; }
+  .chartReplayWorkspace .replayHeading p { display: none; }
+  .chartReplayWorkspace .replayHeading h2 { font-size: 20px; margin: 0; }
+  .chartReplayWorkspace .replayTransport { margin: 6px 0; gap: 5px; }
+  .chartReplayWorkspace .replayReadouts { margin: 6px 0; gap: 4px; }
+  .chartReplayWorkspace .replayReadout { padding: 6px; }
+  .chartReplayWorkspace .replaySelection { grid-template-columns: 24px repeat(2, minmax(0, 1fr)); }
+  .chartReplayWorkspace .replaySelection input { min-width: 0; max-width: 100%; }
+  .chartReplayWorkspace .replaySelection label { min-width: 0; }
+  .compactTable .priceWithChange { flex-direction: column; align-items: end; gap: 3px; white-space: normal; }
+  .compactTable .semiNumber { font-variant-numeric: tabular-nums; }
+  .compactTable .semiStockLink { width: auto; white-space: normal; }
+  .compactTable .peerTable td { font-size: 12px; }
+  .compactTable .peerTable tr > :first-child { width: 36%; }
+  .historyPage .historyHero { margin: 0 0 12px; gap: 6px; }
+  .historyHero > div > p { display: none; }
+  .historyPage .historyHero h1 { font-size: 22px; }
+  .historyHeroLinks a { min-height: 44px; display: flex; align-items: center; }
+  .historyPage .historyFilters { margin-bottom: 12px; }
+  .historyPage .historyFilterFields select { font-size: 13px; }
+  .creditSummaryStrip.semiSummaryStrip { grid-template-columns: 1fr; gap: 6px; }
+  .creditSummaryStrip.semiSummaryStrip > button { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; min-height: 54px; padding: 10px; }
+  .creditSummaryStrip.semiSummaryStrip > button > * { margin: 0; }
+  .creditSummaryStrip.semiSummaryStrip strong { font-size: 16px; margin-left: auto; }
+  .pageShell .sectorSummary { margin-bottom: 10px; }
+  .pageShell .sectorSummary > div { padding: 7px 12px; }
+  .pageShell .sectorSummary > div span { margin: 0; }
+  .sectorControls .sectorFilters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+  .sectorControls .sectorFilters label { flex-wrap: wrap; gap: 3px; }
+  .sectorControls .sectorFilters select { width: 100%; font-size: 13px; padding: 4px; }
+  .sectorControls .sectorSearch { align-self: end; }
+  .domesticSectorExplorer .semiFilters select { font-size: 14px; padding: 5px; }
+  .pageShell.sectorUniverseSelector { gap: 3px; align-items: flex-end; }
+  .sectorUniverseSelector label { flex: 1; min-width: 0; }
+  .sectorUniverseSelector select { font-size: 14px; padding: 6px; }
+  .sectorUniverseSelector > a { font-size: 12px; }
+  .domesticSectorExplorer .semiHero { padding: 6px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+  .domesticSectorExplorer .semiHero h1 { font-size: 18px; }
+  .domesticSectorExplorer .semiHeroLink { margin: 0; }
+  .pageShell .investorIndices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .investorIndices > button { gap: 4px; padding: 10px; overflow-wrap: anywhere; }
+  .investorIndices strong { font-size: 18px; }
+  .investorSummary article { padding: 14px; }
+  .investorSummary h3 { margin-bottom: 4px; }
+  .chartReplayWorkspace { display: flex; flex-direction: column; }
+  .chartReplayWorkspace > * { flex-shrink: 0; min-width: 0; }
+  .chartReplayWorkspace .replayReadouts { order: 1; }
+  .chartReplayWorkspace .replayFootnote { order: 2; }
+  .chartReplayWorkspace .replayPlots { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 430px) {
+  .pageShell .semiPeriodTabs button { min-width: 44px; padding: 6px; }
+  .mobileDateBar:has(select) .dateYear { display: none; }
+}
+@media (max-width: 360px) {
+  .domesticSectorExplorer .semiFilters select, .sectorControls .sectorFilters select { font-size: 12px; padding: 1px; }
+  .newHighTypeFilters button { padding: 5px 2px; font-size: 11px; }
+  .mobileDateBar { gap: 2px; }
+  .pageShell .mobileDateBar select { padding: 0; }
+  .sectorFilters .sectorSearch, .sectorFilters label:nth-child(3) { grid-column: 1 / -1; }
+  .chartReplayWorkspace .replaySelection > label:nth-of-type(n) { grid-column: 2 / -1; grid-row: auto; }
+}

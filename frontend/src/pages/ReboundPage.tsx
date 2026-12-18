@@ -1,3 +1,4 @@
+import { MobileCalendar, MobileDetails } from "../components/MobileLayout";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { TurnoverCalendar } from "../components/TurnoverCalendar";
@@ -51,13 +52,17 @@ export function ReboundPage() {
     <header className="turnoverHeader"><div><p className="eyebrow">DAILY REBOUND</p><h1>국내 대형주 반등</h1><p>당일 저가에서 종가까지, 얼마나 반등했는지 거래일별로 확인하세요.</p></div></header>
     <DataRefreshStatus cadence="rebounds" refreshing={indexRefreshing || refreshing} lastCheckedAt={lastCheckedAt} lastSourceAt={report?.source_metadata.fetched_at} onRefresh={async () => { await refreshIndex(); await refresh(); }} />
     {indexError && <ErrorNotice message={indexError} />}{indexLoading && !index && <LoadingSpinner />}
-    {index && <div className="turnoverLayout"><aside className="turnoverSidebar">
+    {index && <div className="turnoverLayout">
+    <MobileCalendar date={date} records={reports} onSelect={selectDate} onLatest={() => { setParams({}); setQuery(""); }}>
+    {(select, latest) => <aside className="turnoverSidebar">
       <div className="turnoverScope"><span className="eyebrow">조회 시장</span><strong>🇰🇷 KOSPI · KOSDAQ</strong><p>장 마감 일봉 기준 · Asia/Seoul</p></div>
-      <TurnoverCalendar month={month || date.slice(0, 7)} selectedDate={date} today={today} days={days} closedDates={closedDates} onMonthChange={setMonth} onSelectDate={selectDate} recordLabel="반등 종목" />
-      <div className="turnoverArchiveMeta"><label>달 바로 이동<input type="month" aria-label="반등 조회 월" value={month || date.slice(0, 7)} onChange={event => { if (validReboundDate(`${event.target.value}-01`)) setMonth(event.target.value); }} /></label><p><strong>{reports.length}일</strong>의 반등 기록이 저장되어 있어요.</p>{reports[0] && <><p>{reports.at(-1)?.date} ~ {reports[0].date}</p><button type="button" onClick={() => { setParams({}); setQuery(""); }}>최신 기록 · {reports[0].date}</button></>}</div>
-    </aside><section className="turnoverReport" aria-busy={loading}>
+      <TurnoverCalendar month={month || date.slice(0, 7)} selectedDate={date} today={today} days={days} closedDates={closedDates} onMonthChange={setMonth} onSelectDate={select} recordLabel="반등 종목" />
+      <div className="turnoverArchiveMeta"><label>달 바로 이동<input type="month" aria-label="반등 조회 월" value={month || date.slice(0, 7)} onChange={event => { if (validReboundDate(`${event.target.value}-01`)) setMonth(event.target.value); }} /></label><p><strong>{reports.length}일</strong>의 반등 기록이 저장되어 있어요.</p>{reports[0] && <><p>{reports.at(-1)?.date} ~ {reports[0].date}</p><button type="button" onClick={latest}>최신 기록 · {reports[0].date}</button></>}</div>
+    </aside>}
+    </MobileCalendar>
+    <section className="turnoverReport" aria-busy={loading}>
       <div className="turnoverReportHeading"><div><p className="eyebrow">당일 저가 대비 종가 반등률</p><h2>{reboundDateLabel(date)}</h2></div><span className={hasReport ? "isRecorded" : closed ? "isClosed" : ""}>{hasReport ? `${report?.entries.length ?? reports.find(row => row.date === date)?.count}종목` : closed ? "휴장" : "미등록"}</span></div>
-      <div className="reboundRules">{REBOUND_BOARDS.map(board => <div key={board}><strong>{board}</strong><span>시총 {board === "KOSPI" ? 5 : 1}조원 이상 · 반등 {REBOUND_RULES[board].rebound_min}% 이상</span></div>)}<p>전일 대비 하락 종목 제외 · 보합 포함 · 반등률 내림차순</p></div>
+      <MobileDetails label="반등 종목 선정 기준"><div className="reboundRules">{REBOUND_BOARDS.map(board => <div key={board}><strong>{board}</strong><span>시총 {board === "KOSPI" ? 5 : 1}조원 이상 · 반등 {REBOUND_RULES[board].rebound_min}% 이상</span></div>)}<p>전일 대비 하락 종목 제외 · 보합 포함 · 반등률 내림차순</p></div></MobileDetails>
       {invalidDate && <ErrorNotice message="조회 날짜가 올바르지 않습니다. 달력에서 날짜를 선택해 주세요." />}
       {error && <ErrorNotice message={error} />}{loading && <LoadingSpinner />}
       {!invalidDate && !hasReport && <div className="turnoverEmpty"><strong>{closed ? "국내 시장 휴장일입니다." : "이 날짜의 반등 기록이 아직 없습니다."}</strong><p>{closed ? closedDates.get(date) ?? "주말에는 새 반등 기록을 만들지 않습니다." : "장 마감 후 수집된 거래일을 달력에서 선택해 주세요."}</p></div>}

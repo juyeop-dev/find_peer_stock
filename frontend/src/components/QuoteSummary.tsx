@@ -1,3 +1,4 @@
+import { MobileDetails } from "./MobileLayout";
 import { changeTone, formatChange, formatPrice, quoteRefreshNotice } from "../dataClient/formatters";
 import type { QuoteSnapshot } from "../dataClient/types";
 import { SourceMeta } from "./SourceMeta";
@@ -19,7 +20,9 @@ export function QuoteSummary({ quote, generatedAt, priceLabel }: QuoteSummaryPro
         <div className="priceLine">{formatPrice(quote)}</div>
         <div className={`changeLine ${tone}`}>{formatChange(quote)}</div>
       </div>
-      <SourceMeta generatedAt={generatedAt} quote={quote} />
+      <MobileDetails label="가격 기준과 출처">
+        <SourceMeta generatedAt={generatedAt} quote={quote} />
+      </MobileDetails>
       {refreshNotice ? <p className="quoteError" role="status">{refreshNotice}</p> : null}
     </section>
   );

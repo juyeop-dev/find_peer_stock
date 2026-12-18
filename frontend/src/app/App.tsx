@@ -1,4 +1,6 @@
-import { Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { useMobile } from "../components/MobileLayout";
+import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { HomePage } from "../pages/HomePage";
 import { StockPage } from "../pages/StockPage";
 import { NewHighPage } from "../pages/NewHighPage";
@@ -17,25 +19,47 @@ import { ChartReplayPage } from "../pages/ChartReplayPage";
 import "../styles/newHighs.css";
 import "../styles/semiconductor.css";
 
+function Navigation() {
+  const small = useMobile();
+  const menu = useRef<HTMLDialogElement>(null);
+  const location = useLocation();
+  useEffect(() => {
+    if (menu.current?.open) {
+      menu.current.close();
+      window.scrollTo(0, 0);
+    }
+  }, [location]);
+  const links = (
+    <div className="siteNavLinks">
+      <NavLink to="/" end>Peer 비교</NavLink>
+      <NavLink to="/charts">차트 리플레이</NavLink>
+      <NavLink to="/new-highs">신고가 캘린더</NavLink>
+      <NavLink to="/turnover">거래대금 캘린더</NavLink>
+      <NavLink to="/rebounds">일일 반등</NavLink>
+      <NavLink to="/calendar-history">누적 기록</NavLink>
+      <NavLink to="/sector-stocks">섹터별 종목</NavLink>
+      <NavLink to="/sectors">섹터 상승률</NavLink>
+      <NavLink to="/sector-trends">섹터별 추이</NavLink>
+      <NavLink to="/credit-balance">신용 잔고</NavLink>
+      <NavLink to="/investor-flows">투자자 수급</NavLink>
+    </div>
+  );
+  return <nav className="siteNav" aria-label="주 메뉴">
+    <NavLink className="siteBrand" to="/">STOCK PEER<span>마켓 노트</span></NavLink>
+    {small ? <>
+      <button className="menuToggle" type="button" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>전체 메뉴　☰</button>
+      <dialog ref={menu} className="mobileMenu" aria-label="전체 메뉴">
+        <div><strong>전체 메뉴</strong><button type="button" onClick={() => menu.current?.close()}>닫기 ✕</button></div>
+        {links}
+      </dialog>
+    </> : links}
+  </nav>;
+}
+
 export function App() {
   return (
     <>
-      <nav className="siteNav" aria-label="주 메뉴">
-        <NavLink className="siteBrand" to="/">STOCK PEER<span>마켓 노트</span></NavLink>
-        <div className="siteNavLinks">
-          <NavLink to="/" end>Peer 비교</NavLink>
-          <NavLink to="/charts">차트 리플레이</NavLink>
-          <NavLink to="/new-highs">신고가 캘린더</NavLink>
-          <NavLink to="/turnover">거래대금 캘린더</NavLink>
-          <NavLink to="/rebounds">일일 반등</NavLink>
-          <NavLink to="/calendar-history">누적 기록</NavLink>
-          <NavLink to="/sector-stocks">섹터별 종목</NavLink>
-          <NavLink to="/sectors">섹터 상승률</NavLink>
-          <NavLink to="/sector-trends">섹터별 추이</NavLink>
-          <NavLink to="/credit-balance">신용 잔고</NavLink>
-          <NavLink to="/investor-flows">투자자 수급</NavLink>
-        </div>
-      </nav>
+      <Navigation />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/charts" element={<ChartReplayPage />} />

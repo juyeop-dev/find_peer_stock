@@ -1,3 +1,4 @@
+import { MobileTable } from "../components/MobileLayout";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { DataRefreshStatus } from "../components/DataRefreshStatus";
@@ -75,7 +76,9 @@ export function SectorRankingsPage() {
         {pricing.error && <ErrorNotice message={pricing.error} />}
         {priced && priced.errors > 0 && <p className="semiFootnote" role="status">{priced.errors}개 종목의 일봉을 불러오지 못했습니다.</p>}
         <p className="semiFootnote">{weightingLabel} · 단순 평균 {formatPercent(active.equalValue)}.{active.members.some(stock => stock.industry === "Refining & Holdings") ? " 정유 지주는 회사 전체 시가총액을 반영하며 정유 사업만의 가치가 아닙니다." : ""}</p>
+        <MobileTable>
         <div className="semiTableWrap"><table className="semiTable sectorMemberTable"><thead><tr>{memberHeading("name", "종목")}{memberHeading("exchange", "시장")}{memberHeading("price", "최근 가격")}{memberHeading("return", `${periodLabel} 등락률`)}{memberHeading("turnover", "거래대금")}{memberHeading("marketCap", "시가총액")}{memberHeading("basis", "분류 근거")}</tr></thead><tbody>{stockList.visible.map(stock => <tr key={stock.ticker}><th scope="row"><Link className="semiStockLink" to={stockLink(stock)}><strong>{stock.name}</strong><span>{stock.code}</span></Link></th><td>{stock.exchange}</td><td className="semiNumber"><PriceWithChange price={stock.price} change={stock.change_pct} /></td><td className={`semiNumber ${tone(stock.returns[period])}`}>{formatPercent(stock.returns[period])}</td><td className="semiNumber">{sectorMoney(stock.turnover)}</td><td className="semiNumber">{sectorMoney(stock.market_cap)}</td><td>{stock.classificationUrl ? <a href={stock.classificationUrl} target="_blank" rel="noreferrer">{stock.classificationNote} ↗</a> : "TradingView"}</td></tr>)}</tbody></table></div>
+        </MobileTable>
         <MoreStocks {...stockList.more} />
       </section> : null;
   return <main className="pageShell semiPage sectorRankingsPage">

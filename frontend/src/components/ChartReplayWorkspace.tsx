@@ -1,3 +1,4 @@
+import { MobileDetails } from "./MobileLayout";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getChartSymbols, searchChartSymbols, similarChartSymbols } from "../dataClient/chartComparisonClient";
 import type { ChartSymbol } from "../dataClient/chartComparisonClient";
@@ -113,6 +114,7 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
   }
   return <section ref={root} tabIndex={-1} className={`semiPanel chartReplayWorkspace${expanded ? " replayExpanded" : ""}`} role={expanded ? "dialog" : undefined} aria-modal={expanded ? true : undefined} aria-label="차트 리플레이 작업 공간">
     <div className="replayHeading"><div><p className="eyebrow">CHART WORKSPACE</p><h2>차트 비교 · 리플레이</h2><p>{ticker ? "비슷한 종목의 같은 기간 수익률을 겹쳐 비교하세요." : "같은 날짜의 시장 수익률을 겹쳐 비교할 수 있습니다."}</p></div><div className="replayHeadingActions"><button type="button" disabled={!ready} onClick={save}>설정 저장</button><button type="button" aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "크게 보기 닫기" : "크게 보기"}</button></div></div>
+    <MobileDetails label="차트 설정">
     <div className="replayToolbar">
       <div className="replaySegment" role="group" aria-label="비교 레이아웃"><button type="button" aria-pressed={!settings.overlay} onClick={() => patch({ overlay: false })}>나란히 보기</button><button type="button" aria-pressed={settings.overlay} onClick={() => patch({ overlay: true })}>수익률 겹쳐 보기</button></div>
       <label>봉 간격<select aria-label="리플레이 봉 간격" value={settings.interval} disabled={settings.overlay} onChange={event => patch({ interval: event.target.value as ReplayInterval })}><option value="day">일</option><option value="week">주</option><option value="month">월</option></select></label>
@@ -122,9 +124,14 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
       <label><input type="checkbox" checked={settings.logarithmic} disabled={settings.overlay} onChange={event => patch({ logarithmic: event.target.checked })} />로그 축</label>
       <button type="button" onClick={() => setFit(value => value + 1)}>화면 맞춤</button>
     </div>
+    </MobileDetails>
+    <MobileDetails label={`종목과 기간 · ${settings.selections.map(item => item.name).join(" / ")}`}>
     <div className="replaySelections">{settings.selections.map((selection, index) => <SelectionEditor key={index} selection={selection} index={index} onApply={value => select(index, value)} />)}</div>
+    </MobileDetails>
     {(peerStatus || settings.peerReason) && <p className="replayNotice" role="status" data-peer-reason>{peerStatus || `비교 종목 선정: ${settings.peerReason}`}</p>}
+    <MobileDetails label="비교 예시">
     <div className="replayPreset">{!ticker && <button type="button" onClick={() => { setPlaying(false); patch(initialReplaySettings()); setFit(value => value + 1); }}>코스피 · 금 기본 비교</button>}<button type="button" onClick={() => { setPlaying(false); patch({ selections: REPLAY_PRESET.map(row => ({ ...row })), count: 25, autoPeer: false, peerReason: undefined }); setPeerStatus(""); setFit(value => value + 1); }}>예시: 코스피 2022 ↔ 금 2024</button></div>
+    </MobileDetails>
     <div className="replayTransport" role="group" aria-label="리플레이 재생 제어">
       <button type="button" disabled={!ready} onClick={() => { setPlaying(false); patch({ count: 1 }); }} aria-label="리플레이 처음으로">↤ 처음</button>
       <button type="button" disabled={!ready || count <= 1} onClick={() => { setPlaying(false); patch({ count: count - 1 }); }} aria-label="리플레이 이전 봉">이전 봉</button>

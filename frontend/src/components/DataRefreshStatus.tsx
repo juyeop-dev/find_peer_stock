@@ -1,3 +1,4 @@
+import { MobileDetails } from "./MobileLayout";
 import { useEffect, useState } from "react";
 import { formatDateTime } from "../dataClient/formatters";
 
@@ -25,6 +26,7 @@ export function DataRefreshStatus({ refreshing, lastCheckedAt, lastSourceAt, gen
   return (
     <>
       <div className="dataRefreshStatus">
+        <MobileDetails label="갱신 정보">
         <p>
           <span>{cadence === "rebounds"
             ? "국내 반등 종목은 장 마감 후 일봉으로 계산합니다. 15:50부터 수집하며, 새로고침하면 저장된 반등 기록을 다시 불러옵니다."
@@ -50,6 +52,7 @@ export function DataRefreshStatus({ refreshing, lastCheckedAt, lastSourceAt, gen
           {lastSourceAt ? <span className="sourceFetchedAt">원본 조회 완료 · {formatDateTime(lastSourceAt)}</span> : null}
           {lastCheckedAt ? <span>브라우저 확인 · {formatDateTime(lastCheckedAt)}</span> : null}
         </p>
+        </MobileDetails>
         <button type="button" className="refreshButton" disabled={refreshing} onClick={onRefresh}>
           {refreshing ? "조회 중…" : "새로고침"}
         </button>
