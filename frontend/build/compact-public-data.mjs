@@ -12,16 +12,21 @@ export function compactJsonWhitespace(bytes) {
   return Buffer.from(source.replace(/"(?:[^"\\]|\\.)*"|[ \t\r\n]+/g,token=>token.startsWith('"')?token:""));
 }
 
-export function compactPriceArchive(value) {
+export function compactPriceArchive(value, days = new Map()) {
   assert.equal(value.encoding,undefined);
   const curve=source=>{
     assert.ok(!Object.hasOwn(source,'price_start'));
     assert.ok(Array.isArray(source.prices));
     let previous;
     const prices=source.prices.map((row,index)=>{
-      assert.ok(Array.isArray(row)&&row.length===3&&typeof row[0]==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row[0]));
-      const day=Date.parse(row[0]+'T00:00:00Z')/86400000;
-      assert.ok(Number.isSafeInteger(day)&&row[0]>='0001-01-01'&&row[0]<='9999-12-31'&&new Date(day*86400000).toISOString().slice(0,10)===row[0]);
+      assert.ok(Array.isArray(row)&&row.length===3&&typeof row[0]==='string');
+      let day=days.get(row[0]);
+      if(day===undefined){
+        assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(row[0]));
+        day=Date.parse(row[0]+'T00:00:00Z')/86400000;
+        assert.ok(Number.isSafeInteger(day)&&row[0]>='0001-01-01'&&row[0]<='9999-12-31'&&new Date(day*86400000).toISOString().slice(0,10)===row[0]);
+        days.set(row[0],day);
+      }
       assert.ok(row.slice(1).every(number=>typeof number==='number'&&Number.isFinite(number)&&number>0));
       const delta=index===0?0:day-previous;assert.ok(index===0||delta>0);previous=day;
       return row[1]===row[2]?[delta,row[1]]:[delta,row[1],row[2]];
@@ -35,6 +40,13 @@ export function compactPriceArchive(value) {
 export async function compactPublicData(output) {
   const data=join(resolve(output),"data");
   let saved=0,files=0;
+  let start=performance.now();
+  const timings=[];
+  const record=label=>{
+    const now=performance.now();
+    timings.push(label+' '+((now-start)/1000).toFixed(2)+'s');
+    start=now;
+  };
   const compress=async path=>{
     const bytes=await readFile(path),compressed=gzipSync(bytes,{level:9});
     assert.deepEqual(gunzipSync(compressed),bytes);
@@ -61,18 +73,24 @@ export async function compactPublicData(output) {
       if(output.length<encoded.length){await writeFile(path,output);saved+=encoded.length-output.length;files++;}
     }
   };
-  for(const kind of ['new-highs','turnover'])await compactReports(join(data,kind));
+  record('indexes');
+  for(const kind of ['new-highs','turnover']){
+    await compactReports(join(data,kind));
+    record(kind);
+  }
   const historyRoot=join(data,'stock-history');
+  const days=new Map();
   for(const name of await readdir(historyRoot).catch(error=>{if(error.code==='ENOENT')return [];throw error;})) {
     if(!name.endsWith('.json.gz')||name.endsWith('.delta-v1.json.gz'))continue;
     const path=join(historyRoot,name),bytes=await readFile(path),original=JSON.parse(gunzipSync(bytes));
     if(original.encoding==='stock-history-delta-v1')continue;
-    const compact=compactPriceArchive(original);
+    const compact=compactPriceArchive(original,days);
     const compressed=gzipSync(JSON.stringify(compact)+'\n',{level:9});
     // A distinct URL keeps cached older clients from parsing numeric day gaps
     // as legacy ISO dates. They retain their existing original-provider fallback.
     if(compressed.length<bytes.length){await writeFile(join(historyRoot,name.replace(/\.json\.gz$/,'.delta-v1.json.gz')),compressed);await unlink(path);saved+=bytes.length-compressed.length;files++;}
   }
+  record('stock-history');
   const reboundRoot=join(data,"rebounds/korea");
   for(const folder of await readdir(reboundRoot,{withFileTypes:true}).catch(error=>{if(error.code==="ENOENT")return [];throw error;})) {
     if(!folder.isDirectory()||!/^\d{4}_\d{2}$/.test(folder.name))continue;
@@ -80,6 +98,7 @@ export async function compactPublicData(output) {
       if(/^\d{4}-\d{2}-\d{2}\.json$/.test(name)&&name.slice(0,10)<"2026-11-01")await compress(join(reboundRoot,folder.name,name));
     }
   }
+  record('rebounds');
   const sectorRoot=join(data,"sectors/daily");
   for(const name of await readdir(sectorRoot).catch(error=>{if(error.code==="ENOENT")return [];throw error;})) {
     if(!/^\d{4}-\d{2}-\d{2}\.json\.gz$/.test(name))continue;
@@ -92,6 +111,8 @@ export async function compactPublicData(output) {
     if(compressed.length<bytes.length){await writeFile(path,compressed);saved+=bytes.length-compressed.length;files++;}
   }
   console.log(`Lossless public data compaction: ${files} files, ${(saved/1024**2).toFixed(2)} MiB saved.`);
+  record('sectors');
+  console.log('Compaction times: '+timings.join(', '));
   return {files,saved};
 }
 

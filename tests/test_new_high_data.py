@@ -369,7 +369,8 @@ class NewHighDataTests(unittest.TestCase):
         self.write_report(self.report)
         args = Namespace(now="2026-09-09T10:00:00+09:00", seed_dir=self.source, company_info_dir=self.source,
                          output_dir=self.generated, frontend_data_dir=self.frontend, new_high_source_dir=self.source,
-                         copy_to_frontend=True, no_fetch=True)
+                         copy_to_frontend=True, no_fetch=True, defer_reports=False,
+                         turnover_source_dir=self.source / "turnover")
 
         def write_peer_files(*_args, **_kwargs) -> None:
             self.write(self.generated / "stocks" / "3026.TW.json", {"sentinel": "peer stock"})
@@ -381,7 +382,14 @@ class NewHighDataTests(unittest.TestCase):
             patch.object(stock_data, "load_company_info", return_value={}),
             patch.object(stock_data, "build_catalog", return_value={"companies": {}}),
             patch.object(stock_data, "write_static_data", side_effect=write_peer_files),
+            patch.object(stock_data, "generate_turnover_data"),
         ):
+            args.defer_reports = True
+            stock_data.main()
+            self.assertTrue((self.frontend / "stocks" / "3026.TW.json").is_file())
+            self.assertTrue((self.generated / "new-highs" / "korea" / "2026-09-09.json").is_file())
+            self.assertFalse((self.frontend / "new-highs" / "korea" / "2026-09-09.json").exists())
+            args.defer_reports = False
             stock_data.main()
         self.assertEqual(json.loads((self.frontend / "index.json").read_text()), {"sentinel": "peer index"})
         self.assertTrue((self.frontend / "stocks" / "3026.TW.json").is_file())

@@ -494,11 +494,18 @@ def sector_closes(directory: Path) -> dict[str, list[list]]:
     return observations
 
 
-def publish(output: Path = ROOT / "frontend/public/data/stock-history", *, sector_archive: Path | None = None) -> int:
+def publish(output: Path = ROOT / "frontend/public/data/stock-history", *, sector_archive: Path | None = None,
+            for_build: bool = False) -> int:
+    start = time.perf_counter()
     closes = sector_closes(sector_archive) if sector_archive else {}
+    loaded = time.perf_counter()
+    unpack = encode = compress = 0.0
     count = 0
     for path in sorted(PACKS.glob("*.json.gz")):
-        for ticker, value in json.loads(gzip.decompress(path.read_bytes())).items():
+        before = time.perf_counter()
+        pack = json.loads(gzip.decompress(path.read_bytes()))
+        unpack += time.perf_counter() - before
+        for ticker, value in pack.items():
             # Preserve every observation in the durable packs. Only domestic
             # sector charts consume alternate curves, and only when the primary
             # curve lacks their selected session.
@@ -513,11 +520,24 @@ def publish(output: Path = ROOT / "frontend/public/data/stock-history", *, secto
             output.mkdir(parents=True, exist_ok=True)
             target = output / f"{filename}.json.gz"
             temporary = target.with_suffix(".gz.tmp")
+            before = time.perf_counter()
             body = (json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
-            temporary.write_bytes(gzip.compress(body, compresslevel=9, mtime=0))
+            encoded = time.perf_counter()
+            encode += encoded - before
+            # Vite compares the intermediate size to the delta archive. Keep
+            # level 9 for short curves where a few bytes can change the URL.
+            level = 6 if for_build and len(value["prices"]) > 64 else 9
+            compressed = gzip.compress(body, compresslevel=level, mtime=0)
+            compress += time.perf_counter() - encoded
+            temporary.write_bytes(compressed)
             temporary.replace(target)
             (output / f"{filename}.json").unlink(missing_ok=True)
             count += 1
+        del pack
+    if for_build:
+        other = time.perf_counter() - loaded - unpack - encode - compress
+        print(f"Price archive seconds: sector inputs {loaded-start:.2f}, unpack {unpack:.2f}, "
+              f"JSON {encode:.2f}, gzip {compress:.2f}, filtering and file operations {other:.2f}")
     print(f"Published {count} continuous daily stock histories")
     return count
 
@@ -528,10 +548,11 @@ def main() -> None:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--pending-only", action="store_true", help="Repair only the saved unfinished symbols; retain the rest of this audit baseline.")
+    parser.add_argument("--for-build", action="store_true", help="Use faster intermediate compression before Vite packaging.")
     parser.add_argument("--as-of", type=date.fromisoformat, default=datetime.now(ZoneInfo("Asia/Seoul")).date())
     args = parser.parse_args()
     if args.mode == "publish":
-        publish(sector_archive=ROOT / "data/sectors/daily")
+        publish(sector_archive=ROOT / "data/sectors/daily", for_build=args.for_build)
         return
     rows = roster()
     write_json(AUDIT / "roster.json", rows)

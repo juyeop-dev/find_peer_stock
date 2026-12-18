@@ -160,7 +160,7 @@ def main() -> None:
                            args.output_dir, frontend_data_dir=None)
 
     if args.copy_to_frontend:
-        sync_frontend_data(args.output_dir, args.frontend_data_dir)
+        sync_frontend_data(args.output_dir, args.frontend_data_dir, defer_reports=args.defer_reports)
 
 
 def parse_args() -> argparse.Namespace:
@@ -179,6 +179,8 @@ def parse_args() -> argparse.Namespace:
         default=True,
         help="Copy generated data into frontend/public/data.",
     )
+    parser.add_argument("--defer-reports", action="store_true",
+                        help="Let the following npm prebuild publish new-high and turnover reports.")
     return parser.parse_args()
 
 
@@ -701,14 +703,27 @@ def market_cap_sort_key(ticker: str, quotes: dict[str, dict[str, Any]]) -> tuple
     return True, 0.0, ticker
 
 
-def sync_frontend_data(output_dir: Path, frontend_data_dir: Path) -> None:
+def sync_frontend_data(output_dir: Path, frontend_data_dir: Path, *, defer_reports: bool = False) -> None:
     # Keep the served directory available while a local dev server is polling it.
-    for source in output_dir.rglob("*.json"):
+    for source in frontend_sources(output_dir, defer_reports):
         destination = frontend_data_dir / source.relative_to(output_dir)
         destination.parent.mkdir(parents=True, exist_ok=True)
         temporary = destination.with_suffix(".json.tmp")
         shutil.copyfile(source, temporary)
         temporary.replace(destination)
+
+
+def frontend_sources(output_dir: Path, defer_reports: bool):
+    # Keep the generated reports (including fresh market caps) in output_dir.
+    # CI publishes these namespaces in prebuild, including the historical gzip
+    # files. Copying plain JSON first would also trigger a backup per report.
+    for entry in output_dir.iterdir():
+        if entry.is_dir():
+            if defer_reports and entry.name in {"new-highs", "turnover"}:
+                continue
+            yield from entry.rglob("*.json")
+        elif entry.suffix == ".json":
+            yield entry
 
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:

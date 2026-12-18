@@ -16,6 +16,20 @@ test('price archives preserve actual dates, precision, metadata and independent 
   assert.deepEqual(expandPriceArchive(JSON.parse(JSON.stringify(encoded))),original);
   assert.equal(original.prices[0][0],'2014-12-26');
 });
+test('cached dates validate once without sharing gaps, prices or invalid dates',()=>{
+  const days=new Map();
+  const prices=[['1969-12-31',1,1],['1970-01-01',1,2],['2000-02-29',3,3]];
+  compactPriceArchive({prices},days);
+  assert.equal(days.get('1970-01-01'),0);
+  assert.deepEqual(compactPriceArchive({prices:prices.slice(1)},days),compactPriceArchive({prices:prices.slice(1)}));
+  assert.equal(days.size,3);
+  for(const invalid of ['1900-02-29','2008-2-01','0000-01-01','2008-13-01']){
+    assert.throws(()=>compactPriceArchive({prices:[[invalid,1,1]]},days));
+    assert.ok(!days.has(invalid));
+  }
+  assert.throws(()=>compactPriceArchive({prices:[prices[1],prices[0]]},days));
+  assert.throws(()=>compactPriceArchive({prices:[['1970-01-01',0,1]]},days));
+});
 test('legacy archives remain unchanged',()=>{
   for(const original of [null,[],{ticker:'OLD',prices:[['2014-01-02',1,1]]}])assert.equal(expandPriceArchive(original),original);
 });

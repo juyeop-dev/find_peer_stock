@@ -13,6 +13,26 @@ import stock_chart_history as charts
 
 
 class StockChartHistoryTests(unittest.TestCase):
+    def test_build_only_changes_long_intermediate_compression(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            packs = root / "packs"
+            packs.mkdir()
+            values = {str(n): {"currency": "USD", "prices": [[str(date.fromordinal(730000+i)), i+1, i+1]
+                                                             for i in range(n)]} for n in (0, 8, 64, 65, 500)}
+            (packs / "0.json.gz").write_bytes(gzip.compress(json.dumps(values).encode()))
+            with patch.object(charts, "PACKS", packs):
+                charts.publish(root / "normal")
+                charts.publish(root / "build", for_build=True)
+            for ticker, value in values.items():
+                raw = (json.dumps(value, separators=(",", ":")) + "\n").encode()
+                name = f"{ticker}.json.gz"
+                normal = (root / "normal" / name).read_bytes()
+                built = (root / "build" / name).read_bytes()
+                self.assertEqual(gzip.decompress(built), raw)
+                self.assertEqual(normal, gzip.compress(raw, compresslevel=9, mtime=0))
+                self.assertEqual(built, normal if int(ticker) <= 64 else gzip.compress(raw, compresslevel=6, mtime=0))
+
     def test_publication_retains_complete_sector_curves_and_keeps_sparse_originals_durable(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

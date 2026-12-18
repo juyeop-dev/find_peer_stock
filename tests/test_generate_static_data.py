@@ -18,6 +18,27 @@ import generate_static_data as data_gen  # noqa: E402
 
 
 class GenerateStaticDataTests(unittest.TestCase):
+    def test_deferred_copy_leaves_report_sources_and_previous_public_files_intact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "generated"
+            public = Path(tmp) / "public"
+            reports = ["new-highs/us/2008-01-02.json", "turnover/us/2008_01/2008-01-02.json",
+                       "new-highs/index.json", "turnover/history/us/2026.json"]
+            others = ["index.json", "stocks/AAPL.json", "credit/index.json"]
+            for name in reports + others:
+                for base, text in ((output, "new"), (public, "old")):
+                    (base / name).parent.mkdir(parents=True, exist_ok=True)
+                    (base / name).write_text(text)
+            data_gen.sync_frontend_data(output, public, defer_reports=True)
+            for name in reports:
+                self.assertEqual((output / name).read_text(), "new")
+                self.assertEqual((public / name).read_text(), "old")
+            for name in others:
+                self.assertEqual((public / name).read_text(), "new")
+            data_gen.sync_frontend_data(output, public)
+            for name in reports:
+                self.assertEqual((public / name).read_text(), "new")
+
     def previous_quote(self) -> dict:
         return {
             "ticker": "3026.TW", "price": 758.0, "previous_close": 747.0,

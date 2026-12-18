@@ -179,9 +179,9 @@ jobs:
           FETCH_QUOTES: ${{ github.event_name != 'workflow_dispatch' || inputs.force_fetch }}
         run: |
           if [ "$FETCH_QUOTES" = "true" ]; then
-            python scripts/generate_static_data.py
+            python scripts/generate_static_data.py --defer-reports
           else
-            python scripts/generate_static_data.py --no-fetch
+            python scripts/generate_static_data.py --no-fetch --defer-reports
           fi
 
       - name: Report retained prices
