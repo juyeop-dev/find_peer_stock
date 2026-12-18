@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-18",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "053800.KQ",
+      "name": "안랩",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 325000,
+      "low": 290500,
+      "change_pct": 5.51948051948052,
+      "rebound_pct": 11.876075731497426,
+      "market_cap": 2337299990654,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "031980.KQ",
+      "name": "피에스케이홀딩스",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 145700,
+      "low": 134200,
+      "change_pct": 4.294917680744453,
+      "rebound_pct": 8.569299552906106,
+      "market_cap": 2835455205917,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    {
+      "ticker": "087010.KQ",
+      "name": "펩트론",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 87500,
+      "low": 80900,
+      "change_pct": 11.607142857142858,
+      "rebound_pct": 8.158220024721885,
+      "market_cap": 1799038318634,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Biotechnology"
+    },
+    {
+      "ticker": "204270.KQ",
+      "name": "제이앤티씨",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 21850,
+      "low": 20350,
+      "change_pct": 5.048076923076923,
+      "rebound_pct": 7.3710073710073765,
+      "market_cap": 1192878996658,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Electronic Production Equipment"
+    },
+    {
+      "ticker": "347850.KQ",
+      "name": "디앤디파마텍",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 39650,
+      "low": 37100,
+      "change_pct": 6.157965194109773,
+      "rebound_pct": 6.873315363881405,
+      "market_cap": 1559270811081,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major"
+    },
+    {
+      "ticker": "298380.KQ",
+      "name": "에이비엘바이오",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 52600,
+      "low": 49250,
+      "change_pct": 8.677685950413224,
+      "rebound_pct": 6.802030456852792,
+      "market_cap": 2765780766296,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major"
+    },
+    {
+      "ticker": "440110.KQ",
+      "name": "파두",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 33500,
+      "low": 31600,
+      "change_pct": 1.5151515151515151,
+      "rebound_pct": 6.012658227848111,
+      "market_cap": 1534451636505,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    {
+      "ticker": "310210.KQ",
+      "name": "보로노이",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 208500,
+      "low": 197700,
+      "change_pct": 3.731343283582089,
+      "rebound_pct": 5.4628224582701,
+      "market_cap": 3458957199097,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major"
+    },
+    {
+      "ticker": "039200.KQ",
+      "name": "오스코텍",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 32700,
+      "low": 31100,
+      "change_pct": 6.341463414634147,
+      "rebound_pct": 5.144694533762051,
+      "market_cap": 1186003421783,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major"
+    },
+    {
+      "ticker": "043260.KQ",
+      "name": "성호전자",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 18760,
+      "low": 17850,
+      "change_pct": 3.076923076923077,
+      "rebound_pct": 5.098039215686279,
+      "market_cap": 1395859241486,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Electronic Components"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-18T07:02:56.898197+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2641,
+    "excluded": {
+      "below_market_cap": 2348,
+      "below_rebound": 82,
+      "declining": 76,
+      "unsupported_listing": 105,
+      "stale_session": 13,
+      "missing_market_cap": 7
+    },
+    "latest_session_by_board": {
+      "KOSDAQ": "2026-12-18",
+      "KOSPI": "2026-12-18"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}
