@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import refresh_confirmed_daily_closes as closes
@@ -25,7 +26,76 @@ class ConfirmedCloseTests(unittest.TestCase):
         ]:
             with self.subTest(utc=utc):
                 now = datetime.fromisoformat(utc).replace(tzinfo=timezone.utc)
-                self.assertEqual(closes.collection_markets("korea", now), expected)
+                self.assertEqual(set(closes.collection_sessions("korea", now)), expected)
+
+    def test_market_slots_follow_local_dates_and_independent_dst_changes(self):
+        for market, utc in [
+            ("japan", "2026-12-18T06:50"), ("china", "2026-12-18T07:20"),
+            ("europe", "2026-12-18T17:00"), ("us", "2026-12-18T21:30"),
+            ("europe", "2026-07-10T16:00"), ("us", "2026-07-10T20:30"),
+            ("europe", "2026-03-13T17:00"), ("us", "2026-03-13T20:30"),
+        ]:
+            with self.subTest(market=market, utc=utc):
+                now = datetime.fromisoformat(utc).replace(tzinfo=timezone.utc)
+                self.assertEqual(closes.collection_sessions(market, now - timedelta(seconds=1)), {})
+                self.assertEqual(closes.collection_sessions(market, now), {market: utc[:10]})
+        self.assertEqual(closes.collection_sessions("us", datetime(2026, 12, 25, 22, tzinfo=timezone.utc)), {})
+        self.assertEqual(closes.collection_sessions("japan", datetime(2026, 12, 31, 7, tzinfo=timezone.utc)), {})
+
+    def test_archive_keys_and_provider_symbols_share_market(self):
+        for market, tickers in {
+            "korea": ["005930.KS", "035900.KQ"], "us": ["AAPL", "BRK.B"],
+            "japan": ["285A.T"], "china": ["600000.SS", "000002.SZ"],
+            "europe": ["LSE:VOD", "XETR:SAP", "SIX:NESN", "EURONEXT:MC", "MC.PA", "ASML.AS"],
+            "other": ["2330.TW", "7967.TWO", "0700.HK"],
+        }.items():
+            for ticker in tickers:
+                self.assertEqual(closes.market_for(ticker), market)
+                self.assertEqual(closes.market_for(closes.yahoo_symbol(ticker) or ticker), market)
+
+    def test_automatic_backup_retries_stale_market_without_refetching_confirmed_markets(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder)
+            roster = output / "roster.json"
+            roster.write_text(json.dumps([{"ticker": ticker} for ticker in
+                                          ("005930.KS", "7203.T", "000002.SZ", "AAPL", "XETR:SAP", "0700.HK")]))
+            args = ["refresh", "--market", "auto", "--roster", str(roster), "--output", folder]
+            day = "2026-12-18"
+            stale = {"7203.T"}
+            def batch(symbols):
+                return {s: {"closes": [["2026-12-17" if s in stale else day, 100]]} for s in symbols}
+            with (patch.object(sys, "argv", args), patch.object(closes, "datetime") as clock,
+                  patch.object(closes, "get_batch", side_effect=batch) as fetch):
+                clock.now.return_value = datetime(2026, 12, 18, 6, 50, tzinfo=timezone.utc)
+                with self.assertRaisesRegex(SystemExit, "japan"):
+                    closes.main()
+                self.assertEqual(json.loads((output / "last-success.json").read_text()), {"korea": day})
+                stale.clear()
+                for minute, expected in [(0, ["7203.T"]), (20, ["000002.SZ"]), (30, [])]:
+                    clock.now.return_value = datetime(2026, 12, 18, 7, minute, tzinfo=timezone.utc)
+                    fetch.reset_mock()
+                    closes.main()
+                    self.assertEqual([s for call in fetch.call_args_list for s in call.args[0]], expected)
+
+    def test_partial_closes_are_saved_but_do_not_suppress_a_retry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder)
+            roster = output / "roster.json"
+            roster.write_text(json.dumps([{"ticker": "AAPL"}, {"ticker": "MSFT"}]))
+            args = ["refresh", "--market", "auto", "--roster", str(roster), "--output", folder]
+            today = {"closes": [["2026-12-18", 100]]}
+            stale = {"closes": [["2026-12-17", 99]]}
+            with (patch.object(sys, "argv", args), patch.object(closes, "datetime") as clock,
+                  patch.object(closes, "get_batch", side_effect=[{"AAPL": today, "MSFT": stale},
+                                                                 {"AAPL": today, "MSFT": today}]) as fetch):
+                clock.now.return_value = datetime(2026, 12, 18, 21, 30, tzinfo=timezone.utc)
+                closes.main()
+                self.assertEqual(json.loads(gzip.decompress((output / "1.json.gz").read_bytes()))["AAPL"], today)
+                self.assertEqual(json.loads((output / "last-success.json").read_text()), {})
+                closes.main()
+                closes.main()
+                self.assertEqual(fetch.call_count, 2)
+                self.assertEqual(json.loads((output / "last-success.json").read_text()), {"us": "2026-12-18"})
 
     def test_filter_before_fetch_and_keep_other_markets_in_shared_shards(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -58,7 +128,7 @@ class ConfirmedCloseTests(unittest.TestCase):
                         fetch.assert_called_once_with(["0700.HK"])
 
     def test_today_requires_provider_confirmation_even_after_scheduled_start(self):
-        now = datetime(2026, 12, 18, 15, 50, tzinfo=closes.KST)
+        now = datetime(2026, 12, 18, 15, 50, tzinfo=ZoneInfo("Asia/Seoul"))
         symbol = "005930.KS"
         end = int(now.replace(minute=30).timestamp())
         meta = {"symbol": symbol, "instrumentType": "EQUITY", "currency": "KRW",

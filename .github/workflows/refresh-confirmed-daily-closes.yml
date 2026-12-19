@@ -5,12 +5,18 @@ on:
     inputs:
       market:
         type: choice
-        description: "Markets to refresh (Korean trading hours still apply)"
+        description: "Markets to refresh after local close (auto skips completed sessions)"
         default: all
-        options: [all, korea, international]
+        options: [all, auto, korea, japan, china, europe, us, other, international]
   schedule:
-    # Korea at 15:50 KST on trading weekdays. Keep the original UTC slot for other markets.
-    - cron: "50 6 * * 1-5"
+    # Back up the 5-minute Worker ten minutes after each collection slot.
+    - cron: "0 7 * * 1-5"   # Korea and Japan
+    - cron: "30 7 * * 1-5"  # Mainland China
+    - cron: "10 18 * * 1-5"
+      timezone: "Europe/Paris"
+    - cron: "40 16 * * 1-5"
+      timezone: "America/New_York"
+    # Preserve the original Taiwan and Hong Kong schedule.
     - cron: "45 22 * * 1-5"
 
 permissions:
@@ -27,9 +33,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          # Read any completion markers written while this run was queued.
+          ref: ${{ github.ref }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/
+            /automation/refresh-scheduler/src/close-times.json
             /data/seed/
             /data/market-closures/
             /data/chart-audit/roster.json
@@ -39,10 +48,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Collect completed regular-session closes
+        id: collect
         env:
-          MARKET: ${{ github.event.schedule == '50 6 * * 1-5' && 'korea' || github.event_name == 'schedule' && 'international' || inputs.market }}
+          MARKET: ${{ github.event.schedule == '45 22 * * 1-5' && 'other' || github.event_name == 'schedule' && 'auto' || inputs.market }}
         run: python scripts/refresh_confirmed_daily_closes.py --market "$MARKET"
       - name: Publish confirmed closes
+        # Keep successful markets even if another provider batch failed.
+        if: ${{ !cancelled() && steps.collect.outputs.snapshots_ready == 'true' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

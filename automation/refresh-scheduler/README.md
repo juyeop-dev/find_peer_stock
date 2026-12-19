@@ -1,5 +1,13 @@
 # 외부 데이터 갱신 스케줄러
 
+## 시장별 확정 종가
+
+기존 5분 주기 Worker는 [현지 수집 시간](src/close-times.json)이 되면 `refresh-confirmed-daily-closes.yml`에 `market=auto`를 전달합니다. 사이트 빌드가 진행 중이어도 요청하며, 한국과 일본처럼 수집 시각이 같은 시장은 한 번에 요청합니다. GitHub 예약 작업이 10분 뒤 예비 실행을 요청합니다. 실제 실행 시각은 대기열에 따라 늦어질 수 있습니다.
+
+수집기는 시장별로 거래일과 당일 종가를 확인합니다. 조회 가능한 이력 중 당일 종가가 80% 이상이면 `data/stock-daily-closes/last-success.json`에 해당 시장의 현지 거래일을 기록하고 다음 자동 실행에서는 건너뜁니다. 제공처의 반영이 늦은 시장은 확인된 종가를 보관하고 다음 자동 실행에서 재시도합니다. 수동으로 시장을 지정하면 완료 기록과 관계없이 수집할 수 있습니다.
+
+## 사이트 빌드
+
 Cloudflare Worker가 PC와 관계없이 5분마다 `juyeop-dev/find_peer_stock`의 `main` 브랜치에 있는 `build-site.yml`을 실행합니다. Worker는 실행 요청과 오래 멈춘 대기열 복구를 담당하며 실제 시세 수집·정적 데이터 생성·GitHub Pages 배포는 기존 Actions가 담당합니다. 저장소의 GitHub cron은 예비 경로로 유지합니다.
 
 `queued`, `in_progress`, `waiting`, `pending`, `requested` 실행이 있으면 이번 요청을 건너뜁니다. 상태별 조회라 오래된 진행 중 실행이 최근 완료 실행에 가려지지 않습니다. 조회 실패 시에도 실행 요청을 보내지 않습니다. 이 조회는 원자적 잠금이 아니므로 동시에 발생하는 GitHub cron까지 완전히 중복 방지하지는 못하며 기존 워크플로의 `concurrency` 설정이 배포 겹침을 제어합니다. [GitHub 실행 조회 API](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow)

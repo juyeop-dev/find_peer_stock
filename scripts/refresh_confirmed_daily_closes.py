@@ -6,10 +6,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time, timedelta, timezone
 import gzip
 import json
+import os
 from pathlib import Path
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
-from generate_semiconductor_data import KST, classified_seeds
+from generate_semiconductor_data import classified_seeds
 from market_closures import load_scheduled_closures
 from stock_chart_history import MARKETS, ROOT, parse_yahoo, yahoo_symbol
 from stock_information import fetch_json
@@ -19,24 +21,45 @@ DESTINATION = ROOT / "data/stock-daily-closes"
 ROSTER = ROOT / "data/chart-audit/roster.json"
 LISTINGS = DESTINATION / "listings.json"
 RECENT_RANGE = "3mo"
-KOREA_REFRESH_AFTER = time(15, 50)  # Allow 20 minutes for delayed regular-session quotes.
+CLOSE_TIMES = json.loads((ROOT / "automation/refresh-scheduler/src/close-times.json").read_text(encoding="utf-8"))
+MARKET_GROUPS = {*CLOSE_TIMES, "other"}
+MIN_COVERAGE = 0.8
 
 
 def market_for(ticker):
-    # Some seed and sector listings have no market field.
-    return "korea" if ticker.endswith((".KS", ".KQ")) else "international"
+    # Both archive keys (XETR:SAP) and provider symbols (SAP.DE) must agree.
+    if ticker.startswith(("XETR:", "XETRA:", "LSE:", "SIX:", "EURONEXT:")):
+        return "europe"
+    if ticker.endswith((".KS", ".KQ")):
+        return "korea"
+    if ticker.endswith(".T"):
+        return "japan"
+    if ticker.endswith((".SS", ".SZ")):
+        return "china"
+    if ticker.endswith((".DE", ".L", ".SW", ".PA", ".AS", ".BR", ".LS")):
+        return "europe"
+    if ticker.endswith((".TW", ".TWO", ".HK")):
+        return "other"
+    return "us"
 
 
-def collection_markets(requested, now):
-    markets = {"korea", "international"} if requested == "all" else {requested}
-    if "korea" in markets:
-        local = now.astimezone(KST)
-        closures = load_scheduled_closures(ROOT / "data/market-closures", set(MARKETS))
-        if (local.weekday() >= 5 or local.time() < KOREA_REFRESH_AFTER
-                or any(row["market"] == "korea" and row["date"] == local.date().isoformat() for row in closures)):
-            markets.remove("korea")
-            print(f"Skipping Korea outside the post-close collection window ({local.isoformat()}).")
-    return markets
+def collection_sessions(requested, now):
+    groups = {"all": MARKET_GROUPS, "international": MARKET_GROUPS - {"korea"}, "auto": set(CLOSE_TIMES)}
+    markets = groups.get(requested, {requested})
+    closures = {(row["market"], row["date"]) for row in
+                load_scheduled_closures(ROOT / "data/market-closures", set(MARKETS))}
+    sessions = {}
+    for market in sorted(markets):
+        if market == "other":
+            sessions[market] = now.date().isoformat()
+            continue
+        schedule = CLOSE_TIMES[market]
+        local = now.astimezone(ZoneInfo(schedule["zone"]))
+        day = local.date().isoformat()
+        if (local.weekday() < 5 and local.time() >= time.fromisoformat(schedule["after"])
+                and (market, day) not in closures):
+            sessions[market] = day
+    return sessions
 
 
 def read_roster(path):
@@ -115,24 +138,7 @@ def write_snapshots(output, listed, observed, today, markets):
     return sum(counts)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--roster", type=Path, default=ROSTER)
-    parser.add_argument("--output", type=Path, default=DESTINATION)
-    parser.add_argument("--market", choices=("all", "korea", "international"), default="all")
-    args = parser.parse_args()
-    now = datetime.now(timezone.utc)
-    markets = collection_markets(args.market, now)
-    if not markets:
-        return
-    rows = read_roster(args.roster)
-    by_symbol = provider_symbols(rows)
-    if not by_symbol:
-        raise SystemExit("The configured roster has no supported Yahoo listings.")
-    symbols = sorted(symbol for symbol in by_symbol if market_for(symbol) in markets)
-    if not symbols:
-        print("No listings in the selected markets.")
-        return
+def collect_symbols(symbols):
     batches = [symbols[start:start + 20] for start in range(0, len(symbols), 20)]
     observations = {}
     failures = []
@@ -145,11 +151,65 @@ def main():
                     observations.update(future.result())
                 except (OSError, ValueError) as error:
                     failures.append(str(error))
-    if len(observations) < len(symbols) * 0.8 or len(failures) > len(batches) * 0.05:
-        raise SystemExit(f"Too few regular-session responses: {len(observations)}/{len(symbols)} symbols, {len(failures)} failed batches. {failures[:3]}")
-    observed = {ticker: value for symbol, value in observations.items() for ticker in by_symbol[symbol]}
-    retained = write_snapshots(args.output, rows, observed, now.date(), markets)
-    print(f"Checked {len(symbols)} symbols, matched {len(observed)}, retained {retained}, failed batches {len(failures)}")
+    if len(observations) < len(symbols) * MIN_COVERAGE or len(failures) > len(batches) * 0.05:
+        raise ValueError(f"Too few regular-session responses: {len(observations)}/{len(symbols)} symbols, {len(failures)} failed batches. {failures[:3]}")
+    return observations
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--roster", type=Path, default=ROSTER)
+    parser.add_argument("--output", type=Path, default=DESTINATION)
+    parser.add_argument("--market", choices=("all", "international", "auto", *sorted(MARKET_GROUPS)), default="all")
+    args = parser.parse_args()
+    now = datetime.now(timezone.utc)
+    sessions = collection_sessions(args.market, now)
+    status = args.output / "last-success.json"
+    completed = {}
+    if args.market == "auto" and status.exists():
+        completed = json.loads(status.read_text(encoding="utf-8"))
+        sessions = {market: day for market, day in sessions.items() if completed.get(market) != day}
+    if not sessions:
+        print("No pending post-close sessions.")
+        return
+    rows = read_roster(args.roster)
+    by_symbol = provider_symbols(rows)
+    if not by_symbol:
+        raise SystemExit("The configured roster has no supported Yahoo listings.")
+    observations, errors, refreshed = {}, [], set()
+    for market, day in sessions.items():
+        symbols = sorted(symbol for symbol in by_symbol if market_for(symbol) == market)
+        if not symbols:
+            continue
+        try:
+            values = collect_symbols(symbols)
+        except ValueError as error:
+            errors.append(f"{market}: {error}")
+            continue
+        current = sum(value["closes"][-1][0] == day for value in values.values())
+        print(f"{market} {day}: {len(values)}/{len(symbols)} histories, {current} current closes")
+        # Historical rows alone are not evidence of a confirmed close.
+        if args.market == "auto" and not current:
+            errors.append(f"{market}: no confirmed closes for {day}")
+            continue
+        observations.update(values)
+        refreshed.add(market)
+        if current >= len(values) * MIN_COVERAGE:
+            completed[market] = day
+        elif args.market == "auto":
+            print(f"{market}: partial coverage, keeping confirmed data and allowing a retry.")
+    if refreshed:
+        observed = {ticker: value for symbol, value in observations.items() for ticker in by_symbol[symbol]}
+        retained = write_snapshots(args.output, rows, observed, now.date(), refreshed)
+        print(f"Retained {retained} listings.")
+        if args.market == "auto":
+            status.write_text(json.dumps(completed, sort_keys=True) + "\n", encoding="utf-8")
+        # Only publish once all shards were written, even on partial market failures.
+        if output := os.getenv("GITHUB_OUTPUT"):
+            with open(output, "a", encoding="utf-8") as stream:
+                print("snapshots_ready=true", file=stream)
+    if errors:
+        raise SystemExit("\n".join(errors))
 
 
 if __name__ == "__main__":

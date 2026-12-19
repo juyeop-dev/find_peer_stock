@@ -1,3 +1,5 @@
+import closeTimes from "./close-times.json" with { type: "json" };
+
 const GITHUB_API = "https://api.github.com";
 const API_VERSION = "2026-03-10";
 // Check running builds and approval waits before considering queue recovery.
@@ -245,16 +247,48 @@ export async function runScheduledRefresh(
     : { status: "dispatched", reason: "empty_stale_queue", run_id: bypassedRun };
 }
 
+const closeClocks = Object.values(closeTimes).map(({zone, after}) => ({
+  after,
+  clock: new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }),
+}));
+
+export function closeDue(timestamp) {
+  return closeClocks.some(({clock, after}) => {
+    const parts = Object.fromEntries(clock.formatToParts(timestamp).map(part => [part.type, part.value]));
+    return !["Sat", "Sun"].includes(parts.weekday) && `${parts.hour}:${parts.minute}` === after;
+  });
+}
+
+async function dispatchCloses(env) {
+  const {repositoryPath, ref, token} = configuration(env);
+  await githubRequest(`${repositoryPath}/actions/workflows/refresh-confirmed-daily-closes.yml/dispatches`, {
+    token, fetchImpl: fetch, timeoutMs: REQUEST_TIMEOUT_MS, method: "POST",
+    body: {ref, inputs: {market: "auto"}},
+  });
+  return {status: "dispatched"};
+}
+
+async function report(event, task) {
+  try {
+    console.info(JSON.stringify({event, ...await task}));
+  } catch (error) {
+    const code = error instanceof SchedulerError ? error.code : "unexpected_error";
+    console.error(JSON.stringify({event, status: "error", code}));
+    throw new Error(code);
+  }
+}
+
 export default {
-  async scheduled(_controller, env) {
-    try {
-      const result = await runScheduledRefresh(env);
-      console.info(JSON.stringify({ event: "refresh_scheduler", ...result }));
-    } catch (error) {
-      const code = error instanceof SchedulerError ? error.code : "unexpected_error";
-      console.error(JSON.stringify({ event: "refresh_scheduler", status: "error", code }));
-      // Mark the invocation failed in Cloudflare while exposing only a safe code.
-      throw new Error(code);
+  async scheduled(controller, env) {
+    // A long-running Pages build must not block a market close.
+    const tasks = [report("refresh_scheduler", runScheduledRefresh(env))];
+    if (Number.isFinite(controller.scheduledTime) && closeDue(controller.scheduledTime)) {
+      tasks.push(report("close_scheduler", dispatchCloses(env)));
     }
+    const results = await Promise.allSettled(tasks);
+    const failure = results.find(result => result.status === "rejected");
+    if (failure) throw failure.reason;
   },
 };

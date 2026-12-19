@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import worker, { runScheduledRefresh } from "../src/worker.js";
+import worker, { closeDue, runScheduledRefresh } from "../src/worker.js";
 
 const env = {
   GITHUB_REPOSITORY: "juyeop-dev/find_peer_stock",
@@ -11,6 +11,36 @@ const env = {
 };
 
 const emptyRuns = () => Response.json({ total_count: 0, workflow_runs: [] });
+
+test("close slots use exchange weekdays and independent US and European summer time", () => {
+  for (const [date, slots] of [
+    ["2026-12-18", ["06:50", "07:20", "17:00", "21:30"]],
+    ["2026-07-10", ["06:50", "07:20", "16:00", "20:30"]],
+    ["2026-03-13", ["06:50", "07:20", "17:00", "20:30"]],
+    ["2026-12-19", []],
+  ]) {
+    const start = Date.parse(date + "T00:00:00Z");
+    const times = Array.from({length: 288}, (_, i) => start + i * 300000);
+    assert.deepEqual(times.filter(closeDue).map(t => new Date(t).toISOString().slice(11, 16)), slots);
+  }
+});
+
+test("one dispatch covers Korea and Japan even during a Pages build", async t => {
+  const calls = [];
+  t.mock.method(console, "info", () => {});
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (options.method === "GET") return Response.json({total_count: 1, workflow_runs: [{}]});
+    calls.push([new URL(url).pathname, JSON.parse(options.body)]);
+    return new Response(null, {status: 204});
+  });
+  for (const minute of ["45", "50", "55"]) {
+    await worker.scheduled({scheduledTime: Date.parse(`2026-12-18T06:${minute}:00Z`)}, env);
+  }
+  assert.deepEqual(calls, [[
+    "/repos/juyeop-dev/find_peer_stock/actions/workflows/refresh-confirmed-daily-closes.yml/dispatches",
+    {ref: "main", inputs: {market: "auto"}},
+  ]]);
+});
 
 for (const responseStatus of [200, 204]) {
   test(`dispatches a fresh build when no run is active (HTTP ${responseStatus})`, async () => {
