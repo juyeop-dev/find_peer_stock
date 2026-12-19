@@ -10,16 +10,19 @@ interface Props {
   average: boolean; volume: boolean; logarithmic: boolean; fit: number;
 }
 const COLORS = ["#137d87", "#bd8526"];
+const kospiPoints = new Intl.NumberFormat("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // The overlay uses a synthetic time axis solely to align session numbers.
 // Tooltips and tick labels expose the session count, never a synthetic date.
 const sessionTime = (session: number) => (946684800 + session * 86400) as UTCTimestamp;
 
 export function ReplayCharts(props: Props) {
   const hosts = useRef<(HTMLDivElement | null)[]>([]), charts = useRef<IChartApi[]>([]);
+  const hoverLabel = useRef<HTMLSpanElement>(null);
   const update = useRef<(value: Props) => void>(() => {}), current = useRef(props);
   current.current = props;
   const { overlay, calendarAligned, kind, interval, average, volume, logarithmic, fit } = props;
   const elapsedAxis = overlay && !calendarAligned;
+  const kospiIndex = overlay ? props.markets.findIndex(market => market?.ticker === "^KS11") : -1;
   useEffect(() => {
     const instances: IChartApi[] = [];
     const renderers: ((p: Props) => void)[] = [];
@@ -33,7 +36,10 @@ export function ReplayCharts(props: Props) {
         grid: { vertLines: { color: "#edf2f5" }, horzLines: { color: "#edf2f5" } },
         rightPriceScale: { mode: overlay ? PriceScaleMode.Normal : logarithmic ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal, scaleMargins: { top: .13, bottom: volume && !overlay ? .24 : .1 } },
         timeScale: { borderColor: "#dce5e9", ...(elapsedAxis ? { tickMarkFormatter: (time: Time) => `${Math.round((Number(time) - 946684800) / 86400) + 1}봉` } : {}) },
-        ...(elapsedAxis ? { localization: { timeFormatter: (time: Time) => `경과 ${Math.round((Number(time) - 946684800) / 86400) + 1}봉` } } : {}),
+        localization: elapsedAxis
+          ? { timeFormatter: (time: Time) => `경과 ${Math.round((Number(time) - 946684800) / 86400) + 1}봉` }
+          : { dateFormat: "yyyy-MM-dd" },
+        crosshair: { horzLine: { labelVisible: kospiIndex < 0 } },
       });
       instances.push(chart);
       const indexes = overlay ? [0, 1] : [panel];
@@ -44,6 +50,25 @@ export function ReplayCharts(props: Props) {
         const ma = average && !overlay ? chart.addSeries(LineSeries, { color: "#9862c6", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }) : undefined;
         const histogram = volume && !overlay ? chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceScaleId: "volume", priceLineVisible: false, lastValueVisible: false }) : undefined;
         if (histogram) histogram.priceScale().applyOptions({ scaleMargins: { top: .83, bottom: 0 }, visible: false });
+        // The shared axis measures returns. Anchor the KOSPI label to that line,
+        // but read the actual close from the revealed session, never the cursor Y.
+        if (index === kospiIndex && line) {
+          chart.subscribeCrosshairMove(({ point, logical, seriesData }) => {
+            const label = hoverLabel.current;
+            if (!label) return;
+            label.hidden = true;
+            const { ranges, count } = current.current;
+            const sample = seriesData.get(line);
+            if (!point || logical === undefined || logical >= count || !sample || !("value" in sample)) return;
+            const bar = ranges[index]?.[logical];
+            const y = line.priceToCoordinate(sample.value);
+            if (!bar || y === null) return;
+            label.textContent = `코스피 ${kospiPoints.format(bar.close)} pt`;
+            label.style.top = `${y}px`;
+            label.style.backgroundColor = COLORS[index];
+            label.hidden = false;
+          });
+        }
         renderers.push(p => {
           const visible = p.ranges[index]?.slice(0, p.count) ?? [];
           const bars = aggregateReplay(visible, p.interval);
@@ -73,11 +98,14 @@ export function ReplayCharts(props: Props) {
         try { crosshairTargets[1 - index]?.(param.point && param.logical !== undefined ? Math.round(Number(param.logical)) : null); } finally { synchronizing = false; }
       });
     });
-    update.current = value => { renderers.forEach(render => render(value)); };
+    update.current = value => {
+      if (hoverLabel.current) hoverLabel.current.hidden = true;
+      renderers.forEach(render => render(value));
+    };
     update.current(current.current);
     instances.forEach(chart => chart.timeScale().fitContent());
     return () => { update.current = () => {}; charts.current = []; instances.forEach(chart => chart.remove()); };
-  }, [overlay, elapsedAxis, kind, interval, average, volume, logarithmic]);
+  }, [overlay, elapsedAxis, kind, interval, average, volume, logarithmic, kospiIndex]);
   useEffect(() => {
     update.current(props);
     // Follow newly revealed bars while preserving user zoom. Seeking backwards
@@ -101,7 +129,10 @@ export function ReplayCharts(props: Props) {
     <div className={`replayPlots ${overlay ? "isOverlay" : ""}`}>
       {(overlay ? [0] : [0, 1]).map(index => <div className="replayPlotPanel" key={index}>
         <div className="replayPlotHeading">{overlay ? "일봉 수익률 비교" : `${props.markets[index]?.name ?? (index === 0 ? "차트 A" : "차트 B")} · ${props.markets[index]?.ticker === "^KS11" ? "pt" : props.markets[index]?.currency ?? ""}`}<span>{overlay ? `${comparisonAxis} 기준` : "휠로 확대 · 드래그로 이동"}</span></div>
-        <div ref={node => { hosts.current[index] = node; }} className="replayCanvas" role="img" aria-label={overlay ? `${comparisonAxis} 기준 수익률 비교 차트` : `${props.markets[index]?.name ?? "조회 중"} 리플레이 차트`} />
+        <div className="replayPlotBody">
+          <div ref={node => { hosts.current[index] = node; }} className="replayCanvas" role="img" aria-label={overlay ? `${comparisonAxis} 기준 수익률 비교 차트` : `${props.markets[index]?.name ?? "조회 중"} 리플레이 차트`} />
+          {kospiIndex >= 0 && <span ref={hoverLabel} className="replayKospiHover" hidden />}
+        </div>
       </div>)}
     </div>
     <div className="replayCanvasFooter"><span>차트: <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a> · Copyright (c) 2025 TradingView, Inc. · Apache 2.0</span><button type="button" onClick={download}>차트 이미지 저장</button></div>

@@ -57,6 +57,35 @@ try {
   const defaultEnd = await defaultVisibleDates();
   assert.ok(defaultEnd[0].startsWith('2026-'));
   assert.equal(defaultEnd[0], defaultEnd[1]);
+  // Capture the actual crosshair text drawn on the canvas, including date order.
+  const hover = await evaluate(`(() => {
+    const canvas = document.querySelector('.replayCanvas');
+    canvas.scrollIntoView({block:'center'});
+    const rect = canvas.getBoundingClientRect();
+    window.hoverDates = [];
+    window.originalFillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) window.hoverDates.push(text);
+      return window.originalFillText.call(this, text, ...args);
+    };
+    return {x:rect.left+rect.width*.45,y:rect.top+rect.height*.45};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type:'mouseMoved', ...hover});
+  await until(() => evaluate('window.hoverDates.length && !!document.querySelector(".replayKospiHover:not([hidden])")'), 'Missing date or KOSPI crosshair');
+  const hovered = await evaluate(`(async () => {
+    CanvasRenderingContext2D.prototype.fillText = window.originalFillText;
+    const date = window.hoverDates.at(-1);
+    const response = await fetch('${base}/data/chart-replay/markets.json.gz');
+    const raw = response.ok ? await response.arrayBuffer() : await (await fetch('${base}/data/chart-replay/markets.json')).arrayBuffer();
+    const data = new Uint8Array(raw)[0] === 31
+      ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+      : JSON.parse(new TextDecoder().decode(raw));
+    const bar = data.markets.find(m=>m.ticker==='^KS11').bars.find(b=>b.date===date);
+    return {date,close:bar.close,label:document.querySelector('.replayKospiHover').innerText};
+  })()`);
+  assert.equal(hovered.label, '코스피 ' + hovered.close.toLocaleString('ko-KR', {minimumFractionDigits:2,maximumFractionDigits:2}) + ' pt');
+  await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:1, y:1});
+  await until(() => evaluate('document.querySelector(".replayKospiHover").hidden'), 'Stale KOSPI hover');
   await click('↤ 처음');
   const defaultStart = await defaultVisibleDates();
   assert.equal(defaultStart[0], defaultStart[1]);
