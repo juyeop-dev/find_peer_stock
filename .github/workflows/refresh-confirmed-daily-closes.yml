@@ -2,7 +2,15 @@ name: Refresh confirmed daily closes
 
 on:
   workflow_dispatch:
+    inputs:
+      market:
+        type: choice
+        description: "Markets to refresh (Korean trading hours still apply)"
+        default: all
+        options: [all, korea, international]
   schedule:
+    # Korea at 15:50 KST on trading weekdays. Keep the original UTC slot for other markets.
+    - cron: "50 6 * * 1-5"
     - cron: "45 22 * * 1-5"
 
 permissions:
@@ -23,6 +31,7 @@ jobs:
           sparse-checkout: |
             /scripts/
             /data/seed/
+            /data/market-closures/
             /data/chart-audit/roster.json
             /data/sectors/index.json
             /data/stock-daily-closes/
@@ -30,7 +39,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Collect completed regular-session closes
-        run: python scripts/refresh_confirmed_daily_closes.py
+        env:
+          MARKET: ${{ github.event.schedule == '50 6 * * 1-5' && 'korea' || github.event_name == 'schedule' && 'international' || inputs.market }}
+        run: python scripts/refresh_confirmed_daily_closes.py --market "$MARKET"
       - name: Publish confirmed closes
         run: |
           git config user.name 'github-actions[bot]'

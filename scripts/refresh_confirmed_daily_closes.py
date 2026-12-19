@@ -3,14 +3,15 @@
 import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 import gzip
 import json
 from pathlib import Path
 from urllib.parse import urlencode
 
-from generate_semiconductor_data import classified_seeds
-from stock_chart_history import ROOT, parse_yahoo, yahoo_symbol
+from generate_semiconductor_data import KST, classified_seeds
+from market_closures import load_scheduled_closures
+from stock_chart_history import MARKETS, ROOT, parse_yahoo, yahoo_symbol
 from stock_information import fetch_json
 
 
@@ -18,6 +19,24 @@ DESTINATION = ROOT / "data/stock-daily-closes"
 ROSTER = ROOT / "data/chart-audit/roster.json"
 LISTINGS = DESTINATION / "listings.json"
 RECENT_RANGE = "3mo"
+KOREA_REFRESH_AFTER = time(15, 50)  # Allow 20 minutes for delayed regular-session quotes.
+
+
+def market_for(ticker):
+    # Some seed and sector listings have no market field.
+    return "korea" if ticker.endswith((".KS", ".KQ")) else "international"
+
+
+def collection_markets(requested, now):
+    markets = {"korea", "international"} if requested == "all" else {requested}
+    if "korea" in markets:
+        local = now.astimezone(KST)
+        closures = load_scheduled_closures(ROOT / "data/market-closures", set(MARKETS))
+        if (local.weekday() >= 5 or local.time() < KOREA_REFRESH_AFTER
+                or any(row["market"] == "korea" and row["date"] == local.date().isoformat() for row in closures)):
+            markets.remove("korea")
+            print(f"Skipping Korea outside the post-close collection window ({local.isoformat()}).")
+    return markets
 
 
 def read_roster(path):
@@ -69,13 +88,16 @@ def get_batch(symbols):
     return listings
 
 
-def write_snapshots(output, listed, observed, today):
+def write_snapshots(output, listed, observed, today, markets):
     close_window = (today - timedelta(days=100)).isoformat()
     counts = []
     for shard in "0123456789abcdef":
         path = output / f"{shard}.json.gz"
         old = json.loads(gzip.decompress(path.read_bytes())) if path.exists() else {}
-        records = {ticker: value for ticker, value in old.items() if ticker in listed and value["closes"][-1][0] >= close_window}
+        # Shards mix markets. Only expire records belonging to this run.
+        records = {ticker: value for ticker, value in old.items()
+                   if market_for(ticker) not in markets
+                   or (ticker in listed and value["closes"][-1][0] >= close_window)}
         for ticker, value in observed.items():
             if format(ord(ticker[0]) & 15, "x") != shard:
                 continue
@@ -97,12 +119,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--roster", type=Path, default=ROSTER)
     parser.add_argument("--output", type=Path, default=DESTINATION)
+    parser.add_argument("--market", choices=("all", "korea", "international"), default="all")
     args = parser.parse_args()
+    now = datetime.now(timezone.utc)
+    markets = collection_markets(args.market, now)
+    if not markets:
+        return
     rows = read_roster(args.roster)
     by_symbol = provider_symbols(rows)
-    symbols = sorted(by_symbol)
-    if not symbols:
+    if not by_symbol:
         raise SystemExit("The configured roster has no supported Yahoo listings.")
+    symbols = sorted(symbol for symbol in by_symbol if market_for(symbol) in markets)
+    if not symbols:
+        print("No listings in the selected markets.")
+        return
     batches = [symbols[start:start + 20] for start in range(0, len(symbols), 20)]
     observations = {}
     failures = []
@@ -118,8 +148,8 @@ def main():
     if len(observations) < len(symbols) * 0.8 or len(failures) > len(batches) * 0.05:
         raise SystemExit(f"Too few regular-session responses: {len(observations)}/{len(symbols)} symbols, {len(failures)} failed batches. {failures[:3]}")
     observed = {ticker: value for symbol, value in observations.items() for ticker in by_symbol[symbol]}
-    retained = write_snapshots(args.output, rows, observed, datetime.now(timezone.utc).date())
-    print(f"Checked {len(rows)} listings, matched {len(observed)}, retained {retained}, failed batches {len(failures)}")
+    retained = write_snapshots(args.output, rows, observed, now.date(), markets)
+    print(f"Checked {len(symbols)} symbols, matched {len(observed)}, retained {retained}, failed batches {len(failures)}")
 
 
 if __name__ == "__main__":
