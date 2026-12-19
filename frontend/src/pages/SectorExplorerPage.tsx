@@ -14,7 +14,7 @@ import { usePollingData } from "../dataClient/usePollingData";
 import { formatPercent } from "../dataClient/semiconductorMath";
 import { SECTOR_PERIODS, classifiedSectorStock, sectorLabel, sectorMoney, sectorRankings, sortSectorMembers, sortSectors } from "../dataClient/sectorRankings";
 import type { SectorLevel, SectorMemberSort, SectorPeriod, SectorSnapshot, SectorSort, SectorStock } from "../dataClient/sectorRankings";
-import { loadSectorHistories, sectorHistorySeries } from "../dataClient/sectorExplorer";
+import { filterSectorStocks, loadSectorHistories, sectorHistorySeries } from "../dataClient/sectorExplorer";
 import { priceSectorMembers } from "../dataClient/sectorPriceReturns";
 import type { SectorHistoryProgress } from "../dataClient/sectorExplorer";
 import type { StockHistory } from "../dataClient/stockHistoryClient";
@@ -97,7 +97,10 @@ function DomesticSectorExplorer({mode, sector, data, error, loading, refreshing,
   const priced = useMemo(() => data && histories ? priceSectorMembers(data, displayedStocks, histories) : displayedStocks, [data, histories, displayedStocks]);
   const pricedGroup = useMemo(() => data && histories && mode === "trends" ? sectorRankings({...data, stocks: priced}, level, period, "", "equal")[0] : null, [data, histories, mode, priced, level, period]);
   const groups = useMemo(() => sortSectors(directory.map(group => group.key === pricedGroup?.key ? pricedGroup : group), groupSort.key, groupSort.direction), [directory, pricedGroup, groupSort]);
-  const members = useMemo(() => sortSectorMembers(priced.filter(stock => !query.trim() || `${stock.name} ${stock.code} ${sectorLabel(stock.industry)}`.toLowerCase().includes(query.trim().toLowerCase())), memberSort.key, memberSort.direction, period), [priced, query, memberSort, period]);
+  const members = useMemo(() => {
+    const matches = filterSectorStocks(priced, query, stock => `${stock.name} ${stock.code} ${sectorLabel(stock.industry)}`);
+    return sortSectorMembers(matches, memberSort.key, memberSort.direction, period);
+  }, [priced, query, memberSort, period]);
   const stockList = useStockList(members, JSON.stringify([data?.date, board, industry, level, mode === "trends" ? active?.key : sector, query, period, memberSort.key, memberSort.direction]));
   const chart = useMemo(() => data && histories ? sectorHistorySeries(histories, period, data.date) : null, [histories, period, data]);
   const title = sector === "all" ? "국내 전체 섹터" : sectorLabel(sector);
@@ -117,7 +120,7 @@ function DomesticSectorExplorer({mode, sector, data, error, loading, refreshing,
         {mode === "trends" ? <label>분류 단계<select value={level} onChange={event => change("level", event.target.value)}><option value="industry">세부 업종</option><option value="sector">대분류</option></select></label> : <label>업종<select value={industry} onChange={event => change("industry", event.target.value)}><option value="">전체 업종</option>{industries.map(item => <option key={item} value={item}>{sectorLabel(item)}</option>)}</select></label>}
         <label>시장<select value={board} onChange={event => change("board", event.target.value)}><option value="">KOSPI + KOSDAQ</option><option>KOSPI</option><option>KOSDAQ</option></select></label>
         {mode === "trends" && <label>섹터 · 업종<select value={active?.key ?? ""} onChange={event => change("group", event.target.value)}>{groups.map(group => <option key={group.key} value={group.key}>{group.name} ({group.members.length}종목)</option>)}</select></label>}
-        <label>종목 검색<ImeSearchInput value={query} onValueChange={value => change("q", value)} placeholder="종목명 · 코드 · 업종" /></label>
+        <label>종목 검색 (쉼표로 구분)<ImeSearchInput value={query} onValueChange={value => change("q", value)} placeholder="종목명 · 코드 · 업종" /></label>
       </div></section>
       <section className="semiPanel"><div className="semiPanelHeading semiHeadingSplit"><div><h2>{mode === "trends" ? `${active?.name ?? "선택 섹터"} 구성 종목` : "종목별 가격"}</h2><p>{members.length}개 종목 · {data.date} 기준 · 종목을 선택하면 주가·실적 상세 정보를 확인합니다.</p></div>{mode === "stocks" && periodTabs}</div>
         {mode === "stocks" && !listHasReturns && !historyKey && <p className="semiFootnote">섹터나 업종을 선택하면 수익률을 계산합니다.</p>}

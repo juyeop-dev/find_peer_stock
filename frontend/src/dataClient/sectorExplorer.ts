@@ -3,6 +3,15 @@ import { chartStart, getPublishedStockHistory, refreshStockHistory } from "./sto
 import type { StockHistory } from "./stockHistoryClient";
 import type { SectorPeriod, SectorStock } from "./sectorRankings";
 
+export function filterSectorStocks<T>(stocks: T[], query: string, searchText: (stock: T) => string): T[] {
+  const terms = query.toLowerCase().split(/[,，]/).map(term => term.trim()).filter(Boolean);
+  if (!terms.length) return stocks;
+  return stocks.filter(stock => {
+    const text = searchText(stock).toLowerCase();
+    return terms.some(term => text.includes(term));
+  });
+}
+
 const cache = new Map<string, StockHistory>();
 const HISTORY_CACHE_SIZE = 160;
 export interface SectorHistoryProgress { checked: number; total: number; errors: number }

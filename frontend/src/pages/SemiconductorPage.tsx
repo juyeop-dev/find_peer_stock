@@ -12,6 +12,7 @@ import type { Period } from "../dataClient/semiconductorMath";
 import { stockClassifications } from "../dataClient/semiconductorTypes";
 import type { SemiconductorClassification, SemiconductorStock } from "../dataClient/semiconductorTypes";
 import { getSemiconductorData } from "../dataClient/staticStockDataClient";
+import { filterSectorStocks } from "../dataClient/sectorExplorer";
 import { usePollingData } from "../dataClient/usePollingData";
 
 function dayChange(stock: SemiconductorStock, date: string): number | null {
@@ -51,11 +52,15 @@ export function SemiconductorPage() {
   const middles = [...new Set(categories.filter((item) => !major || item.major === major).map((item) => item.middle))];
   const minors = [...new Set(categories.filter((item) => (!major || item.major === major) && (!middle || item.middle === middle)).map((item) => item.minor))];
   const dates = useMemo(() => [...new Set(stocks.flatMap((stock) => effectiveHistory(stock).map((point) => point.date)))].sort().reverse(), [stocks]);
-  const visible = useMemo(() => stocks.filter((stock) =>
-    stockClassifications(stock).some((item) => matchesClassification(item, major, middle, minor)) &&
-    (!market || stock.market === market) &&
-    (!query || `${stock.name} ${(stock.aliases ?? []).join(" ")} ${stock.code} ${stockClassifications(stock).map((item) => item.minor).join(" ")}`.toLowerCase().includes(query.toLowerCase()))
-  ), [stocks, major, middle, minor, market, query]);
+  const visible = useMemo(() => {
+    const members = stocks.filter(stock =>
+      stockClassifications(stock).some(item => matchesClassification(item, major, middle, minor)) &&
+      (!market || stock.market === market)
+    );
+    return filterSectorStocks(members, query, stock =>
+      [stock.name, ...(stock.aliases ?? []), stock.code, ...stockClassifications(stock).map(item => item.minor)].join(" ")
+    );
+  }, [stocks, major, middle, minor, market, query]);
   const rows = useMemo(() => visible.map((stock) => {
     const point = date === "latest" ? effectiveHistory(stock).at(-1) : priceOnDate(stock, date);
     return {
@@ -118,7 +123,7 @@ export function SemiconductorPage() {
           <label>날짜<select value={date} onChange={(event) => setDate(event.target.value)}>
             <option value="latest">현재가</option>{dates.map((item) => <option key={item} value={item}>{item}</option>)}
           </select></label>
-          <label className="semiSearch">종목 검색<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="현재·과거 종목명 또는 코드" /></label>
+          <label className="semiSearch">종목 검색 (쉼표로 구분)<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="현재·과거 종목명 또는 코드" /></label>
         </div>
       </section>
       <section className="semiPanel">
