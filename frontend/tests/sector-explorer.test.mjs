@@ -16,13 +16,24 @@ const source = (await readFile(new URL("../src/dataClient/sectorExplorer.ts",imp
 const {filterSectorStocks,sectorHistorySeries,sectorHistoryForDate} = await import(`data:text/javascript;base64,${Buffer.from(transpile(source)).toString("base64")}`);
 test("sector search matches any comma-separated term once per stock and ignores empty terms", () => {
   const stocks = ["삼성전자 005930", "SK하이닉스 000660", "기업은행 024110 대형 은행"];
-  const search = query => filterSectorStocks(stocks, query, stock => stock);
+  const search = query => filterSectorStocks(stocks, query, stock => [stock]);
   assert.deepEqual(search(" sk하이닉스, 005930,삼성전자, ,"), stocks.slice(0, 2));
   assert.deepEqual(search("삼성전자，대형 은행"), [stocks[0], stocks[2]]);
   assert.deepEqual(search(" 000660 "), [stocks[1]]);
   assert.deepEqual(search("없는종목, ,"), []);
   assert.deepEqual(search(" , , "), stocks);
   assert.deepEqual(search(""), stocks);
+});
+test("exclusions apply to every search term and match whole fields, not substrings", () => {
+  const stocks = [["A", "000001"], ["AA", "000002"], ["SK하이닉스", "000660"], ["기업은행", "024110", "대형 은행"]];
+  const search = query => filterSectorStocks(stocks, query, fields => fields);
+  assert.deepEqual(search("AA !A"), [stocks[1]]);
+  assert.deepEqual(search("A !a"), [stocks[1]]);
+  assert.deepEqual(search("A, SK, 은행 !A !000660"), [stocks[1], stocks[3]]);
+  assert.deepEqual(search("!대형 은행, !AA"), [stocks[0], stocks[2]]);
+  assert.deepEqual(search("sk하이닉스 !SK하이닉스"), []);
+  assert.deepEqual(search("대형 은행 !"), [stocks[3]]);
+  assert.deepEqual(search("!"), stocks);
 });
 const history = (ticker, points, currency="KRW") => ({ticker,currency,history:points.map(([date,value])=>({date,close:value,adjusted_close:value,volume:null}))});
 test("sector charts use a complete preserved curve for the selected day without mixing adjustment bases", () => {

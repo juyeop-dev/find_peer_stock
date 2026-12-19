@@ -58,7 +58,7 @@ export function SemiconductorPage() {
       (!market || stock.market === market)
     );
     return filterSectorStocks(members, query, stock =>
-      [stock.name, ...(stock.aliases ?? []), stock.code, ...stockClassifications(stock).map(item => item.minor)].join(" ")
+      [stock.name, ...(stock.aliases ?? []), stock.code, ...stockClassifications(stock).map(item => item.minor)]
     );
   }, [stocks, major, middle, minor, market, query]);
   const rows = useMemo(() => visible.map((stock) => {
@@ -123,7 +123,7 @@ export function SemiconductorPage() {
           <label>날짜<select value={date} onChange={(event) => setDate(event.target.value)}>
             <option value="latest">현재가</option>{dates.map((item) => <option key={item} value={item}>{item}</option>)}
           </select></label>
-          <label className="semiSearch">종목 검색 (쉼표로 구분)<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="현재·과거 종목명 또는 코드" /></label>
+          <label className="semiSearch">종목 검색 (쉼표로 구분, !로 제외)<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="현재·과거 종목명 또는 코드" /></label>
         </div>
       </section>
       <section className="semiPanel">

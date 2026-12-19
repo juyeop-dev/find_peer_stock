@@ -3,12 +3,23 @@ import { chartStart, getPublishedStockHistory, refreshStockHistory } from "./sto
 import type { StockHistory } from "./stockHistoryClient";
 import type { SectorPeriod, SectorStock } from "./sectorRankings";
 
-export function filterSectorStocks<T>(stocks: T[], query: string, searchText: (stock: T) => string): T[] {
-  const terms = query.toLowerCase().split(/[,，]/).map(term => term.trim()).filter(Boolean);
-  if (!terms.length) return stocks;
+export function filterSectorStocks<T>(stocks: T[], query: string, searchFields: (stock: T) => string[]): T[] {
+  const terms: string[] = [];
+  const excluded = new Set<string>();
+  // Keep spaces inside names, but allow exclusions after a space or comma.
+  for (const part of query.toLowerCase().split(/[,，]|\s+(?=!)/)) {
+    const term = part.trim();
+    if (!term || term === "!") continue;
+    if (term.startsWith("!")) excluded.add(term.slice(1).trim());
+    else terms.push(term);
+  }
+  if (!terms.length && !excluded.size) return stocks;
   return stocks.filter(stock => {
-    const text = searchText(stock).toLowerCase();
-    return terms.some(term => text.includes(term));
+    const fields = searchFields(stock).map(field => field.toLowerCase().trim());
+    // Exclusions match whole fields so "!A" does not remove "AA".
+    if (fields.some(field => excluded.has(field))) return false;
+    const text = fields.join(" ");
+    return !terms.length || terms.some(term => text.includes(term));
   });
 }
 
