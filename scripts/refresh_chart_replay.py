@@ -1,6 +1,7 @@
 """Collect real index/futures OHLC for the local replay workspace.
 
-Run directly to refresh; --publish copies the retained snapshot without network.
+Run directly to rebuild, --update to append closed sessions independently,
+or --publish to copy the retained snapshot without network.
 Gold is Yahoo's GC=F continuous futures series, not spot gold or a fixed contract.
 """
 from __future__ import annotations
@@ -12,7 +13,7 @@ import shutil
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -139,16 +140,71 @@ def parse_yahoo_replay(payload: dict, ticker: str, name: str, zone: str, url: st
             "source": "Yahoo Finance · " + ticker, "source_url": url, "bars": bars}
 
 
+def append_sessions(previous: dict, latest: dict) -> bool:
+    """Keep backfilled history, including volumes no longer in the XML window."""
+    if any(previous[key] != latest[key] for key in ("ticker", "currency")):
+        raise ValueError("Replay market identity mismatch")
+    bars = latest["bars"]
+    if any(a["date"] >= b["date"] for a, b in zip(bars, bars[1:])):
+        raise ValueError("Replay sessions out of order")
+    last = previous["bars"][-1]["date"]
+    if bars[-1]["date"] <= last:
+        return False
+    tail = previous["bars"][-3:]
+    overlap = [bar for bar in bars if bar["date"] <= last][-3:]
+    fields = ("open", "high", "low", "close", "adjusted_close")
+    if len(overlap) != 3 or len(tail) != 3 or any(
+        a["date"] != b["date"] or any(
+            not math.isclose(a[k], b[k], rel_tol=1e-5, abs_tol=.005) for k in fields
+        ) for a, b in zip(tail, overlap)
+    ):
+        raise ValueError("Replay price or date mismatch at history boundary")
+    previous["source_url"] = latest["source_url"]
+    previous["bars"].extend(bar for bar in bars if bar["date"] > last)
+    return True
+
+
+def update_snapshot(snapshot: dict, now: datetime) -> bool:
+    changed = False
+    markets = {market["ticker"]: market for market in snapshot["markets"]}
+    for ticker, name, zone in SYMBOLS:
+        market = markets[ticker]
+        # Both providers exclude today's still-open local session.
+        through = now.astimezone(ZoneInfo(zone)).date() - timedelta(days=1)
+        while through.weekday() >= 5:
+            through -= timedelta(days=1)
+        if market["bars"][-1]["date"] >= through.isoformat():
+            continue
+        try:
+            latest = collect_kospi() if ticker == "^KS11" else collect(ticker, name, zone)
+            if append_sessions(market, latest):
+                changed = True
+        except (OSError, ValueError, KeyError, IndexError, TypeError, ET.ParseError) as error:
+            print(f"::warning::Keeping previous replay history for {ticker}: {error}")
+    if changed:
+        snapshot["fetched_at"] = now.isoformat()
+    return changed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--publish", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--publish", action="store_true")
+    mode.add_argument("--update", action="store_true")
     args = parser.parse_args()
-    if not args.publish:
+    if args.update:
+        snapshot = json.loads(SNAPSHOT.read_bytes())
+        changed = update_snapshot(snapshot, datetime.now(timezone.utc))
+    elif not args.publish:
         markets = [collect_kospi(), retain_gold_prefix(collect(*SYMBOLS[1]))]
         snapshot = {"schema_version": 1, "fetched_at": datetime.now(timezone.utc).isoformat(), "markets": markets}
+        changed = True
+    else:
+        changed = False
+    if changed:
         SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
         temporary = SNAPSHOT.with_suffix(".tmp")
-        temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+        temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
         temporary.replace(SNAPSHOT)
     PUBLIC.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(SNAPSHOT, PUBLIC)

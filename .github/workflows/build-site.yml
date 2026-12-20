@@ -153,13 +153,17 @@ jobs:
         continue-on-error: true
         run: node scripts/refresh_investors.mjs
 
-      - name: Save semiconductor daily snapshot
+      - name: Append closed KOSPI and gold sessions to chart replay
+        run: python scripts/refresh_chart_replay.py --update
+
+      - name: Save daily market snapshots
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/semiconductor/index.json data/semiconductor/preserved-snapshots data/sectors data/investors
+          git add data/chart-replay/markets.json frontend/public/data/chart-replay/markets.json
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh semiconductor daily history [skip ci]"
+            git commit -m "Refresh daily market snapshots [skip ci]"
             for attempt in 1 2 3; do
               if git push origin HEAD:main; then
                 exit 0
