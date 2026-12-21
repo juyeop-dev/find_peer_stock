@@ -2,8 +2,9 @@ import { MobileDetails } from "./MobileLayout";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getChartSymbols, searchChartSymbols, similarChartSymbols } from "../dataClient/chartComparisonClient";
 import type { ChartSymbol } from "../dataClient/chartComparisonClient";
-import { getReplayMarket } from "../dataClient/chartReplayClient";
-import { alignReplayDates, hasOHLC, initialReplaySettings, restoreReplaySettings, REPLAY_PRESET, replayRange, replayReturns, validReplayDate } from "../dataClient/chartReplay";
+import { getReplayMarket, isReplayStock, REPLAY_REFRESH_MS } from "../dataClient/chartReplayClient";
+import { finalStockSession } from "../../../shared/verified-stock-history.mjs";
+import { alignReplayDates, hasOHLC, initialReplaySettings, restoreReplaySettings, REPLAY_PRESET, replayRange, replayReturns, replayToday, validReplayDate } from "../dataClient/chartReplay";
 import type { ReplayInterval, ReplayMarket, ReplaySelection, ReplaySettings as Settings } from "../dataClient/chartReplay";
 import { ImeSearchInput } from "./ImeSearchInput";
 import { ReplayCharts } from "./ReplayCharts";
@@ -11,16 +12,36 @@ import { classifiedSectorStock } from "../dataClient/sectorRankings";
 import "../styles/chartReplay.css";
 
 const BUILTINS: ChartSymbol[] = REPLAY_PRESET.map(row => ({ ticker: row.ticker, name: row.name }));
-function useMarket(selection: ReplaySelection, retry: number) {
+function useMarket(selection: ReplaySelection, retry: number, enabled: boolean) {
   const [result, setResult] = useState<{ market?: ReplayMarket; error?: string; loading: boolean }>({ loading: true });
   useEffect(() => {
-    const controller = new AbortController(); setResult({ loading: true });
-    if (!selection.ticker) { setResult({ loading: false }); return () => controller.abort(); }
-    void getReplayMarket(selection.ticker, selection.name, selection.exchange, controller.signal).then(market => {
-      if (!controller.signal.aborted) setResult({ market, loading: false });
-    }).catch(error => { if (!controller.signal.aborted) setResult({ error: (error as Error).message, loading: false }); });
-    return () => controller.abort();
-  }, [selection.ticker, selection.name, selection.exchange, retry]);
+    if (!enabled) return;
+    const { ticker, name, exchange, start } = selection;
+    if (!ticker) { setResult({ loading: false }); return; }
+    const controller = new AbortController();
+    let pending = false;
+    async function refresh() {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const market = await getReplayMarket(ticker, name, exchange, controller.signal, start);
+        if (!controller.signal.aborted) setResult({ market, loading: false });
+      } catch (error) {
+        if (!controller.signal.aborted) setResult(previous => previous.market?.ticker === ticker
+          ? previous : { error: (error as Error).message, loading: false });
+      } finally { pending = false; }
+    }
+    setResult(previous => previous.market?.ticker === ticker ? previous : { loading: true });
+    void refresh();
+    const poll = isReplayStock(ticker) && !finalStockSession(ticker);
+    const timer = poll ? window.setInterval(refresh, REPLAY_REFRESH_MS) : undefined;
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [selection.ticker, selection.name, selection.exchange, selection.start, retry, enabled]);
   // Do not flash a previously selected symbol while the next effect loads.
   return result.market && result.market.ticker !== selection.ticker ? { loading: true } : result;
 }
@@ -47,7 +68,7 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
       for (const { symbol, reason } of similarChartSymbols(rows, comparisonBase.ticker)) {
         if (controller.signal.aborted) return;
         try {
-          const market = await getReplayMarket(symbol.ticker, symbol.name, symbol.exchange, controller.signal);
+          const market = await getReplayMarket(symbol.ticker, symbol.name, symbol.exchange, controller.signal, comparisonBase.start);
           if (replayRange(market.bars, comparisonBase.start, comparisonBase.end).length < 2) continue;
           if (controller.signal.aborted) return;
           setPeerStatus("");
@@ -61,8 +82,20 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
     })().catch(() => { if (!controller.signal.aborted) setPeerStatus("유사 종목 목록을 불러오지 못했습니다. B에서 티커를 직접 입력해 비교할 수 있습니다."); });
     return () => controller.abort();
   }, [ticker, active, settings.autoPeer, comparisonBase, comparisonTicker]);
-  const first = useMarket(settings.selections[0], retry[0]), second = useMarket(settings.selections[1], retry[1]);
+  const first = useMarket(settings.selections[0], retry[0], active && !playing);
+  const second = useMarket(settings.selections[1], retry[1], active && !playing);
   const markets = useMemo(() => [first.market, second.market], [first.market, second.market]);
+  // Follow the date across midnight only for windows that were open through today.
+  const currentDay = useRef(replayToday());
+  useEffect(() => {
+    if (!active || playing) return;
+    const end = replayToday(), previous = currentDay.current;
+    if (end <= previous) return;
+    currentDay.current = end;
+    if (!settings.selections.some(row => isReplayStock(row.ticker) && row.end === previous)) return;
+    setSettings(value => ({ ...value, selections: value.selections.map(row =>
+      row.end === previous ? { ...row, end } : row) }));
+  }, [markets, active, playing, settings.selections]);
   const [selectionA, selectionB] = settings.selections;
   const calendarAligned = !ticker && selectionA.start === selectionB.start && selectionA.end === selectionB.end;
   const selectedRanges = useMemo(() => settings.selections.map((selection, i) => replayRange(markets[i]?.bars ?? [], selection.start, selection.end)), [markets, settings.selections]);

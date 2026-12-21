@@ -2,12 +2,98 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import ts from 'typescript';
+import { priceArchiveUrl } from './compiled-price-archive.mjs';
 
 const source = await readFile(new URL('../src/dataClient/chartReplay.ts', import.meta.url), 'utf8');
 const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { alignReplayDates, aggregateReplay, hasOHLC, replayAverage, replayRange, replayReturns, validateReplayMarket, validReplayDate } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 const bar = (date, close, extra = {}) => ({ date, close, adjusted_close: close, volume: null, ...extra });
 const { initialReplaySettings, restoreReplaySettings } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
+
+// Exercise the real archive decoder, live history client and merge checks.
+async function compileClient(name, dependencies = {}) {
+  let code = await readFile(new URL(`../src/dataClient/${name}.ts`, import.meta.url), 'utf8');
+  code = code.replaceAll('import.meta.env.BASE_URL', '"/"').replaceAll('import.meta.env.VITE_LIVE_API_URL', '"/api"')
+    .replaceAll('../../../shared/verified-stock-history.mjs', new URL('../../shared/verified-stock-history.mjs', import.meta.url).href);
+  for (const [key, url] of Object.entries(dependencies)) code = code.replaceAll(`"./${key}"`, `"${url}"`);
+  const result = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  return 'data:text/javascript;base64,' + Buffer.from(result.outputText).toString('base64');
+}
+const replayClient = await compileClient('chartReplayClient', {
+  stockHistoryClient: await compileClient('stockHistoryClient', {
+    liveStockDataClient: await compileClient('liveStockDataClient'), priceArchive: priceArchiveUrl,
+  }),
+  chartReplay: await compileClient('chartReplay'),
+});
+const { getReplayMarket, REPLAY_REFRESH_MS } = await import(replayClient);
+
+function mockStock(t, ticker) {
+  const data = {
+    archive: { ticker, currency: 'USD', source: 'Archive', prices: [['2008-01-02', 9, 9], ['2026-12-14', 10, 10], ['2026-12-15', 11, 11], ['2026-12-16', 12, 12]] },
+    live: undefined, closes: undefined, calls: 0, now: Date.now(),
+  };
+  t.mock.method(Date, 'now', () => data.now);
+  globalThis.window = { location: { origin: 'https://juyeop-dev.github.io' }, setTimeout, clearTimeout };
+  t.after(() => { delete globalThis.window; });
+  t.mock.method(globalThis, 'fetch', async url => {
+    data.calls++;
+    if (url.includes('stock-history/')) return Response.json(data.archive);
+    if (url.includes('stock-daily-closes/')) return Response.json({ [ticker]: data.closes });
+    if (url === '/api/refresh' && data.live) return Response.json({ items: [data.live] });
+    throw new Error('offline');
+  });
+  return data;
+}
+
+test('stock replay refreshes even with an archive, skips unfinished bars and keeps its last good history offline', async t => {
+  const data = mockStock(t, 'AG');
+  data.live = { ticker: 'AG', currency: 'USD', source: 'Original', unfinished_session: '2026-12-18',
+    history: [bar('2026-12-14', 10), bar('2026-12-15', 11), bar('2026-12-16', 12), bar('2026-12-17', 13), bar('2026-12-18', 999)] };
+  const read = () => getReplayMarket('AG', 'Silver');
+  const first = await read();
+  assert.equal(first.bars[0].date, '2008-01-02');
+  assert.equal(first.bars.at(-1).date, '2026-12-17');
+  const calls = data.calls;
+  await read();
+  assert.equal(data.calls, calls);
+  data.now += REPLAY_REFRESH_MS;
+  data.live = undefined;
+  data.closes = { currency: 'USD', closes: [['2026-12-15', 11], ['2026-12-16', 12], ['2026-12-17', 13], ['2026-12-18', 14]] };
+  const next = await read();
+  assert.equal(next.bars.at(-1).close, 14);
+  assert.equal(next.bars.length, 6);
+  assert.equal(first.bars.length, 5);
+  data.now += REPLAY_REFRESH_MS;
+  data.closes = undefined;
+  assert.deepEqual((await read()).bars, next.bars);
+});
+
+test('replay rejects incompatible recent closes, wrong currencies and aborted requests', async t => {
+  const data = mockStock(t, 'TEST');
+  data.closes = { currency: 'USD', closes: [['2026-12-15', 55], ['2026-12-18', 70]] };
+  data.live = { ticker: 'TEST', currency: 'EUR', source: 'Other', history: [bar('2026-12-16', 12), bar('2026-12-18', 14)] };
+  const result = await getReplayMarket('TEST', 'Test');
+  assert.equal(result.bars.at(-1).date, '2026-12-16');
+  await assert.rejects(getReplayMarket('TEST', 'Test', undefined, AbortSignal.abort()), { name: 'AbortError' });
+});
+
+test('a changed adjustment basis keeps the archive available without splicing incompatible prices', async t => {
+  const data = mockStock(t, 'SPLIT');
+  data.live = { ticker: 'SPLIT', currency: 'USD', source: 'Original',
+    history: [bar('2026-12-14', 5), bar('2026-12-15', 5.5), bar('2026-12-16', 6), bar('2026-12-18', 7)] };
+  const recent = await getReplayMarket('SPLIT', 'Split');
+  assert.deepEqual(recent.bars, data.live.history);
+  const past = await getReplayMarket('SPLIT', 'Split', undefined, undefined, '2008-01-01');
+  assert.equal(past.bars[0].date, '2008-01-02');
+  assert.equal(past.bars.at(-1).close, 12);
+});
+
+test('verified final sessions never request new quotes or revive a delisted stock', async t => {
+  const data = mockStock(t, 'FSEA');
+  const result = await getReplayMarket('FSEA', 'Final');
+  assert.equal(result.bars.at(-1).date, '2026-09-30');
+  assert.equal(data.calls, 1);
+});
 
 test('stock replay defaults to a full one-year return overlay with matching dates and no unrelated gold preset', () => {
   const value = initialReplaySettings('MU', 'Micron', 'NASDAQ', new Date('2024-02-29T16:00:00Z'));

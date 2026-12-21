@@ -78,7 +78,7 @@ async function readHistoryJson(response: Response): Promise<unknown> {
   return JSON.parse(body);
 }
 
-async function getConfirmedRecentCloses(ticker: string, signal?: AbortSignal): Promise<StockHistory | undefined> {
+export async function getConfirmedRecentCloses(ticker: string, signal?: AbortSignal): Promise<StockHistory | undefined> {
   if (typeof window === "undefined" || window.location.origin !== "https://juyeop-dev.github.io") return;
   const shard = (ticker.charCodeAt(0) & 15).toString(16);
   const timeout = AbortSignal.timeout(6000);
@@ -132,6 +132,10 @@ export function retainHistoricalPrices(previous: StockHistory | undefined, fresh
     return_basis: closeOnly ? "close" : fresh.return_basis ?? archive.return_basis,
     history: closeOnly ? history.map(point => ({ ...point, adjusted_close: point.close })) : history };
 }
+export async function getOriginalStockHistory(ticker: string, exchange?: string, signal?: AbortSignal): Promise<StockHistory> {
+  const result = await requestOriginal<{ items: StockHistory[] }>({ kind: "history", stocks: [{ ticker, ...(exchange ? { exchange } : {}) }] }, signal);
+  return validate(result.items[0], ticker);
+}
 export async function refreshStockHistory(ticker: string, exchange?: string, signal?: AbortSignal, onCached?: (value: StockHistory) => void): Promise<StockHistory> {
   const key = ticker.toUpperCase();
   if (finalStockSession(key)) {
@@ -160,8 +164,8 @@ export async function refreshStockHistory(ticker: string, exchange?: string, sig
     return { archived, confirmed };
   });
   const [response, { archived, confirmed }] = await Promise.all([
-    requestOriginal<{ items: StockHistory[]; errors: { message: string }[] }>({ kind: "history", stocks: [{ ticker: key, ...(exchange ? { exchange } : {}) }] }, signal)
-      .then(result => ({ history: validate(result.items[0], key), error: undefined })).catch((error: unknown) => ({ history: undefined, error })),
+    getOriginalStockHistory(key, exchange, signal)
+      .then(history => ({ history, error: undefined })).catch((error: unknown) => ({ history: undefined, error })),
     fallback,
   ]);
   signal?.throwIfAborted();

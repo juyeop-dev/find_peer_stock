@@ -17,8 +17,11 @@ export interface ReplaySettings {
   average: boolean; volume: boolean; logarithmic: boolean; count: number | null; speed: number;
   autoPeer: boolean; peerReason?: string;
 }
+export function replayToday(now = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(now);
+}
 export function initialReplaySettings(ticker?: string, name?: string, exchange?: string, now = new Date()): ReplaySettings {
-  const end = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(now);
+  const end = replayToday(now);
   const selections = REPLAY_PRESET.map(row => ({ ...row, start: "2026-01-01", end }));
   if (ticker) {
     const [year, month, day] = end.split("-").map(Number);
