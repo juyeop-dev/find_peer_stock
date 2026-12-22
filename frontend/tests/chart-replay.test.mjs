@@ -116,12 +116,32 @@ test('market replay opens the full KOSPI and gold comparison through the current
   ]);
 });
 
-test('same-date replay skips non-shared sessions on both markets and uses the same return base date', () => {
+test('market snapshots share a request and revalidate after five minutes', async t => {
+  let now = Date.now(), calls = 0;
+  t.mock.method(Date, 'now', () => now);
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(options.cache, 'no-cache');
+    calls++;
+    return Response.json({ schema_version: 1, markets: ['^KS11', 'GC=F'].map(ticker => ({
+      ticker, currency: 'USD', source: 'test', bars: [bar('2026-12-21', calls)],
+    })) });
+  });
+  await Promise.all([getReplayMarket('^KS11'), getReplayMarket('GC=F')]);
+  assert.equal(calls, 1);
+  now += REPLAY_REFRESH_MS;
+  assert.equal((await getReplayMarket('^KS11')).bars[0].close, 2);
+});
+
+test('same-date replay shares the return base, skips internal holidays and keeps newer closing bars', () => {
   const kospi = [bar('2026-01-02', 100), bar('2026-01-05', 105), bar('2026-01-06', 110), bar('2026-01-07', 115)];
   const gold = [bar('2026-01-05', 200), bar('2026-01-07', 210), bar('2026-01-08', 220)];
   const [a, b] = alignReplayDates(kospi, gold);
   assert.deepEqual(a, [kospi[1], kospi[3]]);
-  assert.deepEqual(b, [gold[0], gold[1]]);
+  assert.deepEqual(b, gold);
+  assert.deepEqual(alignReplayDates(gold, kospi), [b, a]);
+  assert.deepEqual(alignReplayDates(kospi.slice(0, 1), gold), [[], []]);
+  assert.deepEqual(alignReplayDates([], gold), [[], []]);
+  assert.deepEqual(alignReplayDates(kospi, gold.slice(0, 1)), [kospi.slice(1), gold.slice(0, 1)]);
   assert.deepEqual([replayReturns(a)[0].value, replayReturns(b)[0].value], [0, 0]);
 });
 

@@ -71,10 +71,18 @@ export function replayRange(bars: ReplayBar[], start: string, end: string): Repl
 }
 
 export function alignReplayDates(first: ReplayBar[], second: ReplayBar[]): ReplayBar[][] {
+  // Keep the common return base and skip holidays inside the overlap. After
+  // the shorter series ends, only the other market can have further bars.
+  if (!first.length || !second.length) return [[], []];
   const secondDates = new Set(second.map(bar => bar.date));
   const shared = first.filter(bar => secondDates.has(bar.date));
+  if (!shared.length) return [[], []];
   const sharedDates = new Set(shared.map(bar => bar.date));
-  return [shared, second.filter(bar => sharedDates.has(bar.date))];
+  const firstEnd = first.at(-1)!.date, secondEnd = second.at(-1)!.date;
+  return [
+    shared.concat(first.filter(bar => bar.date > secondEnd)),
+    second.filter(bar => sharedDates.has(bar.date) || bar.date > firstEnd),
+  ];
 }
 // Aggregate only the bars already revealed by replay. A weekly/monthly bar
 // must never contain a high, low, close or volume from a hidden future day.

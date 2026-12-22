@@ -1,5 +1,7 @@
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from io import BytesIO
+import json
 import unittest
 from unittest.mock import patch
 
@@ -15,6 +17,46 @@ def market(ticker, end):
 
 
 class ReplayRefreshTests(unittest.TestCase):
+    def test_kospi_requires_publication_buffer_and_confirmed_index(self):
+        now = datetime(2026, 12, 22, 6, 50, tzinfo=timezone.utc)
+        items = ''.join(f'<item data="{(now - timedelta(days=i)):%Y%m%d}|10|11|9|10|123"/>'
+                        for i in range(260, -2, -1))
+        xml = f'<root><chartdata symbol="KOSPI">{items}</chartdata></root>'.encode()
+        index = market("^KS11", 22)["bars"][-1]
+        row = {"date": "2026-12-22", "status": "open", "markets": [{"market": "KOSPI", "index": index}]}
+
+        def latest(at):
+            with patch.object(replay.urllib.request, "urlopen", return_value=BytesIO(xml)), \
+                    patch.object(replay.Path, "read_bytes", return_value=json.dumps({"history": [row]})), \
+                    patch.object(replay, "FIRST_KOSPI_SESSION", "2026-12-01"):
+                return replay.collect_kospi(at)["bars"][-1]["date"]
+
+        self.assertEqual(latest(now), "2026-12-21")
+        row["status"] = "closed"
+        self.assertEqual(latest(now - timedelta(minutes=1)), "2026-12-21")
+        self.assertEqual(latest(now), "2026-12-22")
+        index["close"] = 11
+        with self.assertRaises(ValueError):
+            latest(now)
+
+    def test_gold_local_close_and_evening_restart_in_both_seasons(self):
+        for month, utc_hour in [(6, 21), (12, 22)]:
+            now = datetime(2026, month, 22, utc_hour, 20, tzinfo=timezone.utc)
+            midnight = now.astimezone(replay.ZoneInfo("America/New_York")).replace(hour=0, minute=0)
+            stamps = [(midnight - timedelta(days=i)).timestamp() for i in range(260, -1, -1)]
+            stamps.append((midnight + timedelta(hours=18)).timestamp())
+            quote = {key: [10] * len(stamps) for key in ("open", "high", "low", "close")}
+            result = {"meta": {"symbol": "GC=F", "currency": "USD"}, "timestamp": stamps,
+                      "indicators": {"quote": [quote]}}
+
+            def latest(at):
+                return replay.parse_yahoo_replay({"chart": {"result": [result]}}, *replay.SYMBOLS[1],
+                                                 "source", at)["bars"][-1]["date"]
+
+            self.assertLess(latest(now - timedelta(minutes=1)), now.date().isoformat())
+            self.assertEqual(latest(now), now.date().isoformat())
+            self.assertEqual(latest(now + timedelta(hours=1)), now.date().isoformat())
+
     def test_append_only_preserves_verified_history_and_metadata(self):
         current = market("^KS11", 17)
         current["prior_snapshots"] = ["retained"]

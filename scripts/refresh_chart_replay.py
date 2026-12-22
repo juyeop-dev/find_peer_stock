@@ -26,7 +26,19 @@ GOLD_REFRESH_START = "2012-01-01"
 SYMBOLS = [("^KS11", "코스피", "Asia/Seoul"), ("GC=F", "금 선물 (연속)", "America/New_York")]
 
 
-def collect_kospi() -> dict:
+def completed_through(ticker: str, local: datetime):
+    # Same 20-minute publication buffer as confirmed Korean daily closes.
+    # COMEX GC pauses at 17:00 New York time, including during DST.
+    cutoff = (15, 50) if ticker == "^KS11" else (17, 20)
+    day = local.date()
+    if (local.hour, local.minute) < cutoff:
+        day -= timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    return day
+
+
+def collect_kospi(now: datetime | None = None) -> dict:
     # Yahoo omits some observed KOSPI sessions (including 2022-01-03).
     # Use one continuous Naver index history rather than splicing providers.
     url = "https://fchart.stock.naver.com/sise.nhn?symbol=KOSPI&timeframe=day&count=3500&requestType=0"
@@ -37,22 +49,31 @@ def collect_kospi() -> dict:
     if chart is None or chart.get("symbol") != "KOSPI":
         raise ValueError("Naver index identity mismatch")
     bars = []
-    today = datetime.now(ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%d")
+    local = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("Asia/Seoul"))
+    through = completed_through("^KS11", local).isoformat()
+    archived = json.loads((ROOT / "data/investors/index.json").read_bytes())
+    today = local.date().isoformat()
+    confirmed = next((market["index"] for row in reversed(archived["history"])
+                      if row["date"] == today and row.get("status") == "closed"
+                      for market in row["markets"] if market["market"] == "KOSPI"), None)
     for item in chart.iter("item"):
         day, opening, high, low, close, volume = item.attrib["data"].split("|")
         day = datetime.strptime(day, "%Y%m%d").strftime("%Y-%m-%d")
-        if day < START or day >= today:
+        if day < START or day > through or (day == today and not confirmed):
             continue
         opening, high, low, close, volume = map(float, (opening, high, low, close, volume))
         if not all(math.isfinite(v) and v > 0 for v in (opening, high, low, close)) or low > min(opening, close) or high < max(opening, close) or not math.isfinite(volume) or volume < 0:
             raise ValueError("Invalid Naver index OHLC/volume")
-        bars.append({"date": day, "open": opening, "high": high, "low": low, "close": close, "adjusted_close": close, "volume": volume})
+        bar = {"date": day, "open": opening, "high": high, "low": low, "close": close, "adjusted_close": close, "volume": volume}
+        if day == today and (confirmed["date"] != day or any(
+                not math.isclose(bar[key], confirmed[key], abs_tol=.005) for key in ("open", "high", "low", "close"))):
+            raise ValueError("Today's KOSPI bar differs from the closed index")
+        bars.append(bar)
     if len(bars) < 250 or len({b["date"] for b in bars}) != len(bars):
         raise ValueError("Insufficient or duplicate Naver index sessions")
     # Naver's XML endpoint silently caps index rows at about 3,000 even when
     # count is larger. Extend only with verified same-provider index pages.
     if bars[0]["date"] > FIRST_KOSPI_SESSION:
-        archived = json.loads((ROOT / "data/investors/index.json").read_bytes())
         indices = {row['date']: market['index'] for row in archived['history']
                    for market in row['markets'] if market['market'] == 'KOSPI'}
         overlap = [bar for bar in bars if bar['date'] in indices]
@@ -77,14 +98,14 @@ def collect_kospi() -> dict:
             "historical_volume_note": "The older validated index page supplies OHLC; unavailable volume remains null.", "bars": bars}
 
 
-def collect(ticker: str, name: str, zone: str) -> dict:
+def collect(ticker: str, name: str, zone: str, now: datetime | None = None) -> dict:
     start = datetime.fromisoformat(f"{GOLD_REFRESH_START}T00:00:00+00:00")
     query = urllib.parse.urlencode({"period1": int(start.timestamp()), "period2": int(datetime.now(timezone.utc).timestamp()), "interval": "1d"})
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker, safe='')}?{query}"
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 StockPeer", "Accept": "application/json"})
     with urllib.request.urlopen(request, timeout=45) as response:
         payload = json.load(response)
-    return parse_yahoo_replay(payload, ticker, name, zone, url)
+    return parse_yahoo_replay(payload, ticker, name, zone, url, now)
 
 
 def retain_gold_prefix(latest: dict) -> dict:
@@ -109,7 +130,7 @@ def retain_gold_prefix(latest: dict) -> dict:
     return {**latest, "bars": prefix + latest["bars"]}
 
 
-def parse_yahoo_replay(payload: dict, ticker: str, name: str, zone: str, url: str) -> dict:
+def parse_yahoo_replay(payload: dict, ticker: str, name: str, zone: str, url: str, now: datetime | None = None) -> dict:
     if payload["chart"].get("error"):
         raise ValueError(payload["chart"]["error"])
     result = payload["chart"]["result"][0]
@@ -118,17 +139,21 @@ def parse_yahoo_replay(payload: dict, ticker: str, name: str, zone: str, url: st
     quote = result["indicators"]["quote"][0]
     adjusted = result["indicators"].get("adjclose", [{}])[0].get("adjclose", [])
     bars = []
+    tz = ZoneInfo(zone)
+    local = (now or datetime.now(timezone.utc)).astimezone(tz)
+    through = completed_through(ticker, local)
     for i, timestamp in enumerate(result["timestamp"]):
+        stamp = datetime.fromtimestamp(timestamp, tz)
+        # A live quote after the 18:00 restart belongs to the next session.
+        if stamp.date() > through or (stamp.date() == local.date() and stamp.hour >= 18):
+            continue
         values = [quote[key][i] for key in ("open", "high", "low", "close")]
         if any(not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0 for v in values):
             continue
         opening, high, low, close = values
         if low > min(opening, close) or high < max(opening, close):
             raise ValueError("Invalid provider OHLC")
-        day = datetime.fromtimestamp(timestamp, ZoneInfo(zone)).strftime("%Y-%m-%d")
-        # Current sessions may be incomplete. Only persist completed past dates.
-        if day >= datetime.now(ZoneInfo(zone)).strftime("%Y-%m-%d"):
-            continue
+        day = stamp.date().isoformat()
         adj = adjusted[i] if i < len(adjusted) else close
         volume = quote.get("volume", [None] * len(result["timestamp"]))[i]
         bars.append({"date": day, "open": opening, "high": high, "low": low, "close": close,
@@ -169,14 +194,11 @@ def update_snapshot(snapshot: dict, now: datetime) -> bool:
     markets = {market["ticker"]: market for market in snapshot["markets"]}
     for ticker, name, zone in SYMBOLS:
         market = markets[ticker]
-        # Both providers exclude today's still-open local session.
-        through = now.astimezone(ZoneInfo(zone)).date() - timedelta(days=1)
-        while through.weekday() >= 5:
-            through -= timedelta(days=1)
+        through = completed_through(ticker, now.astimezone(ZoneInfo(zone)))
         if market["bars"][-1]["date"] >= through.isoformat():
             continue
         try:
-            latest = collect_kospi() if ticker == "^KS11" else collect(ticker, name, zone)
+            latest = collect_kospi(now) if ticker == "^KS11" else collect(ticker, name, zone, now)
             if append_sessions(market, latest):
                 changed = True
         except (OSError, ValueError, KeyError, IndexError, TypeError, ET.ParseError) as error:

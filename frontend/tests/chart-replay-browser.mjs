@@ -56,7 +56,16 @@ try {
   const defaultVisibleDates = () => evaluate('[...document.querySelectorAll("[data-visible-date]")].map(n=>n.dataset.visibleDate)');
   const defaultEnd = await defaultVisibleDates();
   assert.ok(defaultEnd[0].startsWith('2026-'));
-  assert.equal(defaultEnd[0], defaultEnd[1]);
+  assert.deepEqual(defaultEnd, await evaluate(`[...document.querySelectorAll(".replaySource")].map(n=>n.textContent.split(" ~ ")[1].slice(0,10))`));
+  if (defaultEnd[0] !== defaultEnd[1]) {
+    await click('이전 봉');
+    const previous = await defaultVisibleDates();
+    const newer = defaultEnd[0] > defaultEnd[1] ? 0 : 1;
+    assert.ok(previous[newer] < defaultEnd[newer]);
+    assert.equal(previous[1 - newer], defaultEnd[1 - newer]);
+    await click('끝으로');
+    assert.deepEqual(await defaultVisibleDates(), defaultEnd);
+  }
   // Capture the actual crosshair text drawn on the canvas, including date order.
   const hover = await evaluate(`(() => {
     const canvas = document.querySelector('.replayCanvas');
