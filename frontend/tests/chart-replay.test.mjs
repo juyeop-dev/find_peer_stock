@@ -8,7 +8,7 @@ const source = await readFile(new URL('../src/dataClient/chartReplay.ts', import
 const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { alignReplayDates, aggregateReplay, hasOHLC, replayAverage, replayRange, replayReturns, validateReplayMarket, validReplayDate } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 const bar = (date, close, extra = {}) => ({ date, close, adjusted_close: close, volume: null, ...extra });
-const { initialReplaySettings, restoreReplaySettings } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
+const { initialReplaySettings, restoreReplaySettings, serializeReplaySettings } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 
 // Exercise the real archive decoder, live history client and merge checks.
 async function compileClient(name, dependencies = {}) {
@@ -114,6 +114,31 @@ test('market replay opens the full KOSPI and gold comparison through the current
   assert.deepEqual(settings.selections.map(({ ticker, start, end }) => [ticker, start, end]), [
     ['^KS11', '2026-01-01', '2026-11-28'], ['GC=F', '2026-01-01', '2026-11-28'],
   ]);
+});
+
+test('latest mode follows Seoul dates across reloads, but leaves historical ranges alone', () => {
+  const settings = initialReplaySettings(undefined, undefined, undefined, new Date('2026-12-22T05:00:00Z'));
+  const restore = state => restoreReplaySettings(serializeReplaySettings(state, '2026-12-22'), settings, false, '2026-12-24');
+  const latest = restore(settings);
+  assert.equal(latest.count, null);
+  assert.deepEqual(latest.selections.map(s => s.end), ['2026-12-24', '2026-12-24']);
+  settings.selections[1].end = '2026-11-30';
+  assert.deepEqual(restore(settings).selections.map(s => s.end), ['2026-12-24', '2026-11-30']);
+  settings.selections[0].end = '2026-11-29';
+  assert.deepEqual(restore(settings).selections, settings.selections);
+});
+
+test('bookmarks retain the selected period and position even if saved on the current date', () => {
+  const settings = initialReplaySettings('MU', 'Micron', 'NASDAQ', new Date('2026-12-22T05:00:00Z'));
+  settings.selections[1] = { ...settings.selections[0], ticker: 'AMD', name: 'AMD' };
+  for (const count of [40, null]) {
+    const saved = serializeReplaySettings({ ...settings, count }, '2026-12-22');
+    const restored = restoreReplaySettings(saved, settings, true, '2026-12-23');
+    assert.equal(restored.count, count);
+    assert.equal(restored.autoPeer, true);
+    assert.equal(restored.selections[1].ticker, 'AMD');
+    assert.equal(restored.selections[0].end, count === null ? '2026-12-23' : '2026-12-22');
+  }
 });
 
 test('market snapshots share a request and revalidate after five minutes', async t => {

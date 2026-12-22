@@ -99,6 +99,14 @@ try {
   const defaultStart = await defaultVisibleDates();
   assert.equal(defaultStart[0], defaultStart[1]);
   assert.ok(defaultStart[0] < defaultEnd[0]);
+  await click('최신 봉 따라가기');
+  await click('설정 저장');
+  const savedLatest = await evaluate("JSON.parse(localStorage.getItem('stock-peer:replay:v1:markets'))");
+  assert.equal(savedLatest.count, null);
+  assert.equal(savedLatest.followThrough, today);
+  await loadPage('Page.reload', { ignoreCache: true });
+  await until(() => evaluate('Number(document.querySelector("[data-replay-max]")?.dataset.replayMax)>1'), 'Saved latest replay did not load');
+  assert.deepEqual(await defaultVisibleDates(), defaultEnd);
   await click('예시: 코스피 2022 ↔ 금 2024'); await ready();
   await click('나란히 보기');
   assert.equal(await count(), 25);

@@ -23,13 +23,14 @@ PUBLIC = ROOT / "frontend/public/data/chart-replay/markets.json"
 START = "2008-01-01"
 FIRST_KOSPI_SESSION = "2008-01-02"
 GOLD_REFRESH_START = "2012-01-01"
-SYMBOLS = [("^KS11", "코스피", "Asia/Seoul"), ("GC=F", "금 선물 (연속)", "America/New_York")]
+KOREA = json.loads((ROOT / "automation/refresh-scheduler/src/close-times.json").read_text(encoding="utf-8"))["korea"]
+KOSPI_STATUS_URL = "https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI"
+SYMBOLS = [("^KS11", "코스피", KOREA["zone"]), ("GC=F", "금 선물 (연속)", "America/New_York")]
 
 
 def completed_through(ticker: str, local: datetime):
-    # Same 20-minute publication buffer as confirmed Korean daily closes.
     # COMEX GC pauses at 17:00 New York time, including during DST.
-    cutoff = (15, 50) if ticker == "^KS11" else (17, 20)
+    cutoff = tuple(map(int, KOREA["after"].split(":"))) if ticker == "^KS11" else (17, 20)
     day = local.date()
     if (local.hour, local.minute) < cutoff:
         day -= timedelta(days=1)
@@ -38,7 +39,23 @@ def completed_through(ticker: str, local: datetime):
     return day
 
 
-def collect_kospi(now: datetime | None = None) -> dict:
+def confirmed_kospi_bar(bar: dict) -> bool:
+    """Check the index itself, independently of provisional investor flows."""
+    request = urllib.request.Request(KOSPI_STATUS_URL, headers={"User-Agent": "Mozilla/5.0 StockPeer"})
+    with urllib.request.urlopen(request, timeout=15) as response:
+        quote = json.load(response)["datas"][0]
+    if quote["itemCode"] != "KOSPI" or quote["marketStatus"] != "CLOSE":
+        return False
+    traded = datetime.fromisoformat(quote["localTradedAt"])
+    if traded.tzinfo is None or traded.astimezone(ZoneInfo(KOREA["zone"])).date().isoformat() != bar["date"]:
+        return False
+    if any(not math.isclose(bar[key], float(quote[key + "PriceRaw"]), abs_tol=.005)
+           for key in ("open", "high", "low", "close")):
+        raise ValueError("Today's KOSPI bar differs from the closed index")
+    return True
+
+
+def collect_kospi(now: datetime | None = None, *, include_prefix: bool = True) -> dict:
     # Yahoo omits some observed KOSPI sessions (including 2022-01-03).
     # Use one continuous Naver index history rather than splicing providers.
     url = "https://fchart.stock.naver.com/sise.nhn?symbol=KOSPI&timeframe=day&count=3500&requestType=0"
@@ -49,32 +66,28 @@ def collect_kospi(now: datetime | None = None) -> dict:
     if chart is None or chart.get("symbol") != "KOSPI":
         raise ValueError("Naver index identity mismatch")
     bars = []
-    local = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("Asia/Seoul"))
+    local = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo(KOREA["zone"]))
     through = completed_through("^KS11", local).isoformat()
-    archived = json.loads((ROOT / "data/investors/index.json").read_bytes())
     today = local.date().isoformat()
-    confirmed = next((market["index"] for row in reversed(archived["history"])
-                      if row["date"] == today and row.get("status") == "closed"
-                      for market in row["markets"] if market["market"] == "KOSPI"), None)
     for item in chart.iter("item"):
         day, opening, high, low, close, volume = item.attrib["data"].split("|")
         day = datetime.strptime(day, "%Y%m%d").strftime("%Y-%m-%d")
-        if day < START or day > through or (day == today and not confirmed):
+        if day < START or day > through:
             continue
         opening, high, low, close, volume = map(float, (opening, high, low, close, volume))
         if not all(math.isfinite(v) and v > 0 for v in (opening, high, low, close)) or low > min(opening, close) or high < max(opening, close) or not math.isfinite(volume) or volume < 0:
             raise ValueError("Invalid Naver index OHLC/volume")
         bar = {"date": day, "open": opening, "high": high, "low": low, "close": close, "adjusted_close": close, "volume": volume}
-        if day == today and (confirmed["date"] != day or any(
-                not math.isclose(bar[key], confirmed[key], abs_tol=.005) for key in ("open", "high", "low", "close"))):
-            raise ValueError("Today's KOSPI bar differs from the closed index")
+        if day == today and not confirmed_kospi_bar(bar):
+            continue
         bars.append(bar)
     if len(bars) < 250 or len({b["date"] for b in bars}) != len(bars):
         raise ValueError("Insufficient or duplicate Naver index sessions")
     # Naver's XML endpoint silently caps index rows at about 3,000 even when
     # count is larger. Extend only with verified same-provider index pages.
-    if bars[0]["date"] > FIRST_KOSPI_SESSION:
-        indices = {row['date']: market['index'] for row in archived['history']
+    if include_prefix and bars[0]["date"] > FIRST_KOSPI_SESSION:
+        archived = json.loads((ROOT / "data/investors/index.json").read_bytes())
+        indices = {row['date']: market['index'] for row in archived['history'] if row['date'] < today
                    for market in row['markets'] if market['market'] == 'KOSPI'}
         overlap = [bar for bar in bars if bar['date'] in indices]
         if len(overlap) < 3 or any(not math.isclose(bar[key], indices[bar['date']][key], rel_tol=1e-10, abs_tol=.005)
@@ -198,7 +211,8 @@ def update_snapshot(snapshot: dict, now: datetime) -> bool:
         if market["bars"][-1]["date"] >= through.isoformat():
             continue
         try:
-            latest = collect_kospi(now) if ticker == "^KS11" else collect(ticker, name, zone, now)
+            # append_sessions checks the overlap and keeps the verified historical prefix.
+            latest = collect_kospi(now, include_prefix=False) if ticker == "^KS11" else collect(ticker, name, zone, now)
             if append_sessions(market, latest):
                 changed = True
         except (OSError, ValueError, KeyError, IndexError, TypeError, ET.ParseError) as error:

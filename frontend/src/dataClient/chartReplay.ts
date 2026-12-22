@@ -31,19 +31,29 @@ export function initialReplaySettings(ticker?: string, name?: string, exchange?:
   }
   return { selections, overlay: true, kind: ticker ? "line" : "candles", interval: "day", average: false, volume: false, logarithmic: false, count: null, speed: 2, autoPeer: Boolean(ticker) };
 }
-export function restoreReplaySettings(raw: string | null, fallback: ReplaySettings, stockContext = false): ReplaySettings {
+// Null tracks the end of each selected range. A numeric position is a bookmark.
+export function serializeReplaySettings(settings: ReplaySettings, today = replayToday()) {
+  return JSON.stringify({ ...settings, version: 3, followThrough: settings.count === null ? today : undefined });
+}
+
+export function restoreReplaySettings(raw: string | null, fallback: ReplaySettings, stockContext = false, today = replayToday()): ReplaySettings {
   try {
     const saved = JSON.parse(raw ?? "null");
-    if (!saved || ![1, 2].includes(saved.version) || saved.selections?.length !== 2 || !saved.selections.every((row: ReplaySelection) => typeof row.ticker === "string" && /^[A-Z0-9^][A-Z0-9.^:_=\-]{0,39}$/.test(row.ticker) && typeof row.name === "string" && row.name.length < 150 && (row.exchange === undefined || typeof row.exchange === "string") && validReplayDate(row.start) && validReplayDate(row.end) && row.start <= row.end)) return fallback;
+    if (!saved || ![1, 2, 3].includes(saved.version) || saved.selections?.length !== 2 || !saved.selections.every((row: ReplaySelection) => typeof row.ticker === "string" && /^[A-Z0-9^][A-Z0-9.^:_=\-]{0,39}$/.test(row.ticker) && typeof row.name === "string" && row.name.length < 150 && (row.exchange === undefined || typeof row.exchange === "string") && validReplayDate(row.start) && validReplayDate(row.end) && row.start <= row.end)) return fallback;
     const oldDefault = stockContext && saved.version === 1 && saved.selections[1].ticker === REPLAY_PRESET[1].ticker
       && saved.selections[1].start === REPLAY_PRESET[1].start && saved.selections[1].end === REPLAY_PRESET[1].end;
-    const selections = saved.selections.map((row: ReplaySelection, i: number) => oldDefault && i === 1
-      ? { ...fallback.selections[1], start: saved.selections[0].start, end: saved.selections[0].end } : row);
+    const selections = saved.selections.map((row: ReplaySelection, i: number) => {
+      if (oldDefault && i === 1) return { ...fallback.selections[1], start: saved.selections[0].start, end: saved.selections[0].end };
+      if (saved.version === 3 && saved.count === null && row.end === saved.followThrough && row.end < today) {
+        return { ...row, end: today };
+      }
+      return row;
+    });
     return { ...fallback, selections, overlay: stockContext && saved.version === 1 ? true : saved.overlay === true,
       kind: saved.kind === "candles" ? "candles" : "line", interval: ["day", "week", "month"].includes(saved.interval) ? saved.interval : "day",
       average: saved.average === true, volume: saved.volume === true, logarithmic: saved.logarithmic === true,
       count: oldDefault || saved.count === null ? null : Number.isInteger(saved.count) && saved.count > 0 && saved.count < 100000 ? saved.count : fallback.count,
-      speed: [1, 2, 5, 10].includes(saved.speed) ? saved.speed : 2, autoPeer: oldDefault || saved.version === 2 && saved.autoPeer === true,
+      speed: [1, 2, 5, 10].includes(saved.speed) ? saved.speed : 2, autoPeer: oldDefault || saved.version >= 2 && saved.autoPeer === true,
       peerReason: typeof saved.peerReason === "string" ? saved.peerReason.slice(0, 250) : undefined };
   } catch { return fallback; }
 }

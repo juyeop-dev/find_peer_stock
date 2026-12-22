@@ -22,22 +22,25 @@ class ReplayRefreshTests(unittest.TestCase):
         items = ''.join(f'<item data="{(now - timedelta(days=i)):%Y%m%d}|10|11|9|10|123"/>'
                         for i in range(260, -2, -1))
         xml = f'<root><chartdata symbol="KOSPI">{items}</chartdata></root>'.encode()
-        index = market("^KS11", 22)["bars"][-1]
-        row = {"date": "2026-12-22", "status": "open", "markets": [{"market": "KOSPI", "index": index}]}
+        quote = {"itemCode": "KOSPI", "marketStatus": "CLOSE", "localTradedAt": "2026-12-22T15:30:00+09:00",
+                 "openPriceRaw": "10", "highPriceRaw": "11", "lowPriceRaw": "9", "closePriceRaw": "10"}
 
-        def latest(at):
-            with patch.object(replay.urllib.request, "urlopen", return_value=BytesIO(xml)), \
-                    patch.object(replay.Path, "read_bytes", return_value=json.dumps({"history": [row]})), \
-                    patch.object(replay, "FIRST_KOSPI_SESSION", "2026-12-01"):
-                return replay.collect_kospi(at)["bars"][-1]["date"]
+        def latest(at, **changes):
+            status = BytesIO(json.dumps({"datas": [quote | changes]}).encode())
+            with patch.object(replay.urllib.request, "urlopen", side_effect=[BytesIO(xml), status]) as fetch, \
+                    patch.object(replay.Path, "read_bytes", side_effect=AssertionError("Investor flow dependency")):
+                bars = replay.collect_kospi(at, include_prefix=False)["bars"]
+                self.assertEqual(fetch.call_count, 1 if at < now else 2)
+                return bars[-1]["date"]
 
-        self.assertEqual(latest(now), "2026-12-21")
-        row["status"] = "closed"
         self.assertEqual(latest(now - timedelta(minutes=1)), "2026-12-21")
+        self.assertEqual(latest(now, marketStatus="OPEN"), "2026-12-21")
+        self.assertEqual(latest(now, itemCode="KOSDAQ"), "2026-12-21")
+        self.assertEqual(latest(now, localTradedAt="2026-12-21T15:30:00+09:00"), "2026-12-21")
         self.assertEqual(latest(now), "2026-12-22")
-        index["close"] = 11
-        with self.assertRaises(ValueError):
-            latest(now)
+        for key in ("open", "high", "low", "close"):
+            with self.subTest(field=key), self.assertRaisesRegex(ValueError, "differs"):
+                latest(now, **{key + "PriceRaw": "13"})
 
     def test_gold_local_close_and_evening_restart_in_both_seasons(self):
         for month, utc_hour in [(6, 21), (12, 22)]:
@@ -92,7 +95,7 @@ class ReplayRefreshTests(unittest.TestCase):
         # Saturday in Seoul, still Friday in New York.
         now = datetime(2026, 12, 18, 17, tzinfo=timezone.utc)
         self.assertTrue(replay.update_snapshot(snapshot, now))
-        kospi.assert_called_once()
+        kospi.assert_called_once_with(now, include_prefix=False)
         gold.assert_not_called()
         self.assertEqual(snapshot["markets"][0], market("^KS11", 18))
         saved = deepcopy(snapshot)

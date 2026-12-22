@@ -4,7 +4,7 @@ import { getChartSymbols, searchChartSymbols, similarChartSymbols } from "../dat
 import type { ChartSymbol } from "../dataClient/chartComparisonClient";
 import { getReplayMarket, REPLAY_REFRESH_MS } from "../dataClient/chartReplayClient";
 import { finalStockSession } from "../../../shared/verified-stock-history.mjs";
-import { alignReplayDates, hasOHLC, initialReplaySettings, restoreReplaySettings, REPLAY_PRESET, replayRange, replayReturns, replayToday, validReplayDate } from "../dataClient/chartReplay";
+import { alignReplayDates, hasOHLC, initialReplaySettings, restoreReplaySettings, serializeReplaySettings, REPLAY_PRESET, replayRange, replayReturns, replayToday, validReplayDate } from "../dataClient/chartReplay";
 import type { ReplayInterval, ReplayMarket, ReplaySelection, ReplaySettings as Settings } from "../dataClient/chartReplay";
 import { ImeSearchInput } from "./ImeSearchInput";
 import { ReplayCharts } from "./ReplayCharts";
@@ -86,16 +86,17 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
   const second = useMarket(settings.selections[1], retry[1], active && !playing);
   const markets = useMemo(() => [first.market, second.market], [first.market, second.market]);
   // Follow the date across midnight only for windows that were open through today.
-  const currentDay = useRef(replayToday());
+  const today = replayToday();
+  const currentDay = useRef(today);
   useEffect(() => {
-    if (!active || playing) return;
-    const end = replayToday(), previous = currentDay.current;
+    if (!active || playing || settings.count !== null) return;
+    const end = today, previous = currentDay.current;
     if (end <= previous) return;
     currentDay.current = end;
     if (!settings.selections.some(row => row.end === previous)) return;
     setSettings(value => ({ ...value, selections: value.selections.map(row =>
       row.end === previous ? { ...row, end } : row) }));
-  }, [markets, active, playing, settings.selections]);
+  }, [today, active, playing, settings.selections, settings.count]);
   const [selectionA, selectionB] = settings.selections;
   const calendarAligned = selectionA.start === selectionB.start && selectionA.end === selectionB.end;
   const selectedRanges = useMemo(() => settings.selections.map((selection, i) => replayRange(markets[i]?.bars ?? [], selection.start, selection.end)), [markets, settings.selections]);
@@ -113,7 +114,10 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
   useEffect(() => { if (!active) { setPlaying(false); setExpanded(false); } }, [active]);
   useEffect(() => {
     if (!playing || !ready || count >= maximum) { if (playing) setPlaying(false); return; }
-    const timer = window.setInterval(() => setSettings(previous => ({ ...previous, count: Math.min((previous.count ?? maximum) + 1, maximum) })), 1000 / settings.speed);
+    const timer = window.setInterval(() => setSettings(previous => {
+      const next = (previous.count ?? maximum) + 1;
+      return { ...previous, count: next >= maximum ? null : next };
+    }), 1000 / settings.speed);
     return () => window.clearInterval(timer);
   }, [playing, ready, maximum, count, settings.speed]);
   useEffect(() => {
@@ -140,8 +144,23 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
     setPeerStatus("");
     setFit(value => value + 1);
   }
+  function seek(position: number) {
+    setPlaying(false);
+    patch({ count: position >= maximum ? null : position });
+  }
+  function followLatest() {
+    const end = replayToday();
+    setPlaying(false);
+    patch({ selections: settings.selections.map(row => ({ ...row, end })), count: null });
+    setFit(value => value + 1);
+  }
   function save() {
-    try { localStorage.setItem(storageKey, JSON.stringify({ ...settings, count, version: 2 })); setNotice("종목·기간·차트 설정과 재생 위치를 이 브라우저에 저장했습니다."); }
+    try {
+      localStorage.setItem(storageKey, serializeReplaySettings(settings));
+      setNotice(settings.count === null && settings.selections.some(row => row.end === replayToday())
+        ? "설정을 저장했습니다. 오늘까지 선택한 차트는 다음에 열어도 최신 봉을 따라갑니다."
+        : "종목·기간·차트 설정과 재생 위치를 이 브라우저에 저장했습니다.");
+    }
     catch { setNotice("브라우저 저장 공간에 접근할 수 없습니다. 현재 화면은 계속 사용할 수 있습니다."); }
   }
   return <section ref={root} tabIndex={-1} className={`semiPanel chartReplayWorkspace${expanded ? " replayExpanded" : ""}`} role={expanded ? "dialog" : undefined} aria-modal={expanded ? true : undefined} aria-label="차트 리플레이 작업 공간">
@@ -168,11 +187,14 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
       <button type="button" disabled={!ready} onClick={() => { setPlaying(false); patch({ count: 1 }); }} aria-label="리플레이 처음으로">↤ 처음</button>
       <button type="button" disabled={!ready || count <= 1} onClick={() => { setPlaying(false); patch({ count: count - 1 }); }} aria-label="리플레이 이전 봉">이전 봉</button>
       <button type="button" className="replayPlay" disabled={!ready} aria-pressed={playing} onClick={() => { if (count >= maximum) patch({ count: 1 }); setPlaying(value => !value); }}>{playing ? "일시정지" : "재생"}</button>
-      <button type="button" disabled={!ready || count >= maximum} onClick={() => { setPlaying(false); patch({ count: count + 1 }); }} aria-label="리플레이 다음 봉">다음 봉</button>
+      <button type="button" disabled={!ready || count >= maximum} onClick={() => seek(count + 1)} aria-label="리플레이 다음 봉">다음 봉</button>
       <label>속도<select aria-label="리플레이 속도" value={settings.speed} onChange={event => patch({ speed: Number(event.target.value) })}>{[1, 2, 5, 10].map(speed => <option value={speed} key={speed}>{speed}봉/초</option>)}</select></label>
       <output aria-label="리플레이 진행" data-replay-count={count} data-replay-max={maximum}>{ready ? `${count} / ${maximum} 거래일` : "자료 확인 중"}</output>
-      <input type="range" min={1} max={maximum} value={count} disabled={!ready} aria-label="리플레이 위치" onChange={event => { setPlaying(false); patch({ count: Number(event.target.value) }); }} />
-      <button type="button" disabled={!ready || count >= maximum} onClick={() => { setPlaying(false); patch({ count: null }); }}>끝으로</button>
+      <input type="range" min={1} max={maximum} value={count} disabled={!ready} aria-label="리플레이 위치" onChange={event => seek(Number(event.target.value))} />
+      <button type="button" disabled={!ready || settings.count === null} onClick={() => seek(maximum)}>끝으로</button>
+      <button type="button" onClick={followLatest} disabled={settings.selections.some(row => row.start > today)}
+        aria-pressed={settings.count === null && settings.selections.every(row => row.end === today)}
+        title="두 차트의 종료일을 오늘로 맞추고 최신 봉을 따라갑니다">최신 봉 따라가기</button>
     </div>
     {notice && <p className="replayNotice" role="status">{notice}</p>}
     {missingCommonDates && <p className="replayNotice" role="alert">공통 거래일이 없습니다. 비교 기간을 확인해 주세요.</p>}
