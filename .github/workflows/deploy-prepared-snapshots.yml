@@ -60,7 +60,7 @@ jobs:
           if [[ "$REUSE_PUBLISHED_DATA" == true ]]; then args+=(--reuse-published-data); fi
           if mode=$(python scripts/pages_data.py plan-live "$PAGES_URL" "$RUNNER_TEMP/live-pages-manifest.json" "${args[@]}"); then
             run_id=''
-            if [[ "$mode" == ui || "$mode" == credit || "$mode" == ui-credit ]]; then
+            if [[ "$mode" != full && "$mode" != unchanged ]]; then
               run_id=$(bash scripts/pages-data.sh) || run_id=''
             fi
             echo "mode=$mode" >> "$GITHUB_OUTPUT"
@@ -151,12 +151,15 @@ jobs:
       - name: Copy SPA fallback
         if: steps.plan.outputs.mode == 'full' || startsWith(steps.plan.outputs.mode, 'ui')
         run: cp frontend/dist/index.html frontend/dist/404.html
-      - name: Reuse the frontend for a credit-only change
-        if: steps.plan.outputs.mode == 'credit'
+      - name: Reuse the frontend for snapshot-only changes
+        if: contains(fromJSON('["credit","replay","credit-replay"]'), steps.plan.outputs.mode)
         run: mv "$RUNNER_TEMP/verified-pages" frontend/dist
       - name: Replace and verify the credit snapshot
         if: contains(steps.plan.outputs.mode, 'credit')
         run: python scripts/pages_data.py patch-credit frontend/dist
+      - name: Verify and append closed replay sessions
+        if: contains(steps.plan.outputs.mode, 'replay')
+        run: python scripts/pages_data.py patch-replay frontend/dist
       - name: Record candidate file hashes
         id: manifest
         if: steps.plan.outputs.mode != 'unchanged'
@@ -168,7 +171,8 @@ jobs:
             source=$(python scripts/pages_data.py source-fingerprint)
           else
             args=(--reused-data-from "$RUNNER_TEMP/live-pages-manifest.json")
-            if [[ "$BUILD_MODE" == *credit ]]; then args+=(--credit-updated); fi
+            if [[ "$BUILD_MODE" == *credit* ]]; then args+=(--credit-updated); fi
+            if [[ "$BUILD_MODE" == *replay* ]]; then args+=(--replay-updated); fi
             python scripts/pages_data.py stamp frontend/dist "${args[@]}"
             source=$(python scripts/pages_data.py source-fingerprint --reused-data)
           fi
@@ -199,7 +203,7 @@ jobs:
       !cancelled() && github.ref == 'refs/heads/main' && needs.build.result == 'success' &&
       needs.build.outputs.manifest_hash != '' &&
       (needs.verify.result == 'success' || (needs.verify.result == 'skipped' &&
-      contains(fromJSON('["ui","credit","ui-credit"]'), needs.build.outputs.mode)))
+      contains(fromJSON('["ui","credit","ui-credit","replay","ui-replay","credit-replay","ui-credit-replay"]'), needs.build.outputs.mode)))
     concurrency:
       group: pages
     needs: [build, verify]

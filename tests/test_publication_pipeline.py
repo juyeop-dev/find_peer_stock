@@ -148,11 +148,16 @@ class PublicationTests(unittest.TestCase):
         pages = audit.pages_data
         samples = [f"data/new-highs/korea/{year}-01-02.json.gz" for year in audit.YEARS]
         files = {path: audit.hashlib.sha256(b"ok").hexdigest() for path in
-                 ["index.html", "404.html", pages.STOCK_INDEX, pages.CREDIT, *samples,
+                 ["index.html", "404.html", pages.STOCK_INDEX, pages.CREDIT, pages.PACKED_REPLAY, *samples,
                   "data/stock-history/005930.KS.delta-v1.json.gz"]}
         with patch.object(pages, "check_live_manifest", return_value={"files": files, "source_commit": "abc"}), \
-             patch.object(pages, "credit_snapshot"), patch.object(pages, "read_published", return_value=b"ok"):
+             patch.object(pages, "credit_snapshot"), patch.object(pages, "replay_snapshot"), \
+             patch.object(pages.gzip, "decompress", return_value=b"ok"), patch.object(pages, "read_published", return_value=b"ok"):
             pages.verify_live("base", "hash")
+            files[pages.PACKED_REPLAY] = "wrong"
+            with self.assertRaisesRegex(ValueError, "chart-replay"):
+                pages.verify_live("base", "hash")
+            files[pages.PACKED_REPLAY] = files[pages.CREDIT]
             files[samples[0]] = "wrong"
             with self.assertRaisesRegex(ValueError, "2008-01-02"):
                 pages.verify_live("base", "hash")

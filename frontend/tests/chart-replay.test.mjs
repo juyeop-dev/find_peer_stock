@@ -8,7 +8,7 @@ const source = await readFile(new URL('../src/dataClient/chartReplay.ts', import
 const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { alignReplayDates, aggregateReplay, hasOHLC, replayAverage, replayRange, replayReturns, validateReplayMarket, validReplayDate } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 const bar = (date, close, extra = {}) => ({ date, close, adjusted_close: close, volume: null, ...extra });
-const { initialReplaySettings, restoreReplaySettings, serializeReplaySettings } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
+const { initialReplaySettings, restoreReplaySettings, serializeReplaySettings, replayYearStart } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 
 // Exercise the real archive decoder, live history client and merge checks.
 async function compileClient(name, dependencies = {}) {
@@ -114,6 +114,21 @@ test('market replay opens the full KOSPI and gold comparison through the current
   assert.deepEqual(settings.selections.map(({ ticker, start, end }) => [ticker, start, end]), [
     ['^KS11', '2026-01-01', '2026-11-28'], ['GC=F', '2026-01-01', '2026-11-28'],
   ]);
+});
+
+test('default year changes in Seoul, with a fallback through the first shared session', () => {
+  const initial = initialReplaySettings(undefined, undefined, undefined, new Date('2026-12-31T15:00:00Z'));
+  assert.equal(initial.selections[0].start, '2027-01-01');
+  assert.equal(initial.yearToDate, true);
+  const first = { bars: [bar('2026-12-30', 100), bar('2027-01-04', 101)] };
+  const second = { bars: [bar('2026-12-30', 90), bar('2027-01-05', 91)] };
+  assert.equal(replayYearStart('2027-01-01', first, second), '2026-01-01');
+  assert.equal(replayYearStart('2027-01-05', first, second), '2026-01-01');
+  first.bars.push(bar('2027-01-05', 102));
+  assert.equal(replayYearStart('2027-01-05', first, second), '2027-01-01');
+  const custom = { ...initial, yearToDate: false };
+  assert.equal(restoreReplaySettings(serializeReplaySettings(custom), initial).yearToDate, false);
+  assert.equal(initialReplaySettings('NVDA').yearToDate, false);
 });
 
 test('latest mode follows Seoul dates across reloads, but leaves historical ranges alone', () => {

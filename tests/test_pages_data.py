@@ -1,3 +1,4 @@
+import gzip
 import json
 import subprocess
 import sys
@@ -10,6 +11,16 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "pages_data.py"
 CREDIT = "data/credit/index.json"
 PUBLIC_CREDIT = f"frontend/public/{CREDIT}"
+REPLAY = "data/chart-replay/markets.json"
+PACKED = REPLAY + ".gz"
+
+
+def replay(*days):
+    bars = [{"date": day, "open": 10, "high": 12, "low": 9, "close": 11, "adjusted_close": 11,
+             "volume": None} for day in days]
+    return {"schema_version": 1, "fetched_at": f"{days[-1]}T18:00:00+09:00",
+            "markets": [{"ticker": ticker, "name": ticker, "currency": currency, "source": "test", "bars": list(bars)}
+                        for ticker, currency in [("^KS11", "KRW"), ("GC=F", "USD")]]}
 
 
 def credit(day):
@@ -57,6 +68,68 @@ class PagesDataTests(unittest.TestCase):
     def write_credit(self, value):
         self.write_json(self.repo / CREDIT, value)
         self.write_json(self.repo / PUBLIC_CREDIT, value)
+
+    def publish_replay(self):
+        path = self.published / PACKED
+        path.parent.mkdir(parents=True)
+        path.write_bytes(gzip.compress(json.dumps(replay("2026-11-25")).encode()))
+        self.run_script("stamp", self.published)
+        self.package()
+
+    def write_replay(self, value):
+        self.write_json(self.repo / REPLAY, value)
+        self.write_json(self.repo / "frontend/public" / REPLAY, value)
+
+    def test_replay_append_reuses_every_other_file(self):
+        self.publish_replay()
+        prior = json.loads((self.published / "pages-manifest.json").read_bytes())
+        fingerprint = self.run_script("source-fingerprint", "--reused-data").stdout
+        changed = replay("2026-11-25", "2026-11-26")
+        changed["markets"][1]["bars"].pop()
+        self.write_replay(changed)
+        self.commit("Append only a KOSPI session")
+        self.assertNotEqual(fingerprint, self.run_script("source-fingerprint", "--reused-data").stdout)
+        self.assertEqual(self.prepare().stdout.strip(), "replay")
+        self.run_script("patch-replay", self.restored)
+        self.assertEqual(json.loads(gzip.decompress((self.restored / PACKED).read_bytes())), changed)
+        self.run_script("stamp", self.restored, "--reused-data-from", self.published / "pages-manifest.json",
+                        "--replay-updated")
+        manifest = json.loads((self.restored / "pages-manifest.json").read_bytes())
+        self.assertEqual(manifest["replay_source_commit"], manifest["source_commit"])
+        self.assertEqual(manifest["data_source_commit"], prior["source_commit"])
+        self.assertEqual({k for k, v in manifest["files"].items() if v != prior["files"][k]}, {PACKED})
+
+    def test_missing_replay_base_requires_full_build(self):
+        self.write_replay(replay("2026-11-25", "2026-11-26"))
+        self.commit("Add replay")
+        self.assertEqual(self.prepare().stdout.strip(), "full")
+
+    def test_combined_ui_credit_replay(self):
+        self.publish_replay()
+        self.write_replay(replay("2026-11-25", "2026-11-26"))
+        self.write_credit(snapshot("2026-11-25", "2026-11-26"))
+        self.write(self.repo / "frontend/src/App.tsx", "Updated UI")
+        self.commit("Change UI, credit and replay")
+        self.assertEqual(self.prepare().stdout.strip(), "ui-credit-replay")
+        self.run_script("patch-credit", self.restored)
+        self.run_script("patch-replay", self.restored)
+
+    def test_replay_patch_rejects_rollback_revision_and_corruption_before_write(self):
+        self.publish_replay()
+        self.write_replay(replay("2026-11-25", "2026-11-26"))
+        self.commit("Append replay")
+        self.assertEqual(self.prepare().stdout.strip(), "replay")
+        original = (self.restored / PACKED).read_bytes()
+        for key, value in [("close", 10), ("high", 5), ("volume", -1), ("date", "2026-11-26")]:
+            candidate = replay("2026-11-25", "2026-11-26")
+            candidate["markets"][0]["bars"][0][key] = value
+            self.write_replay(candidate)
+            self.assertNotEqual(self.run_script("patch-replay", self.restored, check=False).returncode, 0)
+        self.write_replay(replay("2026-11-24"))
+        self.assertIn("rollback", self.run_script("patch-replay", self.restored, check=False).stderr)
+        self.write_json(self.repo / REPLAY, replay("2026-11-25"))
+        self.assertIn("differs", self.run_script("patch-replay", self.restored, check=False).stderr)
+        self.assertEqual((self.restored / PACKED).read_bytes(), original)
 
     def run_command(self, *args, check=True):
         result = subprocess.run(args, cwd=self.repo, capture_output=True, encoding="utf-8")

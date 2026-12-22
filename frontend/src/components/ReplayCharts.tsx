@@ -20,7 +20,7 @@ export function ReplayCharts(props: Props) {
   const hoverLabel = useRef<HTMLSpanElement>(null);
   const update = useRef<(value: Props) => void>(() => {}), current = useRef(props);
   current.current = props;
-  const { overlay, calendarAligned, kind, interval, average, volume, logarithmic, fit } = props;
+  const { overlay, calendarAligned, kind, interval, average, volume, logarithmic } = props;
   const elapsedAxis = overlay && !calendarAligned;
   const kospiIndex = overlay ? props.markets.findIndex(market => market?.ticker === "^KS11") : -1;
   useEffect(() => {
@@ -98,22 +98,38 @@ export function ReplayCharts(props: Props) {
         try { crosshairTargets[1 - index]?.(param.point && param.logical !== undefined ? Math.round(Number(param.logical)) : null); } finally { synchronizing = false; }
       });
     });
+    let previous: Props | undefined;
     update.current = value => {
+      if (value === previous) return;
       if (hoverLabel.current) hoverLabel.current.hidden = true;
+      const reset = !previous?.count || previous.fit !== value.fit ||
+        value.ranges.some((bars, i) => bars[0]?.date !== previous?.ranges[i][0]?.date);
+      const seek = previous?.ranges === value.ranges && previous.count !== value.count;
+      // Both panels use one logical scale. Capture it before setData moves the
+      // right edge, including fractional offsets from a wheel zoom or drag.
+      const scale = instances[0]?.timeScale();
+      const view = scale?.getVisibleLogicalRange();
+      const length = (p: Props) => overlay ? p.count : Math.max(...p.ranges.map(rows =>
+        aggregateReplay(rows.slice(0, p.count), p.interval).length));
+      const oldLength = previous && view && !reset && !seek ? length(previous) : 0;
       renderers.forEach(render => render(value));
+      if (reset) {
+        instances.forEach(chart => chart.timeScale().fitContent());
+      } else if (seek) {
+        instances.forEach(chart => chart.timeScale().scrollToRealTime());
+      } else if (view && oldLength && value.count) {
+        // Follow new sessions only if the user was already at the latest bar.
+        const shift = view.to >= oldLength - 1 ? length(value) - oldLength : 0;
+        instances.forEach(chart => chart.timeScale().setVisibleLogicalRange({
+          from: view.from + shift, to: view.to + shift,
+        }));
+      }
+      previous = value;
     };
     update.current(current.current);
-    instances.forEach(chart => chart.timeScale().fitContent());
     return () => { update.current = () => {}; charts.current = []; instances.forEach(chart => chart.remove()); };
   }, [overlay, elapsedAxis, kind, interval, average, volume, logarithmic, kospiIndex]);
-  useEffect(() => {
-    update.current(props);
-    // Follow newly revealed bars while preserving user zoom. Seeking backwards
-    // resets to the available window so no hidden future space is implied.
-    charts.current.forEach(chart => chart.timeScale().scrollToRealTime());
-  }, [props.ranges, props.count, props.markets]);
-  useEffect(() => { charts.current.forEach(chart => chart.timeScale().fitContent()); }, [props.ranges]);
-  useEffect(() => { charts.current.forEach(chart => chart.timeScale().fitContent()); }, [fit]);
+  useEffect(() => { update.current(props); }, [props.ranges, props.count, props.markets, props.fit]);
 
   function download() {
     const images = charts.current.map(chart => chart.takeScreenshot());

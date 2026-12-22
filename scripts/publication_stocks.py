@@ -2,11 +2,11 @@
 from urllib.parse import quote
 
 from deployment_history_2014 import trading_dates_2014
+from pages_data import EARLY_YEARS as EARLY
 from publication_readers import load
 from stock_chart_history import ROOT, sector_closes
 
 
-EARLY = (2008, 2009, 2010, 2011, 2012)
 COVERAGE = (2014, 2015, 2016)
 
 

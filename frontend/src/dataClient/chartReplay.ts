@@ -15,21 +15,29 @@ export const REPLAY_PRESET: ReplaySelection[] = [
 export interface ReplaySettings {
   selections: ReplaySelection[]; overlay: boolean; kind: "line" | "candles"; interval: ReplayInterval;
   average: boolean; volume: boolean; logarithmic: boolean; count: number | null; speed: number;
-  autoPeer: boolean; peerReason?: string;
+  autoPeer: boolean; peerReason?: string; yearToDate?: boolean;
 }
 export function replayToday(now = new Date()) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(now);
 }
+// Keep the previous year's comparison visible until both markets have a
+// shared session in the new year. Explicit historical selections never roll.
+export function replayYearStart(today: string, first?: ReplayMarket, second?: ReplayMarket) {
+  const start = today.slice(0, 4) + "-01-01";
+  if (!first || !second) return start;
+  const dates = new Set(replayRange(first.bars, start, today).map(bar => bar.date));
+  return second.bars.some(bar => dates.has(bar.date)) ? start : (Number(today.slice(0, 4)) - 1) + "-01-01";
+}
 export function initialReplaySettings(ticker?: string, name?: string, exchange?: string, now = new Date()): ReplaySettings {
   const end = replayToday(now);
-  const selections = REPLAY_PRESET.map(row => ({ ...row, start: "2026-01-01", end }));
+  const selections = REPLAY_PRESET.map(row => ({ ...row, start: replayYearStart(end), end }));
   if (ticker) {
     const [year, month, day] = end.split("-").map(Number);
     const start = new Date(Date.UTC(year - 1, month - 1, Math.min(day, new Date(Date.UTC(year - 1, month, 0)).getUTCDate()))).toISOString().slice(0, 10);
     selections[0] = { ticker, name: name ?? ticker, exchange, start, end };
     selections[1] = { ticker: "", name: "비교 종목 선택", start, end };
   }
-  return { selections, overlay: true, kind: ticker ? "line" : "candles", interval: "day", average: false, volume: false, logarithmic: false, count: null, speed: 2, autoPeer: Boolean(ticker) };
+  return { selections, overlay: true, kind: ticker ? "line" : "candles", interval: "day", average: false, volume: false, logarithmic: false, count: null, speed: 2, autoPeer: Boolean(ticker), yearToDate: !ticker };
 }
 // Null tracks the end of each selected range. A numeric position is a bookmark.
 export function serializeReplaySettings(settings: ReplaySettings, today = replayToday()) {
@@ -49,7 +57,8 @@ export function restoreReplaySettings(raw: string | null, fallback: ReplaySettin
       }
       return row;
     });
-    return { ...fallback, selections, overlay: stockContext && saved.version === 1 ? true : saved.overlay === true,
+    return { ...fallback, selections, yearToDate: !stockContext && saved.version === 3 && saved.yearToDate === true,
+      overlay: stockContext && saved.version === 1 ? true : saved.overlay === true,
       kind: saved.kind === "candles" ? "candles" : "line", interval: ["day", "week", "month"].includes(saved.interval) ? saved.interval : "day",
       average: saved.average === true, volume: saved.volume === true, logarithmic: saved.logarithmic === true,
       count: oldDefault || saved.count === null ? null : Number.isInteger(saved.count) && saved.count > 0 && saved.count < 100000 ? saved.count : fallback.count,

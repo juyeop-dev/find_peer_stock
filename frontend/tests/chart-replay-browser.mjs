@@ -50,12 +50,12 @@ try {
   await until(() => evaluate('Number(document.querySelector("[data-replay-max]")?.dataset.replayMax)>1'), 'Default market histories did not load');
   const defaultDates = await evaluate('[...document.querySelectorAll(".replaySelection input[type=date]")].map(n=>n.value)');
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-  assert.deepEqual(defaultDates, ['2026-01-01', today, '2026-01-01', today]);
+  assert.deepEqual(defaultDates, [defaultDates[0], today, defaultDates[0], today]);
   assert.equal(await count(), await evaluate('Number(document.querySelector("[data-replay-max]").dataset.replayMax)'));
   assert.equal(await evaluate('document.querySelector(".replayCanvas").getAttribute("aria-label")'), '공통 거래일 기준 수익률 비교 차트');
   const defaultVisibleDates = () => evaluate('[...document.querySelectorAll("[data-visible-date]")].map(n=>n.dataset.visibleDate)');
   const defaultEnd = await defaultVisibleDates();
-  assert.ok(defaultEnd[0].startsWith('2026-'));
+  assert.equal(defaultDates[0], [...defaultEnd].sort()[0].slice(0, 4) + '-01-01');
   assert.deepEqual(defaultEnd, await evaluate(`[...document.querySelectorAll(".replaySource")].map(n=>n.textContent.split(" ~ ")[1].slice(0,10))`));
   if (defaultEnd[0] !== defaultEnd[1]) {
     await click('이전 봉');
@@ -89,12 +89,73 @@ try {
     const data = new Uint8Array(raw)[0] === 31
       ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
       : JSON.parse(new TextDecoder().decode(raw));
+    window.replaySnapshot = data;
     const bar = data.markets.find(m=>m.ticker==='^KS11').bars.find(b=>b.date===date);
     return {date,close:bar.close,label:document.querySelector('.replayKospiHover').innerText};
   })()`);
   assert.equal(hovered.label, '코스피 ' + hovered.close.toLocaleString('ko-KR', {minimumFractionDigits:2,maximumFractionDigits:2}) + ' pt');
   await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:1, y:1});
   await until(() => evaluate('document.querySelector(".replayKospiHover").hidden'), 'Stale KOSPI hover');
+  // Replay a real refresh twice, initially withholding the last two sessions.
+  // The dates under two screen coordinates check both pan and zoom.
+  if (await count() > 40) {
+    await evaluate(`(() => {
+      const originalFetch = window.fetch, now = Date.now;
+      let elapsed = 0, trim = true;
+      Date.now = () => now() + elapsed;
+      window.fetch = async (url, options) => {
+        if (!String(url).includes('chart-replay/markets.json')) return originalFetch(url, options);
+        const data = structuredClone(window.replaySnapshot);
+        if (trim) data.markets.forEach(m => m.bars.splice(-2));
+        return Response.json(data);
+      };
+      window.refreshReplay = partial => {
+        trim = partial;
+        elapsed += 301000;
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+      window.restoreReplay = () => {
+        Date.now = now; window.fetch = originalFetch;
+        CanvasRenderingContext2D.prototype.fillText = window.originalFillText;
+        delete window.replaySnapshot;
+      };
+      CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
+        if (/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) window.hoverDates.push(text);
+        return window.originalFillText.call(this, text, ...args);
+      };
+      window.refreshReplay(true);
+    })()`);
+    await until(async () => (await defaultVisibleDates())[0] < defaultEnd[0], 'Shorter refresh did not finish');
+    const mouse = (type, extra = {}) => send('Input.dispatchMouseEvent', {type, ...hover, ...extra});
+    const datesAtCursor = async () => {
+      const dates = [];
+      for (const offset of [-105, 105]) {
+        await evaluate('window.hoverDates = []');
+        await mouse('mouseMoved', {x: hover.x + offset});
+        await until(() => evaluate('window.hoverDates.length > 0'), 'No date at cursor');
+        dates.push(await evaluate('window.hoverDates.at(-1)'));
+      }
+      return dates;
+    };
+    const full = await datesAtCursor();
+    for (let i=0; i<10; i++) await mouse('mouseWheel', {deltaX:0, deltaY:-110});
+    await delay(200);
+    const zoomed = await datesAtCursor();
+    assert.notDeepEqual(zoomed, full, 'The wheel must actually zoom the chart');
+    await mouse('mousePressed', {button:'left', buttons:1, clickCount:1});
+    for (let dx=10; dx<=180; dx+=10) await mouse('mouseMoved', {button:'left', buttons:1, x:hover.x+dx});
+    await mouse('mouseReleased', {button:'left', x:hover.x+180});
+    await delay(300);
+    const panned = await datesAtCursor();
+    assert.ok(panned[0] < zoomed[0], 'Dragging must reach earlier dates');
+    await evaluate('window.refreshReplay(false)');
+    await until(async () => (await defaultVisibleDates())[0] === defaultEnd[0], 'New bars did not arrive');
+    await delay(350);
+    assert.deepEqual(await datesAtCursor(), panned, 'Refresh moved the zoomed, panned window');
+    await evaluate('window.restoreReplay()');
+    await click('화면 맞춤');
+    await delay(150);
+  }
   await click('↤ 처음');
   const defaultStart = await defaultVisibleDates();
   assert.equal(defaultStart[0], defaultStart[1]);

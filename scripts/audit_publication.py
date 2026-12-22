@@ -17,8 +17,8 @@ from publication_stocks import EARLY, verify_financials, verify_prices
 from stock_chart_history import ROOT
 
 
-REBOUNDS = {2014: 245, 2015: 248, 2016: 246, 2017: 243}
-YEARS = (*EARLY, 2013, *REBOUNDS)
+REBOUNDS = pages_data.REBOUND_SESSIONS
+YEARS = pages_data.HISTORY_YEARS
 
 
 def digest(value):
