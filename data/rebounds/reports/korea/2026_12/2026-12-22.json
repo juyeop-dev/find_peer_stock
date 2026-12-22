@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-22",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "0126Z0.KS",
+      "name": "삼성에피스홀딩스",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 403000,
+      "low": 353500,
+      "change_pct": 14.164305949008499,
+      "rebound_pct": 14.002828854314009,
+      "market_cap": 8804693472862,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major"
+    },
+    {
+      "ticker": "087010.KQ",
+      "name": "펩트론",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 102500,
+      "low": 91100,
+      "change_pct": 10.930735930735931,
+      "rebound_pct": 12.513721185510418,
+      "market_cap": 2033796548843,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Biotechnology"
+    },
+    {
+      "ticker": "053800.KQ",
+      "name": "안랩",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 342500,
+      "low": 312500,
+      "change_pct": 3.787878787878788,
+      "rebound_pct": 9.600000000000009,
+      "market_cap": 3100499987602,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "100790.KQ",
+      "name": "미래에셋벤처투자",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 21950,
+      "low": 20350,
+      "change_pct": 7.598039215686274,
+      "rebound_pct": 7.862407862407861,
+      "market_cap": 1094200389099,
+      "market_cap_currency": "KRW",
+      "sector": "Finance",
+      "industry": "Investment Managers"
+    },
+    {
+      "ticker": "347700.KQ",
+      "name": "스피어",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 26900,
+      "low": 25450,
+      "change_pct": 0.3731343283582089,
+      "rebound_pct": 5.697445972495085,
+      "market_cap": 1336863681793,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-22T07:02:55.877397+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2640,
+    "excluded": {
+      "below_market_cap": 2345,
+      "unsupported_listing": 107,
+      "below_rebound": 62,
+      "declining": 104,
+      "stale_session": 10,
+      "missing_market_cap": 7
+    },
+    "latest_session_by_board": {
+      "KOSDAQ": "2026-12-22",
+      "KOSPI": "2026-12-22"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}
