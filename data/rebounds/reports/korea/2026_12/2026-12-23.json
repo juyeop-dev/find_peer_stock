@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-23",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "000720.KS",
+      "name": "현대건설",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 91400,
+      "low": 83900,
+      "change_pct": 8.551068883610451,
+      "rebound_pct": 8.939213349225273,
+      "market_cap": 9421243647206,
+      "market_cap_currency": "KRW",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding"
+    },
+    {
+      "ticker": "034020.KS",
+      "name": "두산에너빌리티",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 55900,
+      "low": 51600,
+      "change_pct": 7.7071290944123305,
+      "rebound_pct": 8.333333333333325,
+      "market_cap": 33240144396973,
+      "market_cap_currency": "KRW",
+      "sector": "Producer Manufacturing",
+      "industry": "Trucks/Construction/Farm Machinery"
+    },
+    {
+      "ticker": "140410.KQ",
+      "name": "메지온",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 73500,
+      "low": 65900,
+      "change_pct": 10.526315789473683,
+      "rebound_pct": 11.532625189681344,
+      "market_cap": 2094161042404,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major"
+    },
+    {
+      "ticker": "347700.KQ",
+      "name": "스피어",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 28350,
+      "low": 25850,
+      "change_pct": 5.390334572490707,
+      "rebound_pct": 9.671179883945836,
+      "market_cap": 1326960987854,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "053800.KQ",
+      "name": "안랩",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 355000,
+      "low": 324000,
+      "change_pct": 3.64963503649635,
+      "rebound_pct": 9.567901234567898,
+      "market_cap": 3148199987411,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "468530.KQ",
+      "name": "프로티나",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 94200,
+      "low": 86600,
+      "change_pct": 1.0729613733905579,
+      "rebound_pct": 8.775981524249431,
+      "market_cap": 1094967623901,
+      "market_cap_currency": "KRW",
+      "sector": "Health Technology",
+      "industry": "Medical Specialties"
+    },
+    {
+      "ticker": "218410.KQ",
+      "name": "RFHIC",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 85000,
+      "low": 80100,
+      "change_pct": 4.808877928483354,
+      "rebound_pct": 6.117353308364537,
+      "market_cap": 2133277135849,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    {
+      "ticker": "083650.KQ",
+      "name": "비에이치아이",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 46950,
+      "low": 44300,
+      "change_pct": 5.743243243243244,
+      "rebound_pct": 5.98194130925509,
+      "market_cap": 1274815956116,
+      "market_cap_currency": "KRW",
+      "sector": "Producer Manufacturing",
+      "industry": "Industrial Machinery"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-23T07:02:37.520052+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2639,
+    "excluded": {
+      "below_market_cap": 2345,
+      "declining": 68,
+      "below_rebound": 96,
+      "stale_session": 9,
+      "missing_market_cap": 7,
+      "unsupported_listing": 106
+    },
+    "latest_session_by_board": {
+      "KOSPI": "2026-12-23",
+      "KOSDAQ": "2026-12-23"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}
