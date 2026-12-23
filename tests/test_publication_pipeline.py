@@ -159,7 +159,7 @@ class PublicationTests(unittest.TestCase):
                 pages.verify_live("base", "hash")
             files[pages.PACKED_REPLAY] = files[pages.CREDIT]
             files[samples[0]] = "wrong"
-            with self.assertRaisesRegex(ValueError, "2008-01-02"):
+            with self.assertRaisesRegex(ValueError, "2007-01-02"):
                 pages.verify_live("base", "hash")
             del files[samples[0]]
             with self.assertRaisesRegex(ValueError, "Missing history"):

@@ -75,8 +75,14 @@ def audit(public, year=2012, *, stocks=None, reports=None):
         selected = {row["date"] for row in canonical if row["date"].startswith(prefix)}
         if kind == "investors":
             assert selected == korea
+            close_only = {
+                row["date"] for row in canonical if row["date"] in selected
+                for market in row["markets"] if market["market"] == "KOSPI"
+                and market["index"]["close"] > 0
+                and all(market["index"][key] is None for key in ("open", "high", "low"))
+            }
         else:
-            assert len(selected) == {2008: 249, 2009: 254, 2010: 252, 2011: 249, 2012: 249}[year]
+            assert len(selected) == {2007: 247, 2008: 249, 2009: 254, 2010: 252, 2011: 249, 2012: 249}[year]
         result[kind] = len(selected)
 
     if stocks is not None:
@@ -102,7 +108,7 @@ def audit(public, year=2012, *, stocks=None, reports=None):
         for path in sorted((source / "stock-history").glob("[0-9a-f].json.gz")):
             for ticker, row in load(path).items():
                 extended = bool(row.get(f"historical_{year}_extension"))
-                # Include older points already present in the baseline for 2008 and 2009.
+                # Include older points already present in the baseline for 2007 through 2009.
                 if year > 2009 and not extended and ticker not in benchmarks:
                     continue
                 original = [point for point in row["prices"] if point[0].startswith(prefix)]
@@ -122,17 +128,23 @@ def audit(public, year=2012, *, stocks=None, reports=None):
     replay = load(public / "chart-replay/markets.json")["markets"]
     assert replay == load(source / "chart-replay/markets.json")["markets"]
     kospi = next(row for row in replay if row["ticker"] == "^KS11")
-    assert {row["date"] for row in kospi["bars"] if row["date"].startswith(prefix)} == korea
+    # Require both the original index and the annual audit to document
+    # every close-only day. Never manufacture a candle from a lone close.
+    proof = load(audit_root / "replay.json")
+    assert close_only == set(proof["^KS11"].get("omitted_no_range", []))
+    candle_dates = [row["date"] for row in kospi["bars"] if row["date"].startswith(prefix)]
+    assert sorted(korea - close_only) == candle_dates
+    assert len(candle_dates) == proof["^KS11"]["observations"]
     gold = next(row for row in replay if row["ticker"] == "GC=F")
     gold_count = sum(row["date"].startswith(prefix) for row in gold["bars"])
-    assert gold_count >= load(audit_root / "replay.json")["GC=F"]["observations"]
-    result["replay"] = {"^KS11": len(korea), "GC=F": gold_count}
+    assert gold_count >= proof["GC=F"]["observations"]
+    result["replay"] = {"^KS11": len(candle_dates), "GC=F": gold_count}
     return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public", type=Path, default=ROOT / "frontend/public/data")
-    parser.add_argument("--year", type=int, choices=(2008, 2009, 2010, 2011, 2012), default=2012)
+    parser.add_argument("--year", type=int, choices=(2007, 2008, 2009, 2010, 2011, 2012), default=2012)
     args = parser.parse_args()
     print(audit(args.public, args.year), flush=True)

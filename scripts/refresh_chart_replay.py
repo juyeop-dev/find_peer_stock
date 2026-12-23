@@ -20,8 +20,8 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "data/chart-replay/markets.json"
 PUBLIC = ROOT / "frontend/public/data/chart-replay/markets.json"
-START = "2008-01-01"
-FIRST_KOSPI_SESSION = "2008-01-02"
+START = "2007-01-01"
+FIRST_KOSPI_SESSION = "2007-01-02"
 GOLD_REFRESH_START = "2012-01-01"
 KOREA = json.loads((ROOT / "automation/refresh-scheduler/src/close-times.json").read_text(encoding="utf-8"))["korea"]
 KOSPI_STATUS_URL = "https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI"
@@ -96,6 +96,9 @@ def collect_kospi(now: datetime | None = None, *, include_prefix: bool = True) -
         prefix = []
         for day, row in sorted(indices.items()):
             if not START <= day < bars[0]['date']:
+                continue
+            # A close without an observed trading range cannot form a candle.
+            if all(row.get(key) is None for key in ("open", "high", "low")) and row.get("close", 0) > 0:
                 continue
             if row['date'] != day or not all(type(row.get(key)) in [int, float] and math.isfinite(row[key]) and row[key] > 0 for key in ['open', 'high', 'low', 'close']):
                 raise ValueError('Historical Naver index OHLC is incomplete')
