@@ -99,10 +99,17 @@ class ReplayRefreshTests(unittest.TestCase):
         gold.assert_not_called()
         self.assertEqual(snapshot["markets"][0], market("^KS11", 18))
         saved = deepcopy(snapshot)
-        self.assertFalse(replay.update_snapshot(snapshot, now.replace(day=20)))
+        self.assertTrue(replay.update_snapshot(snapshot, now.replace(day=20)))
+        self.assertEqual(snapshot["refresh_failed"], ["GC=F"])
         gold.assert_called_once()
         kospi.assert_called_once()
-        self.assertEqual(saved, snapshot)
+        self.assertEqual(saved["markets"], snapshot["markets"])
+        self.assertFalse(replay.update_snapshot(snapshot, now.replace(day=20)))
+        gold.side_effect = None
+        gold.return_value = market("GC=F", 18)
+        self.assertTrue(replay.update_snapshot(snapshot, now.replace(day=20)))
+        self.assertEqual(snapshot["refresh_failed"], [])
+        self.assertEqual(snapshot["markets"], [market("^KS11", 18), market("GC=F", 18)])
 
     @patch.object(replay, "collect", return_value=market("GC=F", 18))
     @patch.object(replay, "collect_kospi", side_effect=ValueError("bad data"))
@@ -110,3 +117,38 @@ class ReplayRefreshTests(unittest.TestCase):
         snapshot = {"markets": [market("^KS11", 17), market("GC=F", 17)]}
         self.assertTrue(replay.update_snapshot(snapshot, datetime(2026, 12, 20, tzinfo=timezone.utc)))
         self.assertEqual(snapshot["markets"], [market("^KS11", 17), market("GC=F", 18)])
+
+    @patch.object(replay, "collect_kospi")
+    def test_recheck_corrected_close_and_continue_without_losing_history(self, fetch):
+        old = market("^KS11", 17)
+        fresh = market("^KS11", 18)
+        fresh["bars"][-2].update(close=10.25, adjusted_close=10.25, volume=None)
+        fetch.return_value = fresh
+        snapshot = {"markets": [old, market("GC=F", 18)]}
+        self.assertTrue(replay.update_snapshot(snapshot, datetime(2026, 12, 18, 17, tzinfo=timezone.utc)))
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(old["bars"][-2]["close"], 10.25)
+        self.assertEqual(old["bars"][-2]["volume"], 123)
+        self.assertEqual(old["bars"][-1]["date"], "2026-12-18")
+
+    @patch.object(replay, "collect_kospi")
+    def test_uncorroborated_revision_or_moved_boundary_keeps_archive(self, fetch):
+        for issue in ("different", "gap", "many", "invalid", "missing_anchor"):
+            old, fresh = market("^KS11", 17), market("^KS11", 18)
+            fresh["bars"][-2].update(close=10.25, adjusted_close=10.25)
+            if issue == "gap":
+                fresh["bars"].pop(-3)
+            elif issue == "many":
+                fresh["bars"][-3]["high"] = 12
+            elif issue == "invalid":
+                fresh["bars"][-2]["low"] = 13
+            elif issue == "missing_anchor":
+                fresh["bars"].pop(0)
+            second = deepcopy(fresh)
+            if issue == "different":
+                second["bars"][-2]["close"] = 10.5
+            fetch.side_effect = [fresh, second]
+            snapshot = {"markets": [old, market("GC=F", 18)]}
+            self.assertTrue(replay.update_snapshot(snapshot, datetime(2026, 12, 18, 17, tzinfo=timezone.utc)), issue)
+            self.assertEqual(snapshot["refresh_failed"], ["^KS11"])
+            self.assertEqual(old, market("^KS11", 17))

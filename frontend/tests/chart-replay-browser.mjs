@@ -105,6 +105,7 @@ try {
       Date.now = () => now() + elapsed;
       window.fetch = async (url, options) => {
         if (!String(url).includes('chart-replay/markets.json')) return originalFetch(url, options);
+        if (trim === 'offline') throw new Error('offline');
         const data = structuredClone(window.replaySnapshot);
         if (trim) data.markets.forEach(m => m.bars.splice(-2));
         return Response.json(data);
@@ -152,7 +153,12 @@ try {
     await until(async () => (await defaultVisibleDates())[0] === defaultEnd[0], 'New bars did not arrive');
     await delay(350);
     assert.deepEqual(await datesAtCursor(), panned, 'Refresh moved the zoomed, panned window');
+    await evaluate("window.refreshReplay('offline')");
+    await until(() => evaluate('[...document.querySelectorAll(".replayFreshness")].every(n=>n.textContent.includes("갱신 실패"))'), 'Missing refresh warning');
+    assert.deepEqual(await defaultVisibleDates(), defaultEnd);
     await evaluate('window.restoreReplay()');
+    await evaluate('document.querySelectorAll(".replayFreshness button").forEach(b=>b.click())');
+    await until(() => evaluate('document.querySelectorAll(".replayFreshness").length===2 && [...document.querySelectorAll(".replayFreshness")].every(n=>n.textContent.includes("한국 시간") && !n.textContent.includes("실패"))'), 'Retry did not clear warning');
     await click('화면 맞춤');
     await delay(150);
   }
@@ -169,7 +175,15 @@ try {
   await until(() => evaluate('Number(document.querySelector("[data-replay-max]")?.dataset.replayMax)>1'), 'Saved latest replay did not load');
   assert.deepEqual(await defaultVisibleDates(), defaultEnd);
   await click('예시: 코스피 2022 ↔ 금 2024'); await ready();
+  await click('최신 봉 따라가기');
+  await until(async () => (await defaultVisibleDates()).every((day, i) => day === defaultEnd[i]), 'Different starts must reach both latest dates');
   await click('나란히 보기');
+  await setInput('리플레이 봉 간격', 'week');
+  assert.deepEqual(await defaultVisibleDates(), defaultEnd);
+  await click('코스피 · 금 기본 비교');
+  await click('나란히 보기');
+  await setInput('리플레이 봉 간격', 'week');
+  await click('예시: 코스피 2022 ↔ 금 2024');
   assert.equal(await count(), 25);
   assert.equal(await evaluate('document.querySelectorAll(".replayCanvas").length'), 2);
   assert.ok(await evaluate('document.querySelectorAll(".replayCanvas canvas").length') >= 4);
@@ -274,7 +288,12 @@ try {
   assert.equal((await readFile(new URL('stock-peer-replay.png', artifact))).subarray(1, 4).toString(), 'PNG');
   for (const width of [1440, 390, 320]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 1100, deviceScaleFactor: 1, mobile: false }); await delay(150);
-    await evaluate(`document.querySelector('[aria-label="차트 B 종목"]').focus()`);
+    await evaluate(`(() => {
+      const field = document.querySelector('[aria-label="차트 B 종목"]');
+      const details = field.closest("details");
+      if (details && !details.open) details.querySelector("summary").click();
+      field.focus();
+    })()`);
     await setInput('차트 B 종목', '삼성');
     await until(() => evaluate('document.querySelectorAll(".replaySearchResults button").length>0'), 'Search results did not open');
     assert.equal(await evaluate('document.documentElement.scrollWidth>document.documentElement.clientWidth'), false, `Layout overflow at ${width}`);

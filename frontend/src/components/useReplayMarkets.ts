@@ -6,7 +6,7 @@ import { finalStockSession } from "../../../shared/verified-stock-history.mjs";
 import { classifiedSectorStock } from "../dataClient/sectorRankings";
 
 export function useReplayMarket(selection: ReplaySelection, retry: number, enabled: boolean) {
-  const [result, setResult] = useState<{ market?: ReplayMarket; error?: string; loading: boolean }>({ loading: true });
+  const [result, setResult] = useState<{ market?: ReplayMarket; error?: string; loading: boolean; refreshing?: boolean }>({ loading: true });
   useEffect(() => {
     if (!enabled) return;
     const { ticker, name, exchange, start } = selection;
@@ -16,12 +16,14 @@ export function useReplayMarket(selection: ReplaySelection, retry: number, enabl
     async function refresh() {
       if (pending || document.hidden) return;
       pending = true;
+      setResult(previous => ({ ...previous, refreshing: true }));
       try {
         const market = await getReplayMarket(ticker, name, exchange, controller.signal, start);
         if (!controller.signal.aborted) setResult({ market, loading: false });
       } catch (error) {
         if (!controller.signal.aborted) setResult(previous => previous.market?.ticker === ticker
-          ? previous : { error: (error as Error).message, loading: false });
+          ? { market: { ...previous.market, warning: "갱신 실패로 마지막 확인 자료를 표시합니다." }, loading: false }
+          : { error: (error as Error).message, loading: false });
       } finally { pending = false; }
     }
     setResult(previous => previous.market?.ticker === ticker ? previous : { loading: true });
@@ -36,7 +38,9 @@ export function useReplayMarket(selection: ReplaySelection, retry: number, enabl
     };
   }, [selection.ticker, selection.name, selection.exchange, selection.start, retry, enabled]);
   // Do not flash a previously selected symbol while the next effect loads.
-  return result.market && result.market.ticker !== selection.ticker ? { loading: true } : result;
+  const market = result.market;
+  const visible: typeof result = market && market.ticker !== selection.ticker ? { loading: true } : result;
+  return { ...visible, refreshing: enabled && visible.refreshing, retired: Boolean(visible.market && finalStockSession(visible.market.ticker)) };
 }
 
 export function useReplayPeer(ticker: string | undefined, active: boolean, settings: ReplaySettings,

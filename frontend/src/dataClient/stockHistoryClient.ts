@@ -97,6 +97,12 @@ export function retainHistoricalPrices(previous: StockHistory | undefined, fresh
   const previousEnd = previousHistory.at(-1)?.date;
   const freshEnd = fresh.history.at(-1)!.date;
   if (previousEnd && freshEnd < previousEnd) return { ...previous, history: previousHistory };
+  // A close-only feed cannot establish adjustment factors. Guard even when
+  // the entire archive overlaps, before the full-replacement fast path.
+  if (fresh.return_basis === "close" && previousHistory.some(p => p.adjusted_close !== p.close)) {
+    return { ...previous, history: previousHistory,
+      warning: "최신 수정종가 확인 대기 중입니다. 기존 수정종가와 수익률을 유지합니다." };
+  }
   const archive = previous.unmerged_archive ?? previous;
   const archivedHistory = archive.history.filter(point => point.date !== fresh.unfinished_session);
   const freshDates = new Set(fresh.history.map(point => point.date));

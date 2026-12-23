@@ -178,7 +178,45 @@ def parse_yahoo_replay(payload: dict, ticker: str, name: str, zone: str, url: st
             "source": "Yahoo Finance · " + ticker, "source_url": url, "bars": bars}
 
 
-def append_sessions(previous: dict, latest: dict) -> bool:
+class ReplayRevision(ValueError):
+    """A single recent price change needs a second provider read."""
+
+
+def same_prices(a: dict, b: dict) -> bool:
+    return all(math.isclose(a[key], b[key], rel_tol=1e-5, abs_tol=.005)
+               for key in ("open", "high", "low", "close", "adjusted_close"))
+
+
+def confirmed_revision(previous, latest, overlap, offset, confirmation):
+    # offset counts backwards from the last stored session (-1, -2 or -3).
+    # Require three matching sessions immediately before the one changed.
+    stored = previous["bars"]
+    anchors = stored[offset - 3:offset]
+    candidates = overlap[offset - 3:offset]
+    if (len(anchors) != 3 or len(candidates) != 3 or any(
+            a["date"] != b["date"] or not same_prices(a, b) for a, b in zip(anchors, candidates))):
+        raise ValueError("Unverified replay price boundary")
+    revised = overlap[offset].copy()
+    prices = [revised[k] for k in ("open", "high", "low", "close", "adjusted_close")]
+    volume = revised.get("volume")
+    if (not all(math.isfinite(v) and v > 0 for v in prices)
+            or revised["low"] > min(revised["open"], revised["close"])
+            or revised["high"] < max(revised["open"], revised["close"])
+            or (volume is not None and (not math.isfinite(volume) or volume < 0))):
+        raise ValueError("Invalid revised OHLC or volume")
+    if confirmation is None:
+        raise ReplayRevision("Replay price changed at history boundary")
+    # Compare the entire suffix, including every session to append.
+    suffix = latest["bars"][len(overlap) + offset - 3:]
+    if (any(latest[key] != confirmation[key] for key in ("ticker", "currency"))
+            or confirmation["bars"][-len(suffix):] != suffix):
+        raise ValueError("Second replay read did not confirm correction")
+    if volume is None:
+        revised["volume"] = stored[offset].get("volume")
+    return revised
+
+
+def append_sessions(previous: dict, latest: dict, *, confirmation: dict | None = None) -> bool:
     """Keep backfilled history, including volumes no longer in the XML window."""
     if any(previous[key] != latest[key] for key in ("ticker", "currency")):
         raise ValueError("Replay market identity mismatch")
@@ -186,24 +224,44 @@ def append_sessions(previous: dict, latest: dict) -> bool:
     if any(a["date"] >= b["date"] for a, b in zip(bars, bars[1:])):
         raise ValueError("Replay sessions out of order")
     last = previous["bars"][-1]["date"]
-    if bars[-1]["date"] <= last:
+    if bars[-1]["date"] < last:
         return False
     tail = previous["bars"][-3:]
-    overlap = [bar for bar in bars if bar["date"] <= last][-3:]
-    fields = ("open", "high", "low", "close", "adjusted_close")
-    if len(overlap) != 3 or len(tail) != 3 or any(
-        a["date"] != b["date"] or any(
-            not math.isclose(a[k], b[k], rel_tol=1e-5, abs_tol=.005) for k in fields
-        ) for a, b in zip(tail, overlap)
-    ):
-        raise ValueError("Replay price or date mismatch at history boundary")
-    previous["source_url"] = latest["source_url"]
-    previous["bars"].extend(bar for bar in bars if bar["date"] > last)
+    overlap = [bar for bar in bars if bar["date"] <= last]
+    if len(tail) != 3 or [row["date"] for row in overlap[-3:]] != [row["date"] for row in tail]:
+        raise ValueError("Replay date mismatch at history boundary")
+    revisions = [i for i in range(-3, 0) if not same_prices(tail[i], overlap[i])]
+    if len(revisions) > 1:
+        raise ValueError("Multiple replay price revisions need review")
+    source_url = latest["source_url"]
+    if revisions:
+        offset = revisions[0]
+        revised = confirmed_revision(previous, latest, overlap, offset, confirmation)
+        previous["bars"][offset] = revised
+        print(f"Verified replay correction for {previous['ticker']} on {revised['date']}")
+    elif bars[-1]["date"] == last:
+        return False
+    previous["source_url"] = source_url
+    previous["bars"].extend(bars[len(overlap):])
     return True
+
+
+def refresh_market(market, ticker, name, zone, now):
+    def read_market():
+        if ticker == "^KS11":
+            return collect_kospi(now, include_prefix=False)
+        return collect(ticker, name, zone, now)
+
+    latest = read_market()
+    try:
+        return append_sessions(market, latest)
+    except ReplayRevision:
+        return append_sessions(market, latest, confirmation=read_market())
 
 
 def update_snapshot(snapshot: dict, now: datetime) -> bool:
     changed = False
+    failed = set(snapshot.get("refresh_failed", []))
     markets = {market["ticker"]: market for market in snapshot["markets"]}
     for ticker, name, zone in SYMBOLS:
         market = markets[ticker]
@@ -211,12 +269,15 @@ def update_snapshot(snapshot: dict, now: datetime) -> bool:
         if market["bars"][-1]["date"] >= through.isoformat():
             continue
         try:
-            # append_sessions checks the overlap and keeps the verified historical prefix.
-            latest = collect_kospi(now, include_prefix=False) if ticker == "^KS11" else collect(ticker, name, zone, now)
-            if append_sessions(market, latest):
-                changed = True
+            changed |= refresh_market(market, ticker, name, zone, now)
+            failed.discard(ticker)
         except (OSError, ValueError, KeyError, IndexError, TypeError, ET.ParseError) as error:
+            failed.add(ticker)
             print(f"::warning::Keeping previous replay history for {ticker}: {error}")
+    # Publish transitions once. Repeated outages should not churn timestamps.
+    if failed != set(snapshot.get("refresh_failed", [])):
+        changed = True
+        snapshot["refresh_failed"] = sorted(failed)
     if changed:
         snapshot["fetched_at"] = now.isoformat()
     return changed

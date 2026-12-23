@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { CandlestickSeries, ColorType, createChart, HistogramSeries, LineSeries, PriceScaleMode } from "lightweight-charts";
 import type { IChartApi, LogicalRange, Time, UTCTimestamp } from "lightweight-charts";
-import { aggregateReplay, hasOHLC, replayAverage, replayReturns } from "../dataClient/chartReplay";
+import { replayPanels, hasOHLC, replayAverage, replayReturns } from "../dataClient/chartReplay";
 import type { ReplayBar, ReplayInterval, ReplayMarket } from "../dataClient/chartReplay";
 
 interface Props {
-  markets: (ReplayMarket | undefined)[]; ranges: ReplayBar[][]; count: number;
+  markets: (ReplayMarket | undefined)[]; ranges: ReplayBar[][]; native: ReplayBar[][]; count: number;
   overlay: boolean; calendarAligned: boolean; kind: "line" | "candles"; interval: ReplayInterval;
   average: boolean; volume: boolean; logarithmic: boolean; fit: number;
 }
@@ -26,6 +26,7 @@ export function ReplayCharts(props: Props) {
   useEffect(() => {
     const instances: IChartApi[] = [];
     const renderers: ((p: Props) => void)[] = [];
+    let panels: ReturnType<typeof replayPanels> = [];
     const crosshairTargets: ((index: number | null) => void)[] = [];
     for (let panel = 0; panel < (overlay ? 1 : 2); panel++) {
       const host = hosts.current[panel];
@@ -69,16 +70,18 @@ export function ReplayCharts(props: Props) {
             label.hidden = false;
           });
         }
+        const gaps = !overlay && calendarAligned ? chart.addSeries(LineSeries, { visible: true, lastValueVisible: false, priceLineVisible: false }) : undefined;
         renderers.push(p => {
           const visible = p.ranges[index]?.slice(0, p.count) ?? [];
-          const bars = aggregateReplay(visible, p.interval);
+          const bars = panels[index]?.bars ?? [];
+          gaps?.setData(panels[index].gaps);
           if (line) line.setData(overlay ? replayReturns(visible).map(point => ({ time: elapsedAxis ? sessionTime(point.session - 1) : point.date, value: point.value })) : bars.map(bar => ({ time: bar.date, value: bar.close })));
           if (candles) candles.setData(bars.filter(hasOHLC).map(bar => ({ time: bar.date, open: bar.open!, high: bar.high!, low: bar.low!, close: bar.close })));
           if (ma) ma.setData(replayAverage(bars, 20).map(point => ({ time: point.date, value: point.value })));
           if (histogram) histogram.setData(bars.filter(bar => bar.volume !== null).map(bar => ({ time: bar.date, value: bar.volume!, color: bar.close >= (bar.open ?? bar.close) ? "#d456564d" : "#4387b54d" })));
         });
         if (!overlay) crosshairTargets.push(logical => {
-          const p = current.current, bar = logical === null ? undefined : aggregateReplay(p.ranges[index]?.slice(0, p.count) ?? [], p.interval)[logical];
+          const bar = logical === null ? undefined : panels[index]?.slots[logical];
           if (bar) chart.setCrosshairPosition(bar.close, bar.date, (line ?? candles)!);
           else chart.clearCrosshairPosition();
         });
@@ -89,6 +92,10 @@ export function ReplayCharts(props: Props) {
     if (!overlay && instances.length === 2) instances.forEach((chart, index) => {
       chart.timeScale().subscribeVisibleLogicalRangeChange((range: LogicalRange | null) => {
         if (!range || synchronizing) return;
+        // Elapsed-time panels can finish months apart. Let each retain its
+        // own latest viewport after the shorter series has ended.
+        if (!calendarAligned && panels[0]?.slots.length !== panels[1]?.slots.length
+            && current.current.ranges.some(rows => rows.length < current.current.count)) return;
         synchronizing = true;
         try { instances[1 - index].timeScale().setVisibleLogicalRange(range); } finally { synchronizing = false; }
       });
@@ -109,9 +116,9 @@ export function ReplayCharts(props: Props) {
       // right edge, including fractional offsets from a wheel zoom or drag.
       const scale = instances[0]?.timeScale();
       const view = scale?.getVisibleLogicalRange();
-      const length = (p: Props) => overlay ? p.count : Math.max(...p.ranges.map(rows =>
-        aggregateReplay(rows.slice(0, p.count), p.interval).length));
+      const length = (p: Props) => overlay ? p.count : Math.max(0, ...panels.map(panel => panel.slots.length));
       const oldLength = previous && view && !reset && !seek ? length(previous) : 0;
+      if (!overlay) panels = replayPanels(value.native, value.ranges, value.count, value.interval, calendarAligned);
       renderers.forEach(render => render(value));
       if (reset) {
         instances.forEach(chart => chart.timeScale().fitContent());
@@ -129,7 +136,7 @@ export function ReplayCharts(props: Props) {
     update.current(current.current);
     return () => { update.current = () => {}; charts.current = []; instances.forEach(chart => chart.remove()); };
   }, [overlay, elapsedAxis, kind, interval, average, volume, logarithmic, kospiIndex]);
-  useEffect(() => { update.current(props); }, [props.ranges, props.count, props.markets, props.fit]);
+  useEffect(() => { update.current(props); }, [props.ranges, props.native, props.count, props.markets, props.fit]);
 
   function download() {
     const images = charts.current.map(chart => chart.takeScreenshot());

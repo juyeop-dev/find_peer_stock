@@ -6,7 +6,7 @@ import { priceArchiveUrl } from './compiled-price-archive.mjs';
 
 const source = await readFile(new URL('../src/dataClient/chartReplay.ts', import.meta.url), 'utf8');
 const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const { alignReplayDates, aggregateReplay, hasOHLC, replayAverage, replayRange, replayReturns, validateReplayMarket, validReplayDate } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
+const { replayPanels, replayPanelBars, replayLimit, replayDelayed, alignReplayDates, aggregateReplay, hasOHLC, replayAverage, replayRange, replayReturns, validateReplayMarket, validReplayDate } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 const bar = (date, close, extra = {}) => ({ date, close, adjusted_close: close, volume: null, ...extra });
 const { initialReplaySettings, restoreReplaySettings, serializeReplaySettings, replayYearStart } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 
@@ -162,14 +162,17 @@ test('market snapshots share a request and revalidate after five minutes', async
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(options.cache, 'no-cache');
     calls++;
-    return Response.json({ schema_version: 1, markets: ['^KS11', 'GC=F'].map(ticker => ({
+    return Response.json({ schema_version: 1, refresh_failed: calls === 1 ? ['GC=F'] : [], markets: ['^KS11', 'GC=F'].map(ticker => ({
       ticker, currency: 'USD', source: 'test', bars: [bar('2026-12-21', calls)],
     })) });
   });
-  await Promise.all([getReplayMarket('^KS11'), getReplayMarket('GC=F')]);
+  const [index, gold] = await Promise.all([getReplayMarket('^KS11'), getReplayMarket('GC=F')]);
+  assert.equal(index.warning, undefined);
+  assert.match(gold.warning, /원본 수집 실패/);
   assert.equal(calls, 1);
   now += REPLAY_REFRESH_MS;
   assert.equal((await getReplayMarket('^KS11')).bars[0].close, 2);
+  assert.equal((await getReplayMarket('GC=F')).warning, undefined);
 });
 
 test('same-date replay shares the return base, skips internal holidays and keeps newer closing bars', () => {
@@ -262,4 +265,77 @@ test('retained real data supports the requested KOSPI 2022 and gold 2024 example
     assert.equal(replayReturns(selected)[0].value, 0);
     if (ticker === '^KS11') assert.equal(selected[0].date, '2022-01-03', 'KOSPI must include the first actual 2022 session');
   }
+});
+
+
+test('a close-only refresh never rewrites a dividend-adjusted return, even with complete overlap', async t => {
+  const data = mockStock(t, 'DIV');
+  data.archive.prices[0][2] = 8;
+  const read = () => getReplayMarket('DIV', 'Dividend');
+  const first = await read();
+  data.now += REPLAY_REFRESH_MS;
+  data.closes = { currency: 'USD', closes: [...data.archive.prices.map(([d, c]) => [d, c]), ['2026-12-17', 13]] };
+  const next = await read();
+  assert.deepEqual(replayReturns(next.bars), replayReturns(first.bars));
+  assert.equal(next.basis, 'adjusted');
+  assert.match(next.warning, /수정종가/);
+  data.now += REPLAY_REFRESH_MS;
+  data.closes.closes.shift();
+  assert.deepEqual((await read()).bars, first.bars);
+  data.now += REPLAY_REFRESH_MS;
+  data.archive.prices.push(['2026-12-17', 13, 13]);
+  const corrected = await read();
+  assert.equal(corrected.bars.at(-1).close, 13);
+  assert.equal(corrected.warning, undefined);
+});
+
+test('a failed stock refresh keeps the last successful check and retries without waiting for cache expiry', async t => {
+  const data = mockStock(t, 'LOST');
+  const read = () => getReplayMarket('LOST', 'Offline');
+  const first = await read();
+  const archive = data.archive;
+  data.now += REPLAY_REFRESH_MS;
+  data.archive = null;
+  const failed = await read();
+  assert.equal(failed.checkedAt, first.checkedAt);
+  assert.match(failed.warning, /실패/);
+  data.archive = archive;
+  const recovered = await read();
+  assert.equal(recovered.warning, undefined);
+  assert.ok(recovered.checkedAt > first.checkedAt);
+});
+
+test('local candles and averages include the other market’s holidays but never a hidden session', () => {
+  const rows = [21, 22, 23, 24, 25, 28].map((d, i) => bar('2026-09-' + d, 100+i, {
+    open: 100, high: 110+i, low: 90-i, volume: 10,
+  }));
+  const [aligned] = alignReplayDates(rows, [rows[0], rows[1], rows[2], rows[5]]);
+  const before = replayPanelBars(rows, aligned, 3, 'week');
+  assert.equal(before[0].volume, 30);
+  assert.equal(before[0].low, 88);
+  const after = replayPanelBars(rows, aligned, 4, 'week');
+  assert.deepEqual(after, aggregateReplay(rows, 'week'));
+  assert.equal(after[0].close, 104);
+  assert.equal(after[0].volume, 50);
+  assert.deepEqual(replayPanelBars(rows, aligned, 4, 'month'), aggregateReplay(rows, 'month'));
+  assert.deepEqual(replayAverage(replayPanelBars(rows, aligned, 4, 'day'), 3), replayAverage(rows, 3));
+  assert.deepEqual(replayPanelBars(rows, aligned, 0, 'week'), []);
+  const panels = replayPanels([rows, aligned], [aligned, aligned], 4, 'day', true);
+  assert.equal(panels[0].slots[3].date, '2026-09-24');
+  assert.equal(panels[1].slots[3], undefined);
+  assert.deepEqual(panels[1].gaps, [{ time: '2026-09-24' }, { time: '2026-09-25' }]);
+  assert.equal(panels[0].slots[5].date, panels[1].slots[5].date);
+});
+
+test('latest ranges with different starts reach both endpoints, historical comparisons stop together', () => {
+  const ranges = [Array(240), Array(143)];
+  assert.equal(replayLimit(ranges, false, true), 240);
+  assert.equal(replayLimit(ranges, false, false), 143);
+  assert.equal(replayLimit(ranges, true, false), 240);
+});
+
+test('delay indicator allows weekends and does not treat a retired stock as overdue', () => {
+  assert.equal(replayDelayed('2026-12-18', '2026-12-21', false), false);
+  assert.equal(replayDelayed('2026-12-18', '2026-12-23', false), true);
+  assert.equal(replayDelayed('2026-12-18', '2026-12-23', true), false);
 });

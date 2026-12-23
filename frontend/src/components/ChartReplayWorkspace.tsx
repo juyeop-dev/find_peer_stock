@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { alignReplayDates, hasOHLC, initialReplaySettings, restoreReplaySettings, serializeReplaySettings,
-  REPLAY_PRESET, replayRange, replayReturns, replayToday, replayYearStart } from "../dataClient/chartReplay";
+  REPLAY_PRESET, replayDelayed, replayLimit, replayRange, replayReturns, replayToday, replayYearStart } from "../dataClient/chartReplay";
 import type { ReplaySelection, ReplaySettings as Settings } from "../dataClient/chartReplay";
+import { invalidateReplayCheck } from "../dataClient/chartReplayClient";
 import { MobileDetails } from "./MobileLayout";
 import { ReplayCharts } from "./ReplayCharts";
 import { ReplaySelectionEditor } from "./ReplaySelectionEditor";
@@ -39,18 +40,19 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
       ({ ...row, start: yearStart ?? row.start, end: advance && row.end === previous ? end : row.end })) }));
   }, [today, yearStart, active, playing, settings.selections, settings.count]);
   const [selectionA, selectionB] = settings.selections;
+  const throughToday = settings.selections.every(row => row.end === today);
   const calendarAligned = selectionA.start === selectionB.start && selectionA.end === selectionB.end;
   const selectedRanges = useMemo(() => settings.selections.map((selection, i) => replayRange(markets[i]?.bars ?? [], selection.start, selection.end)), [markets, settings.selections]);
   const ranges = useMemo(() => calendarAligned ? alignReplayDates(selectedRanges[0], selectedRanges[1]) : selectedRanges, [calendarAligned, selectedRanges]);
-  const errors = [first, second].map((row, i) => !settings.selections[i].ticker ? "비교할 종목을 선택해 주세요." : row.error ?? (!row.loading && selectedRanges[i].length < (calendarAligned ? 1 : 2) ? "선택 기간의 거래일이 부족합니다. 제공 범위를 확인해 주세요." : ""));
+  const errors = [first, second].map((row, i) => !settings.selections[i].ticker ? "비교할 종목을 선택해 주세요." : row.error ?? (!row.loading && selectedRanges[i].length < (calendarAligned || throughToday ? 1 : 2) ? "선택 기간의 거래일이 부족합니다. 제공 범위를 확인해 주세요." : ""));
   const missingCommonDates = calendarAligned && !first.loading && !second.loading && errors.every(error => !error) && !ranges[0].length;
   const ready = !first.loading && !second.loading && errors.every(error => !error) && !missingCommonDates;
   // Slice the shorter series at its actual end, without inventing a price.
-  const maximum = ready ? (calendarAligned ? Math.max : Math.min)(...ranges.map(rows => rows.length)) : 1;
+  const maximum = ready ? replayLimit(ranges, calendarAligned, throughToday) : 1;
   // A newly applied selection opens its whole available comparison period.
   // Keep that intent while either market is still loading.
   const count = Math.min(settings.count ?? maximum, maximum);
-  const candleAvailable = ranges.every(rows => rows.length > 0 && rows.every(hasOHLC));
+  const candleAvailable = selectedRanges.every(rows => rows.length > 0 && rows.every(hasOHLC));
   const patch = useCallback((value: Partial<Settings>) => {
     setSettings(previous => ({ ...previous, ...value }));
     setNotice("");
@@ -111,17 +113,38 @@ export function ChartReplayWorkspace({ ticker, name, exchange, active = true }: 
     {missingCommonDates && <p className="replayNotice" role="alert">공통 거래일이 없습니다. 비교 기간을 확인해 주세요.</p>}
     <div className="replayReadouts">{[first, second].map((row, index) => {
       const visible = ranges[index].slice(0, ready ? count : 0), bar = visible.at(-1), change = replayReturns(visible).at(-1)?.value;
+      const market = row.market;
+      const last = market?.bars.at(-1)?.date;
+      const delayed = last && replayDelayed(last, today, Boolean(row.retired));
+      const retryMarket = () => {
+        const { ticker, exchange } = settings.selections[index];
+        invalidateReplayCheck(ticker, exchange);
+        setPlaying(false);
+        setRetry(values => values.map((v, i) => i === index ? v + 1 : v));
+      };
       return <div key={index} className={`replayReadout replayReadout${index}`} data-replay-series={index} data-visible-bars={visible.length} data-visible-date={bar?.date ?? ""}>
         <div><strong>{index === 0 ? "A" : "B"} · {settings.selections[index].name}</strong><span>{settings.selections[index].ticker}</span></div>
-        {row.loading || index === 1 && peerPending ? <p role="status">{index === 1 && peerPending ? "비슷한 종목을 확인하고 있습니다…" : "저장된 가격을 불러오는 중…"}</p> : errors[index] ? <p role="alert">{errors[index]} {settings.selections[index].ticker && <button type="button" onClick={() => setRetry(values => values.map((v, i) => i === index ? v + 1 : v))}>다시 조회</button>}</p> : <>
+        {row.loading || index === 1 && peerPending ? <p role="status">{index === 1 && peerPending ? "비슷한 종목을 확인하고 있습니다…" : "저장된 가격을 불러오는 중…"}</p> : errors[index] ? <p role="alert">{errors[index]} {settings.selections[index].ticker && <button type="button" onClick={retryMarket}>다시 조회</button>}</p> : <>
           <div className="replayReadoutValue"><time>{bar?.date ?? "—"}</time><strong>{bar?.close.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) ?? "—"} <small>{row.market?.ticker === "^KS11" ? "pt" : row.market?.currency}</small></strong><span className={change !== undefined && change < 0 ? "negative" : "positive"}>{change === undefined ? "—" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`}</span></div>
           {bar && hasOHLC(bar) && <p className="replayOHLC">시 {bar.open!.toFixed(2)} · 고 {bar.high!.toFixed(2)} · 저 {bar.low!.toFixed(2)} · 종 {bar.close.toFixed(2)}</p>}
         </>}
-        {row.market && <p className="replaySource">제공 범위 {row.market.bars[0].date} ~ {row.market.bars.at(-1)!.date} · {row.market.source}{row.market.bars.every(hasOHLC) ? " · 실제 OHLC" : " · 종가 자료"}</p>}
+        {market && <p className="replaySource">제공 범위 {market.bars[0].date} ~ {market.bars.at(-1)!.date} · {market.source}{market.bars.every(hasOHLC) ? " · 실제 OHLC" : " · 종가 자료"} · {market.basis === "adjusted" ? "수정종가" : "종가"} 기준 수익률</p>}
+        {market && <div className="replayFreshness" role="status">
+          <span>최종 거래일 {last} · {row.retired ? "거래 종료" : market.checkedAt
+            ? `마지막 조회 ${new Date(market.checkedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} (한국 시간)` : "확인 시각 없음"}</span>
+          {market.warning && <strong>{market.warning}</strong>}
+          {delayed && <strong>자료 지연 또는 현지 휴장 가능성이 있습니다.</strong>}
+          {row.refreshing ? <span>갱신 확인 중…</span> : (market.warning || delayed) &&
+            <button type="button" onClick={retryMarket}>다시 조회</button>}
+        </div>}
       </div>;
     })}</div>
-    <ReplayCharts markets={markets} ranges={ready ? ranges : [[], []]} count={ready ? count : 0} overlay={settings.overlay} calendarAligned={calendarAligned} kind={candleAvailable ? settings.kind : "line"} interval={settings.interval} average={settings.average} volume={settings.volume} logarithmic={settings.logarithmic} fit={fit} />
-    <p className="replayFootnote">{calendarAligned ? "첫 공통 거래일의 수정종가를 기준으로 공통 거래일의 수익률을 비교합니다. 한쪽 자료가 먼저 끝나면 다른 쪽은 최신 거래일까지 표시합니다." : "각 시장의 첫 거래일부터 경과 거래일 수를 맞추고, 짧은 기간의 마지막 거래일에서 함께 멈춥니다. 수익률은 각 기간의 첫 수정종가를 기준으로 계산합니다."} 주·월봉과 MA 20은 공개된 일봉으로 계산하며, 수익률에 환율은 반영하지 않습니다.{settings.selections.some(row => row.ticker === "GC=F") && " 금은 GC=F 연속선물로 계약 교체의 영향을 받습니다."}</p>
+    <ReplayCharts markets={markets} native={selectedRanges} ranges={ready ? ranges : [[], []]} count={ready ? count : 0} overlay={settings.overlay} calendarAligned={calendarAligned} kind={candleAvailable ? settings.kind : "line"} interval={settings.interval} average={settings.average} volume={settings.volume} logarithmic={settings.logarithmic} fit={fit} />
+    <p className="replayFootnote">{calendarAligned
+      ? "첫 공통 거래일부터 공통 거래일의 수익률을 비교합니다. 한쪽 자료가 먼저 끝나면 다른 쪽은 최신 거래일까지 표시합니다."
+      : throughToday
+        ? "각 기간의 첫 거래일부터 경과 거래일 수를 맞춥니다. 짧은 쪽이 끝나도 다른 쪽은 최신 거래일까지 표시합니다."
+        : "각 기간의 첫 거래일부터 경과 거래일 수를 맞추고 짧은 기간의 마지막 거래일에서 함께 멈춥니다."} 주·월봉과 MA 20은 각 시장의 거래일로 계산합니다. 수익률은 위에 표시된 가격 기준을 사용하며 환율은 반영하지 않습니다.{settings.selections.some(row => row.ticker === "GC=F") && " 금은 GC=F 연속선물로 계약 교체의 영향을 받습니다."}</p>
     {settings.overlay && !calendarAligned && <p className="replayFootnote">수익률 겹쳐 보기는 일봉 기준입니다. 가로축의 1봉은 각 기간의 첫 거래일입니다.</p>}
   </section>;
 }

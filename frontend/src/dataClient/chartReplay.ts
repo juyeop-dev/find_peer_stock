@@ -4,6 +4,7 @@ export interface ReplayBar {
 }
 export interface ReplayMarket {
   ticker: string; name: string; currency: string; source: string; bars: ReplayBar[];
+  basis?: "close" | "adjusted"; checkedAt?: number; warning?: string;
 }
 export interface ReplaySelection { ticker: string; name: string; exchange?: string; start: string; end: string }
 export type ReplayInterval = "day" | "week" | "month";
@@ -89,6 +90,23 @@ export function replayRange(bars: ReplayBar[], start: string, end: string): Repl
   return bars.filter(bar => bar.date >= start && bar.date <= end);
 }
 
+export function replayLimit(ranges: ReplayBar[][], aligned: boolean, throughToday: boolean) {
+  return (aligned || throughToday ? Math.max : Math.min)(...ranges.map(rows => rows.length));
+}
+
+// Allow one full weekday for time zones and publication. A longer gap may
+// still be a local holiday, so the UI labels this as a possible delay.
+export function replayDelayed(last: string, today: string, retired: boolean) {
+  if (retired) return false;
+  const day = new Date(today);
+  let weekdays = 0;
+  while (weekdays < 2) {
+    day.setUTCDate(day.getUTCDate() - 1);
+    if (day.getUTCDay() % 6 !== 0) weekdays++;
+  }
+  return last < day.toISOString().slice(0, 10);
+}
+
 export function alignReplayDates(first: ReplayBar[], second: ReplayBar[]): ReplayBar[][] {
   // Keep the common return base and skip holidays inside the overlap. After
   // the shorter series ends, only the other market can have further bars.
@@ -103,15 +121,21 @@ export function alignReplayDates(first: ReplayBar[], second: ReplayBar[]): Repla
     second.filter(bar => sharedDates.has(bar.date) || bar.date > firstEnd),
   ];
 }
+function periodKey(date: string, interval: ReplayInterval) {
+  if (interval === "day") return date;
+  if (interval === "month") return date.slice(0, 7) + "-01";
+  const day = new Date(date);
+  day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
+  return day.toISOString().slice(0, 10);
+}
+
 // Aggregate only the bars already revealed by replay. A weekly/monthly bar
 // must never contain a high, low, close or volume from a hidden future day.
 export function aggregateReplay(bars: ReplayBar[], interval: ReplayInterval): ReplayBar[] {
   if (interval === "day") return bars;
   const groups = new Map<string, ReplayBar[]>();
   for (const bar of bars) {
-    const day = new Date(`${bar.date}T12:00:00Z`);
-    if (interval === "week") day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
-    const key = interval === "month" ? bar.date.slice(0, 7) : day.toISOString().slice(0, 10);
+    const key = periodKey(bar.date, interval);
     const rows = groups.get(key) ?? []; rows.push(bar); groups.set(key, rows);
   }
   return [...groups.values()].map(rows => {
@@ -121,6 +145,26 @@ export function aggregateReplay(bars: ReplayBar[], interval: ReplayInterval): Re
       ...(rows.every(hasOHLC) ? { open: first.open, high: Math.max(...rows.map(b => b.high!)), low: Math.min(...rows.map(b => b.low!)) } : {}) };
   });
 }
+// The comparison calendar controls the reveal date only. Candles, volume
+// and indicators must retain sessions skipped by the comparison market.
+export function replayPanelBars(native: ReplayBar[], comparison: ReplayBar[], count: number, interval: ReplayInterval) {
+  const cutoff = comparison[Math.min(count, comparison.length) - 1]?.date;
+  if (!cutoff) return [];
+  return aggregateReplay(native.filter(bar => bar.date <= cutoff), interval);
+}
+
+// Keep logical scrolling and crosshairs aligned, with whitespace on days
+// when only one market traded. Never feed placeholders into indicators.
+export function replayPanels(native: ReplayBar[][], comparison: ReplayBar[][], count: number, interval: ReplayInterval, aligned: boolean) {
+  const panels = native.map((rows, i) => replayPanelBars(rows, comparison[i], count, interval));
+  const keys = aligned ? [...new Set(panels.flat().map(b => periodKey(b.date, interval)))].sort() : [];
+  return panels.map(bars => {
+    if (!aligned) return { bars, slots: bars, gaps: [] as { time: string }[] };
+    const byPeriod = new Map(bars.map(bar => [periodKey(bar.date, interval), bar]));
+    return { bars, slots: keys.map(key => byPeriod.get(key)), gaps: keys.filter(key => !byPeriod.has(key)).map(time => ({ time })) };
+  });
+}
+
 export function replayReturns(bars: ReplayBar[]) {
   const base = bars[0]?.adjusted_close;
   return bars.map((bar, index) => ({ session: index + 1, date: bar.date, value: (bar.adjusted_close / base - 1) * 100 }));
