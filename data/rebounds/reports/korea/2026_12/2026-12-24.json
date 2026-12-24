@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "market": "korea",
+  "date": "2026-12-24",
+  "rules": {
+    "KOSPI": {
+      "market_cap_min": 5000000000000,
+      "rebound_min": 8
+    },
+    "KOSDAQ": {
+      "market_cap_min": 1000000000000,
+      "rebound_min": 5
+    }
+  },
+  "entries": [
+    {
+      "ticker": "307950.KS",
+      "name": "현대오토에버",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 500000,
+      "low": 458000,
+      "change_pct": 9.170305676855897,
+      "rebound_pct": 9.170305676855905,
+      "market_cap": 12779171485901,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Information Technology Services"
+    },
+    {
+      "ticker": "064400.KS",
+      "name": "LG씨엔에스",
+      "exchange": "KOSPI",
+      "currency": "KRW",
+      "price": 104800,
+      "low": 96100,
+      "change_pct": 7.048008171603677,
+      "rebound_pct": 9.053069719042671,
+      "market_cap": 9533577301025,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Information Technology Services"
+    },
+    {
+      "ticker": "100790.KQ",
+      "name": "미래에셋벤처투자",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 23900,
+      "low": 21550,
+      "change_pct": 12.470588235294118,
+      "rebound_pct": 10.904872389791187,
+      "market_cap": 1165907696152,
+      "market_cap_currency": "KRW",
+      "sector": "Finance",
+      "industry": "Investment Managers"
+    },
+    {
+      "ticker": "053800.KQ",
+      "name": "안랩",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 358000,
+      "low": 337000,
+      "change_pct": 0.8450704225352111,
+      "rebound_pct": 6.231454005934722,
+      "market_cap": 3267449986935,
+      "market_cap_currency": "KRW",
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    {
+      "ticker": "036540.KQ",
+      "name": "SFA반도체",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 9470,
+      "low": 8980,
+      "change_pct": 3.723986856516977,
+      "rebound_pct": 5.456570155901996,
+      "market_cap": 1470766017151,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    {
+      "ticker": "218410.KQ",
+      "name": "RFHIC",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 89700,
+      "low": 85300,
+      "change_pct": 5.529411764705882,
+      "rebound_pct": 5.158264947245028,
+      "market_cap": 2062083143234,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    {
+      "ticker": "032500.KQ",
+      "name": "케이엠더블유",
+      "exchange": "KOSDAQ",
+      "currency": "KRW",
+      "price": 26000,
+      "low": 24750,
+      "change_pct": 4,
+      "rebound_pct": 5.050505050505061,
+      "market_cap": 1035806234550,
+      "market_cap_currency": "KRW",
+      "sector": "Electronic Technology",
+      "industry": "Electronic Production Equipment"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "fetched_at": "2026-12-24T06:53:00.680343+00:00",
+    "session": "daily",
+    "timezone": "Asia/Seoul",
+    "scanned_symbols": 2638,
+    "excluded": {
+      "below_market_cap": 2345,
+      "declining": 103,
+      "below_rebound": 60,
+      "stale_session": 9,
+      "missing_market_cap": 7,
+      "unsupported_listing": 107
+    },
+    "latest_session_by_board": {
+      "KOSPI": "2026-12-24",
+      "KOSDAQ": "2026-12-24"
+    }
+  },
+  "sources": [
+    {
+      "label": "TradingView 국내 주식 스크리너",
+      "url": "https://kr.tradingview.com/markets/stocks-korea/market-movers-all-stocks/"
+    }
+  ]
+}
