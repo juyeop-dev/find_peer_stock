@@ -11,6 +11,7 @@ export interface TurnoverReportIndex {
 }
 
 export interface TurnoverIndex {
+  recordedMarkets?: string[];
   schema_version: 1;
   markets: NewHighMarket[];
   reports: TurnoverReportIndex[];

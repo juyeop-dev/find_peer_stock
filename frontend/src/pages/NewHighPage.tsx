@@ -196,7 +196,7 @@ export function NewHighPage() {
       {index && market ? <>
         {!small && <div className="newHighMarkets" role="group" aria-label="국가별 시장">
           {index.markets.map((item) => {
-            const recorded = index.reports.some((record) => record.market === item.id);
+            const recorded = index.recordedMarkets?.includes(item.id) || index.reports.some((record) => record.market === item.id);
             const refreshStatus = index.refresh?.[item.id]?.status;
             return <button key={item.id} aria-pressed={marketId === item.id}
               onClick={() => selectMarket(item.id)}>

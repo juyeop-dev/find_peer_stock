@@ -2,6 +2,7 @@ import {readFile,writeFile,unlink,readdir} from "node:fs/promises";
 import {resolve,join,sep} from "node:path";
 import {gzipSync,gunzipSync} from "node:zlib";
 import assert from "node:assert/strict";
+import {splitSnapshots} from "./split-snapshots.mjs";
 import {compactSector} from "../../scripts/sector_archive.mjs";
 export {compactSector};
 
@@ -37,6 +38,41 @@ export function compactPriceArchive(value, days = new Map()) {
   return {...curve(value),encoding:'stock-history-delta-v1'};
 }
 
+// Scale only columns that can be restored exactly, including the first value.
+function priceSeries(values) {
+  for (let scale=1;scale<=1e10;scale*=10) {
+    const deltas=[];
+    let previous=0;
+    for (const price of values) {
+      const current=Math.round(price*scale);
+      if (!Number.isSafeInteger(current) || current/scale!==price) break;
+      deltas.push(current-previous);
+      previous=current;
+    }
+    if (deltas.length===values.length) return [scale,deltas];
+  }
+  return [0,values];
+}
+
+export function packPriceArchive(compact) {
+  function columns(curve) {
+    const {prices,prior_snapshots,...metadata}=curve;
+    const positions=[],adjusted=[];
+    prices.forEach((row,i)=>{
+      if(row.length===3){positions.push(i);adjusted.push(row[2]);}
+    });
+    return {...metadata,prices:{
+      days:prices.map(row=>row[0]),close:priceSeries(prices.map(row=>row[1])),
+      positions,adjusted:priceSeries(adjusted)
+    },...(prior_snapshots?{prior_snapshots:prior_snapshots.map(columns)}:{})};
+  }
+  // One URL for either layout so clients never have to probe for columns.
+  const rows={...compact,encoding:"stock-history-delta-v2"};
+  const zip=value=>gzipSync(JSON.stringify(value)+'\n',{level:9});
+  const original=zip(rows),candidate=zip(columns(rows));
+  return candidate.length<original.length ? candidate : original;
+}
+
 export async function compactPublicData(output) {
   const data=join(resolve(output),"data");
   let saved=0,files=0;
@@ -55,6 +91,7 @@ export async function compactPublicData(output) {
     saved+=bytes.length-compressed.length;files++;
   };
   // Source/public files stay readable JSON; only the finished artifact changes.
+  await splitSnapshots(data);
   for(const relative of ["semiconductor/index.json","investors/index.json","chart-replay/markets.json","sectors/index.json"]) {
     try {await compress(join(data,relative));}catch(error){if(error.code!=="ENOENT")throw error;}
   }
@@ -81,14 +118,14 @@ export async function compactPublicData(output) {
   const historyRoot=join(data,'stock-history');
   const days=new Map();
   for(const name of await readdir(historyRoot).catch(error=>{if(error.code==='ENOENT')return [];throw error;})) {
-    if(!name.endsWith('.json.gz')||name.endsWith('.delta-v1.json.gz'))continue;
+    if(!name.endsWith('.json.gz')||/\.delta-v[12]\.json\.gz$/.test(name))continue;
     const path=join(historyRoot,name),bytes=await readFile(path),original=JSON.parse(gunzipSync(bytes));
     if(original.encoding==='stock-history-delta-v1')continue;
     const compact=compactPriceArchive(original,days);
-    const compressed=gzipSync(JSON.stringify(compact)+'\n',{level:9});
+    const compressed=packPriceArchive(compact);
     // A distinct URL keeps cached older clients from parsing numeric day gaps
     // as legacy ISO dates. They retain their existing original-provider fallback.
-    if(compressed.length<bytes.length){await writeFile(join(historyRoot,name.replace(/\.json\.gz$/,'.delta-v1.json.gz')),compressed);await unlink(path);saved+=bytes.length-compressed.length;files++;}
+    if(compressed.length<bytes.length){await writeFile(join(historyRoot,name.replace(/\.json\.gz$/,'.delta-v2.json.gz')),compressed);await unlink(path);saved+=bytes.length-compressed.length;files++;}
   }
   record('stock-history');
   const reboundRoot=join(data,"rebounds/korea");

@@ -7,6 +7,7 @@ import type { CalendarHistory, HistoryKind } from "./calendarHistory";
 import { applyHighIndex, applyIndex, applySemiconductor, applySummary, applyTurnoverIndex, liveDetailFor, liveQuoteFor, liveReportFor, refreshDetails, refreshQuotes, refreshScan, requestOriginal } from "./liveStockDataClient";
 import { refreshStockHistory } from "./stockHistoryClient";
 import { getStockInformation } from "./stockInformationClient";
+import { calendarPart } from "./snapshotCache";
 let refreshedCredit: CreditData | null = null;
 
 function assetUrl(path: string): string {
@@ -83,8 +84,14 @@ export async function getStockSummary(ticker: string, signal?: AbortSignal, from
   return { ...applySummary(base), ...metadata };
 }
 
+export function getMarketIndex<K extends HistoryKind>(kind: K, market: string, signal?: AbortSignal, force = false) {
+  type Index = K extends "new-highs" ? NewHighIndex : TurnoverIndex;
+  const legacy = () => fetchJson<Index>(`data/${kind}/index.json`, signal);
+  return market ? calendarPart(market, `${kind}/${market}.json.gz`, legacy, signal, force) : legacy();
+}
+
 export async function getNewHighIndex(signal?: AbortSignal, fromSource = false, current?: NewHighIndex | null, market?: string): Promise<NewHighIndex> {
-  const base = fromSource && current ? current : await fetchJson<NewHighIndex>("data/new-highs/index.json", signal);
+  const base = fromSource && current ? current : await getMarketIndex("new-highs", market ?? "", signal, fromSource);
   const scope = base.markets.some(item => item.id === market) ? market! : "korea";
   if (fromSource) await refreshScan("new-highs", scope, signal);
   return market ? applyHighIndex(base, scope) : base;
@@ -99,7 +106,7 @@ export async function getNewHighReport(market: string, date: string, signal?: Ab
 }
 
 export async function getTurnoverIndex(signal?: AbortSignal, fromSource = false, current?: TurnoverIndex | null, market?: string): Promise<TurnoverIndex> {
-  const base = fromSource && current && market !== "korea" ? current : await fetchJson<TurnoverIndex>("data/turnover/index.json", signal);
+  const base = fromSource && current && market !== "korea" ? current : await getMarketIndex("turnover", market ?? "", signal, fromSource);
   const scope = base.markets.some(item => item.id === market) ? market! : "korea";
   // The Korean calendar is a completed regular-session archive. A current
   // scanner result would replace its close ranking with an intraday list.
@@ -183,8 +190,9 @@ export async function getCreditData(signal?: AbortSignal, fromSource = false, cu
   }
 }
 
-export async function getCalendarHistory(kind: HistoryKind, market: string, year: string, signal?: AbortSignal): Promise<CalendarHistory> {
-  return fetchJson<CalendarHistory>(`data/${kind}/history/${encodeURIComponent(market)}/${encodeURIComponent(year)}.json`, signal);
+export async function getCalendarHistory(kind: HistoryKind, market: string, year: string, signal?: AbortSignal, force = false): Promise<CalendarHistory> {
+  const path = `${kind}/history/${encodeURIComponent(market)}/${encodeURIComponent(year)}.json`;
+  return calendarPart(market, path+".gz", () => fetchJson<CalendarHistory>("data/"+path, signal), signal, force);
 }
 
 export interface CalendarStockPrices {

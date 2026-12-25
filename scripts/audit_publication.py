@@ -84,8 +84,10 @@ def stock_checks(public, files, checks):
         if name.startswith(("data/stock-history/", "data/stock-information/")) and name.endswith(".json.gz"):
             stem = name.removesuffix(".json.gz")
             assert stem + ".json" not in files, name
-            if stem.endswith(".delta-v1"):
-                plain = stem.removesuffix(".delta-v1") + ".json"
+            if stem.endswith((".delta-v1", ".delta-v2")):
+                base = stem.rsplit(".", 1)[0]
+                plain = base + ".json"
+                assert not all(f"{base}.delta-v{v}.json.gz" in files for v in (1, 2)), name
                 assert plain not in files and plain + ".gz" not in files, name
     source = ROOT / "data"
     proof = source / "information-audit"
@@ -152,7 +154,33 @@ def generated_reports(public, generated, year):
     return counts
 
 
+def verify_parts(public):
+    calendar = load(public / "investors/calendar.json.gz")
+    rows = []
+    for year, version in sorted(calendar["files"].items()):
+        part = public / "investors" / f"{year}.json.gz"
+        assert file_digest(part) == version
+        days = load(part)
+        assert all(day["date"].startswith(year + "-") for day in days)
+        rows.extend(days)
+    assert rows == load(public / "investors/index.json")["history"]
+    assert calendar["sessions"] == [[r["date"], r["fetched_at"], len(r["markets"])] for r in rows]
+    for kind in ("new-highs", "turnover"):
+        original = load(public / kind / "index.json")
+        for market in original["markets"]:
+            key = market["id"]
+            versions = load(public / "versions" / f"{key}.json")
+            name = f"{kind}/{key}.json.gz"
+            assert file_digest(public / name) == versions[name]
+            for path in (public / kind / "history" / key).glob("*.json.gz"):
+                assert file_digest(path) == versions[path.relative_to(public).as_posix()]
+            part = load(public / name)
+            for field in ("reports", "closures"):
+                assert part[field] == [r for r in original.get(field, []) if r["market"] == key], (kind, key, field)
+
+
 def verify_shared(public):
+    verify_parts(public)
     source = ROOT / "data"
     histories = {}
     for kind in ("credit", "investors"):

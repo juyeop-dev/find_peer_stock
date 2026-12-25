@@ -2,13 +2,53 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 import ts from 'typescript';
 
 const source=await readFile(new URL('../src/dataClient/staticStockDataClient.ts',import.meta.url),'utf8');
 const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
   .replace(/^import .*;\r?\n/gm,'').replaceAll('import.meta.env.BASE_URL','"/"');
-const code='const liveReportFor=()=>null,liveQuoteFor=()=>undefined,liveDetailFor=()=>undefined,applySemiconductor=value=>value;\n'+js;
+const code='const calendarPart=(_market,_path,legacy)=>legacy(),liveReportFor=()=>null,liveQuoteFor=()=>undefined,liveDetailFor=()=>undefined,applySemiconductor=value=>value;\n'+js;
 const client=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+
+test('calendar polling shares reads, preserves corrections, handles partial publication and cancellation',async t=>{
+  const source=await readFile(new URL('../src/dataClient/snapshotCache.ts',import.meta.url),'utf8');
+  const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
+    .replaceAll('import.meta.env.BASE_URL','"/"');
+  const {calendarPart}=await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+  const path='new-highs/korea.json.gz', original=gzipSync('{"count":1}'), correction=gzipSync('{"count":2}');
+  let published=original, data=original, reads=0, versions=0;
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url.includes('versions/')){
+      versions++;
+      return Response.json({[path]:createHash('sha256').update(published).digest('hex')});
+    }
+    reads++;
+    return new Response(data);
+  });
+  const load=(signal,force=false)=>calendarPart('korea',path,()=>assert.fail('unexpected fallback'),signal,force);
+  const controller=new AbortController();
+  const cancelled=load(controller.signal), first=load(), second=load();
+  controller.abort();
+  await assert.rejects(cancelled,{name:'AbortError'});
+  const saved=await first;
+  assert.equal(await second,saved);
+  assert.equal(versions,1);
+  let now=Date.now();
+  t.mock.method(Date,'now',()=>now);
+  now+=60000;
+  assert.equal(await load(),saved);
+  assert.equal(versions,2);
+  assert.equal(reads,1);
+  published=correction;
+  now+=60000;
+  await assert.rejects(load(),/버전/);
+  assert.deepEqual(saved,{count:1});
+  data=correction;
+  assert.deepEqual(await load(),{count:2});
+  assert.deepEqual(await load(undefined,true),{count:2});
+  assert.equal(reads,4);
+});
 const sample={market:'taiwan',date:'2021-04-06',entries:[{ticker:'2330.TW',name:'原本',price:123.4567890123,change_pct:0,profit:-7}]};
 
 test('calendar stock observations preserve exact prices and currencies through gzip, decoded hosts and JSON fallback',async()=>{

@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 import tarfile
@@ -81,7 +82,7 @@ def release_mode(published):
                     if changed) or "unchanged"
 
 
-def file_hashes(site):
+def file_hashes(site, sizes=None):
     files = {}
     for path in site.rglob("*"):
         relative = path.relative_to(site)
@@ -93,6 +94,8 @@ def file_hashes(site):
         if path.is_file():
             with path.open("rb") as stream:
                 files[relative.as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
+                if sizes is not None:
+                    sizes[relative.as_posix()] = os.fstat(stream.fileno()).st_size
     return files
 
 
@@ -269,15 +272,29 @@ def stamp(site, reused_data_from=None, credit_updated=False, replay_updated=Fals
     source_commit = git("rev-parse", "HEAD").decode().strip()
     prior = read_object(reused_data_from.read_bytes(), MANIFEST) if reused_data_from else {}
     previous_source = prior.get("source_commit", source_commit)
+    sizes = {}
     manifest = {
         "schema_version": 1,
         "source_commit": source_commit,
         "data_source_commit": prior.get("data_source_commit", previous_source),
         "credit_source_commit": source_commit if credit_updated else prior.get("credit_source_commit", previous_source),
         "replay_source_commit": source_commit if replay_updated else prior.get("replay_source_commit", previous_source),
-        "files": file_hashes(site),
+        "files": file_hashes(site, sizes),
     }
     (site / MANIFEST).write_text(json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    sizes[MANIFEST] = (site / MANIFEST).stat().st_size
+    groups = {}
+    for name, size in sizes.items():
+        group = "/".join(name.split("/")[:2]) if name.startswith("data/") else name.split("/")[0]
+        count, total = groups.get(group, (0, 0))
+        groups[group] = count + 1, total + size
+    summary = ["### Pages storage (including manifest)", "", "| Path | Files | Bytes |", "|---|---:|---:|"]
+    summary.extend(f"| {name} | {count} | {size} |" for name, (count, size) in sorted(groups.items()))
+    summary.append(f"| **Total** | {len(sizes)} | {sum(sizes.values())} |")
+    if output := os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(output, "a", encoding="utf-8") as stream:
+            print(*summary, sep="\n", file=stream)
+    print(summary[-1])
 
 
 def read_published(base, path):
@@ -306,7 +323,11 @@ def verify_live(base, expected_manifest):
     if not required.issubset(reports):
         raise ValueError(f"Missing history samples: {sorted(required - reports.keys())}")
     paths.extend(reports.values())
-    paths.append("data/stock-history/005930.KS.delta-v1.json.gz")
+    price = "data/stock-history/005930.KS.delta-v2.json.gz"
+    paths.append(price if price in manifest["files"] else price.replace("v2", "v1"))
+    if "data/versions/korea.json" in manifest["files"]:
+        paths.extend(["data/versions/korea.json", "data/new-highs/korea.json.gz",
+                      "data/turnover/korea.json.gz", "data/investors/calendar.json.gz"])
     for path in paths:
         raw = read_published(base, path)
         if hashlib.sha256(raw).hexdigest() != manifest["files"][path]:

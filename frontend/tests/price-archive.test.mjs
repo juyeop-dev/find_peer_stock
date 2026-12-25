@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {compactPriceArchive,compactPublicData} from '../build/compact-public-data.mjs';
+import {compactPriceArchive,compactPublicData,packPriceArchive} from '../build/compact-public-data.mjs';
 import {mkdtemp,mkdir,writeFile,readFile,access,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -14,6 +14,7 @@ test('price archives preserve actual dates, precision, metadata and independent 
   assert.equal(encoded.prices[0].length,2);
   assert.equal(encoded.prices[1].length,3);
   assert.deepEqual(expandPriceArchive(JSON.parse(JSON.stringify(encoded))),original);
+  assert.deepEqual(expandPriceArchive(JSON.parse(gunzipSync(packPriceArchive(encoded)))),original);
   assert.equal(original.prices[0][0],'2014-12-26');
 });
 test('cached dates validate once without sharing gaps, prices or invalid dates',()=>{
@@ -45,11 +46,12 @@ test('artifact archives use a versioned URL and remain lossless on repeated pack
   try {
     const directory=join(folder,'data/stock-history');await mkdir(directory,{recursive:true});
     const original={ticker:'EXAMPLE',currency:'USD',source:'original',prices:Array.from({length:1000},(_,index)=>[new Date(Date.UTC(2014,0,2+index)).toISOString().slice(0,10),100+index/10,100+index/10])};
-    const legacy=join(directory,'EXAMPLE.json.gz'),packed=join(directory,'EXAMPLE.delta-v1.json.gz');
+    const legacy=join(directory,'EXAMPLE.json.gz'),packed=join(directory,'EXAMPLE.delta-v2.json.gz');
     await writeFile(legacy,gzipSync(JSON.stringify(original)));
     await compactPublicData(folder);
     await assert.rejects(access(legacy),{code:'ENOENT'});
     const bytes=await readFile(packed);
+    assert.equal(JSON.parse(gunzipSync(bytes)).prices.days.length,1000);
     assert.deepEqual(expandPriceArchive(JSON.parse(gunzipSync(bytes))),original);
     await compactPublicData(folder);assert.deepEqual(await readFile(packed),bytes);
   } finally {await rm(folder,{recursive:true,force:true});}

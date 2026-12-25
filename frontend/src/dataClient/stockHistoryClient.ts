@@ -59,7 +59,8 @@ function validate(value: StockHistory, ticker: string): StockHistory {
 export async function getPublishedStockHistory(ticker: string, signal?: AbortSignal): Promise<StockHistory> {
   const filename = encodeURIComponent(ticker.toUpperCase()).replaceAll("%", "~");
   const options: RequestInit = { signal, cache: "no-store", headers: { Accept: "application/json" } };
-  let response = await fetch(`${import.meta.env.BASE_URL}data/stock-history/${filename}.delta-v1.json.gz?t=${Date.now()}`, options);
+  let response = await fetch(`${import.meta.env.BASE_URL}data/stock-history/${filename}.delta-v2.json.gz?t=${Date.now()}`, options);
+  if (response.status === 404) response = await fetch(`${import.meta.env.BASE_URL}data/stock-history/${filename}.delta-v1.json.gz?t=${Date.now()}`, options);
   if (response.status === 404) response = await fetch(`${import.meta.env.BASE_URL}data/stock-history/${filename}.json.gz?t=${Date.now()}`, options);
   if (response.status === 404) response = await fetch(`${import.meta.env.BASE_URL}data/stock-history/${filename}.json?t=${Date.now()}`, options);
   if (!response.ok) throw new Error("저장된 일봉 없음");

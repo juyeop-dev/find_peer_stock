@@ -130,7 +130,7 @@ test("selecting a day reads its listing and opening one sector reads only its st
     requested.push(path);
     if (path === "/data/sectors/daily/2024-02-29.json.gz") return new Response(gzipSync(JSON.stringify({...save, key})));
     if (path === "/data/sectors/profiles.json.gz") return Response.json({encoding: "sector-profiles-v1", keys: [key], profiles});
-    if (path === "/data/stock-history/005930.KS.delta-v1.json.gz") return Response.json(history);
+    if (path === "/data/stock-history/005930.KS.delta-v2.json.gz") return Response.json(history);
     assert.fail(`Unexpected request ${path}`);
   };
   try {
@@ -141,7 +141,7 @@ test("selecting a day reads its listing and opening one sector reads only its st
     assert.deepEqual(requested, ["/data/sectors/daily/2024-02-29.json.gz", "/data/sectors/profiles.json.gz"]);
     for (const row of value.stocks) assert.ok(Object.values(row.returns).every(item => item === null));
     const selected = await prices.loadSectorReturns(value, [value.stocks[0]], new AbortController().signal);
-    assert.equal(requested.at(-1), "/data/stock-history/005930.KS.delta-v1.json.gz");
+    assert.equal(requested.at(-1), "/data/stock-history/005930.KS.delta-v2.json.gz");
     assert.equal(requested.length, 3);
     assert.equal(selected.stocks[0].returns.year, 50);
     assert.ok(Math.abs(selected.stocks[0].change_pct - (150 / 140 - 1) * 100) < 1e-10);

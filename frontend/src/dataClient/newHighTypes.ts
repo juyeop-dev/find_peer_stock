@@ -32,6 +32,7 @@ export interface NewHighClosure {
 }
 
 export interface NewHighIndex {
+  recordedMarkets?: string[];
   schema_version: 1;
   markets: NewHighMarket[];
   reports: NewHighReportIndex[];

@@ -118,7 +118,7 @@ export function TurnoverPage() {
     {index && market ? <>
       {!small && <div className="turnoverMarkets" role="group" aria-label="국가별 시장">
         {index.markets.map((item) => <button key={item.id} aria-pressed={marketId === item.id} onClick={() => selectMarket(item.id)}>
-          {item.label}<span>{index.reports.some((record) => record.market === item.id) ? "기록 있음" : index.refresh?.[item.id]?.status === "unsupported" ? "수집 미지원" : "기록 대기"}</span>
+          {item.label}<span>{index.recordedMarkets?.includes(item.id) || index.reports.some((record) => record.market === item.id) ? "기록 있음" : index.refresh?.[item.id]?.status === "unsupported" ? "수집 미지원" : "기록 대기"}</span>
         </button>)}
       </div>}
       <div className="turnoverLayout">

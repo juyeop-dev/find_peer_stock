@@ -8,13 +8,25 @@ import json
 def expand_price_archive(value):
     if not isinstance(value, dict) or 'encoding' not in value:
         return value
-    if value['encoding'] != 'stock-history-delta-v1':
+    if value['encoding'] not in ('stock-history-delta-v1', 'stock-history-delta-v2'):
         raise ValueError('Unknown price archive encoding')
+
+    def series(column):
+        scale, values = column
+        if not scale:
+            return values
+        from itertools import accumulate
+        return [n / scale for n in accumulate(values)]
 
     def curve(item):
         result = dict(item)
         start = result.pop('price_start')
         rows = result['prices']
+        if value['encoding'] == 'stock-history-delta-v2' and isinstance(rows, dict):
+            columns = rows
+            rows = [[gap, close] for gap, close in zip(columns['days'], series(columns['close']), strict=True)]
+            for i, adjusted in zip(columns['positions'], series(columns['adjusted']), strict=True):
+                rows[i].append(adjusted)
         day = date.fromisoformat(start) if rows else None
         if not rows and start is not None:
             raise ValueError('Empty curve has a start date')
@@ -36,7 +48,10 @@ def load(path):
     if not path.exists() and not path.name.endswith('.gz'):
         path = path.with_name(path.name + '.gz')
     if not path.exists() and path.parent.name == 'stock-history' and path.name.endswith('.json.gz'):
-        path = path.with_name(path.name.removesuffix('.json.gz') + '.delta-v1.json.gz')
+        stem = path.name.removesuffix('.json.gz')
+        path = path.with_name(stem + '.delta-v2.json.gz')
+        if not path.exists():
+            path = path.with_name(stem + '.delta-v1.json.gz')
     raw = path.read_bytes()
     value = json.loads(gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw)
     if isinstance(value, dict) and value.get('encoding') in ('sector-week-v1', 'sector-day-v1', 'sector-profiles-v1'):

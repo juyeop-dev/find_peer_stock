@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ErrorNotice } from "../components/ErrorNotice";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import { MoreStocks, useStockList } from "../components/StockListPagination";
-import { getCalendarHistory, getNewHighIndex, getTurnoverIndex } from "../dataClient/staticStockDataClient";
+import { getCalendarHistory, getMarketIndex } from "../dataClient/staticStockDataClient";
 import { usePollingData } from "../dataClient/usePollingData";
 import { addMoney, formatHistoryMoney, historyDays, mergeHistoryStocks, summarizeDays } from "../dataClient/calendarHistory";
 import type { HistoryKind, MoneyTotals } from "../dataClient/calendarHistory";
@@ -13,16 +13,20 @@ import { livePriceLabel, refreshQuotes } from "../dataClient/liveStockDataClient
 import type { SourceMetadata, StockRequest } from "../dataClient/liveStockDataClient";
 import "../styles/calendarHistory.css";
 
-async function loadIndexes(signal: AbortSignal) {
-  const [highs, turnover] = await Promise.all([getNewHighIndex(signal), getTurnoverIndex(signal)]);
-  return { highs, turnover };
-}
 const number = (value: number) => new Intl.NumberFormat("ko-KR").format(value);
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 export function CalendarHistoryPage() {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
+  const requestedMarket = params.get("market") || "korea";
+  const loadIndexes = useCallback(async (signal: AbortSignal) => {
+    const [highs, turnover] = await Promise.all([
+      getMarketIndex("new-highs", requestedMarket, signal),
+      getMarketIndex("turnover", requestedMarket, signal)
+    ]);
+    return { highs, turnover };
+  }, [requestedMarket]);
   const { data: indexes, error, loading } = usePollingData(loadIndexes);
   const [search, setSearch] = useState("");
   const kind: HistoryKind = params.get("kind") === "turnover" ? "turnover" : "new-highs";
@@ -46,8 +50,8 @@ export function CalendarHistoryPage() {
   const days = useMemo(() => allDays.filter((day) => day.date.startsWith(prefix)), [allDays, prefix]);
   const totals = useMemo(() => summarizeDays(days), [days]);
   const hasYear = allDays.some((day) => day.date.startsWith(year));
-  const loadHistory = useCallback(async (signal: AbortSignal) => {
-    const payload = await getCalendarHistory(kind, marketId, year, signal);
+  const loadHistory = useCallback(async (signal: AbortSignal, force = false) => {
+    const payload = await getCalendarHistory(kind, marketId, year, signal, force);
     if (payload.kind !== kind || payload.market !== marketId || payload.year !== year) {
       throw new Error("선택한 기간과 누적 기록이 일치하지 않습니다.");
     }

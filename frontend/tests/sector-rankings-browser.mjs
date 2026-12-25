@@ -38,7 +38,7 @@ try {
     const message = JSON.parse(event.data);
     if (message.method === "Runtime.exceptionThrown") exceptions.push(message.params.exceptionDetails);
     if (message.method === "Network.requestWillBeSent") {
-      const chart = new URL(message.params.request.url).pathname.match(/\/data\/stock-history\/([0-9A-Z]{6}\.(?:KS|KQ))(?:\.delta-v1)?\.json(?:\.gz)?$/);
+      const chart = new URL(message.params.request.url).pathname.match(/\/data\/stock-history\/([0-9A-Z]{6}\.(?:KS|KQ))(?:\.delta-v[12])?\.json(?:\.gz)?$/);
       if (chart) chartRequests.push(chart[1]);
     }
     if (message.method === "Network.requestWillBeSent" && message.params.request.postData) {
