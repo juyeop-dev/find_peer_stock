@@ -75,6 +75,16 @@ def audit(public, year=2012, *, stocks=None, reports=None):
         selected = {row["date"] for row in canonical if row["date"].startswith(prefix)}
         if kind == "investors":
             assert selected == korea
+            for row in canonical:
+                if row["date"] not in selected:
+                    continue
+                assert {m["market"] for m in row["markets"]} == {"KOSPI", "KOSDAQ"}
+                for market in row["markets"]:
+                    assert market["index"]["date"] == market["date"] == row["date"]
+                    if year == 2004:
+                        assert market["flow_unavailable"] and market["investors"] == market["details"] == []
+                    else:
+                        assert len(market["investors"]) == 4 and market["details"]
             close_only = {
                 row["date"] for row in canonical if row["date"] in selected
                 for market in row["markets"] if market["market"] == "KOSPI"
@@ -82,7 +92,7 @@ def audit(public, year=2012, *, stocks=None, reports=None):
                 and all(market["index"][key] is None for key in ("open", "high", "low"))
             }
         else:
-            assert len(selected) == {2007: 247, 2008: 249, 2009: 254, 2010: 252, 2011: 249, 2012: 249}[year]
+            assert len(selected) == {2004: 250, 2005: 250, 2006: 248, 2007: 247, 2008: 249, 2009: 254, 2010: 252, 2011: 249, 2012: 249}[year]
         result[kind] = len(selected)
 
     if stocks is not None:
@@ -108,7 +118,7 @@ def audit(public, year=2012, *, stocks=None, reports=None):
         for path in sorted((source / "stock-history").glob("[0-9a-f].json.gz")):
             for ticker, row in load(path).items():
                 extended = bool(row.get(f"historical_{year}_extension"))
-                # Include older points already present in the baseline for 2007 through 2009.
+                # Include older points already present in the baseline for 2004 through 2009.
                 if year > 2009 and not extended and ticker not in benchmarks:
                     continue
                 original = [point for point in row["prices"] if point[0].startswith(prefix)]
@@ -145,6 +155,6 @@ def audit(public, year=2012, *, stocks=None, reports=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public", type=Path, default=ROOT / "frontend/public/data")
-    parser.add_argument("--year", type=int, choices=(2007, 2008, 2009, 2010, 2011, 2012), default=2012)
+    parser.add_argument("--year", type=int, choices=(2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012), default=2012)
     args = parser.parse_args()
     print(audit(args.public, args.year), flush=True)

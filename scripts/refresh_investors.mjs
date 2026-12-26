@@ -1,7 +1,7 @@
 import { readFile, mkdir, writeFile, rename } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join,dirname } from "node:path";
-import { investorFlowPage,investorIndexPage,investorRecord,INVESTOR_SOURCE,INVESTOR_START,INVESTOR_MARKETS } from "../automation/live-api/src/investors.js";
+import { indexOnlyMarket,FLOW_START,investorFlowPage,investorIndexPage,investorRecord,INVESTOR_SOURCE,INVESTOR_START,INVESTOR_MARKETS } from "../automation/live-api/src/investors.js";
 import { localDay } from "../automation/live-api/src/providers.js";
 
 const root=fileURLToPath(new URL("../",import.meta.url)),source=join(root,"data/investors/index.json"),published=join(root,"frontend/public/data/investors/index.json");
@@ -23,20 +23,27 @@ if(process.argv[2]==="publish") {
   } else {
     const start=previous&&!process.argv.includes("--full")?new Date(Date.parse(previous.latest_date)-14*86400000).toISOString().slice(0,10):INVESTOR_START;
     async function pages(market,load,first) {
+      const lower=load===investorFlowPage && start<FLOW_START ? FLOW_START : start;
       const result=[],dates=new Set();
-      for(let page=first;page<first+100;page++) {
+      for(let page=first;page<first+150;page++) {
         const rows=await load(market,page);
         if(!rows.length)break;
-        for(const row of rows) {if(dates.has(row.date))throw new Error(`Repeated source date ${market}/${row.date}`);dates.add(row.date);if(row.date>=start&&row.date<=today)result.push(row);}
-        if(rows.at(-1).date<start)return result;
+        for(const row of rows) {if(dates.has(row.date))throw new Error(`Repeated source date ${market}/${row.date}`);dates.add(row.date);if(row.date>=lower&&row.date<=today)result.push(row);}
+        if(rows.at(-1).date<=lower)return result;
       }
-      if(!result.length || result.at(-1).date>start)throw new Error(`Incomplete investor source ${market}`);
+      if(!result.length || result.at(-1).date>lower)throw new Error(`Incomplete investor source ${market}`);
       return result;
     }
     const batches=await Promise.all(INVESTOR_MARKETS.map(async market=>{
       const [flows,indices]=await Promise.all([pages(market,investorFlowPage,0),pages(market,investorIndexPage,1)]);
       const byDate=new Map(indices.map(row=>[row.date,row]));
-      return {market,rows:flows.map(flow=>{const index=byDate.get(flow.date);if(!index)throw new Error(`Missing exact index date ${market}/${flow.date}`);return {market,...flow,index};})};
+      const beforeFlows=indices.filter(row=>row.date<FLOW_START).map(row=>indexOnlyMarket(market,row));
+      const paired=flows.map(flow=>{
+        const index=byDate.get(flow.date);
+        if(!index)throw new Error(`Missing exact index date ${market}/${flow.date}`);
+        return {market,...flow,index};
+      });
+      return {market,rows:[...beforeFlows,...paired]};
     }));
     const old=new Map((previous?.history??[]).map(row=>[row.date,row]));
     const dates=[...new Set(batches.flatMap(batch=>batch.rows.map(row=>row.date)))].sort();

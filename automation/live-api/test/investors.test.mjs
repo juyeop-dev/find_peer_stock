@@ -36,10 +36,24 @@ test("manual refresh queries both original markets and pairs exact dates even wh
   assert.ok(calls.every(call=>call.options.cf.cacheTtl===0));
   assert.ok(calls.some(call=>call.url.includes("marketType=KOSPI"))&&calls.some(call=>call.url.includes("marketType=KOSDAQ")));
 });
+test("2004 returns both dated indices without inventing flows",async()=>{
+  const response=await handle(request({kind:"investors",date:"2004-01-02"}),{},async url=>{
+    assert.ok(url.includes("/index/"));
+    return json([index("2004-01-02")]);
+  });
+  assert.equal(response.status,200);
+  const {markets}=await response.json();
+  assert.equal(markets.length,2);
+  for(const market of markets) {
+    assert.equal(market.flow_unavailable,true);
+    assert.deepEqual(market.investors,[]);
+    assert.deepEqual(market.details,[]);
+  }
+});
 test("invalid requests are rejected before source access and missing selected dates never fall back to latest",async()=>{
   let calls=0;
   const fetcher=async(url)=>{calls++;return json(url.includes('/trend/daily')?{content:[row()]}:[index("2024-01-02")]);};
-  for(const date of ["2024-02-30","2006-12-31","2099-01-01",123])assert.equal((await handle(request({kind:"investors",date}),{},fetcher)).status,400);
+  for(const date of ["2024-02-30","2003-12-31","2099-01-01",123])assert.equal((await handle(request({kind:"investors",date}),{},fetcher)).status,400);
   assert.equal(calls,0);
   const response=await handle(request({kind:"investors",date:"2024-01-03"}),{},fetcher);
   assert.equal(response.status,502);

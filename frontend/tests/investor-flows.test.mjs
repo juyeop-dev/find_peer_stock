@@ -25,7 +25,7 @@ test("year parts cover the selected date and visible month while keeping all cal
     assert.equal(investorRecords(selected).length,history.length);
   } finally {delete globalThis.mockReadPart;}
 });
-test("every archived day pairs both exact-date indices and source flows",()=>{
+test("archived days pair both indices and distinguish unavailable flows",()=>{
   archive.history.forEach(validateInvestorDay);
   assert.equal(archive.history.filter(row=>row.date.startsWith("2024-")).length,244);
   assert.equal(archive.history.filter(row=>row.date.startsWith("2023-")).length,245);
@@ -45,13 +45,20 @@ test("every archived day pairs both exact-date indices and source flows",()=>{
   assert.equal(archive.history.filter(row=>row.date.startsWith("2009-")).length,253);
   assert.equal(archive.history.filter(row=>row.date.startsWith("2008-")).length,248);
   assert.equal(archive.history.filter(row=>row.date.startsWith("2007-")).length,246);
-  assert.equal(archive.history[0].date,"2007-01-02");
+  for (const [year,count] of [[2004,249],[2005,249],[2006,247]]) {
+    assert.equal(archive.history.filter(row=>row.date.startsWith(year+"-")).length,count);
+  }
+  assert.equal(archive.history[0].date,"2004-01-02");
+  assert.deepEqual(investorTotals(archive.history[0],"all"),[]);
+  const missing=structuredClone(archive.history[0]);
+  delete missing.markets[0].flow_unavailable;
+  assert.throws(()=>validateInvestorDay(missing));
   const anomaly=archive.history.find(row=>row.date==="2015-10-08").markets.find(row=>row.market==="KOSDAQ");
   assert.equal(anomaly.market_net_difference,45000000);
   assert.ok(anomaly.source_warning);
 });
 test("whole-market totals sum money, never indices or percentages, and invalid pairs fail",()=>{
-  const row=archive.history[0],total=investorTotals(row,"all");
+  const row=archive.history.find(day=>day.date==="2005-01-03"),total=investorTotals(row,"all");
   for(const value of total)for(const key of ["buy","sell","net"])assert.equal(value[key],row.markets.reduce((sum,market)=>sum+market.investors.find(other=>other.key===value.key)[key],0));
   const bad=structuredClone(row);bad.markets[0].index.date="2024-01-03";assert.throws(()=>validateInvestorDay(bad));
   assert.throws(()=>investorTotals(row,"unknown"));

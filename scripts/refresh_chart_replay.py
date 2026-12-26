@@ -20,8 +20,8 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "data/chart-replay/markets.json"
 PUBLIC = ROOT / "frontend/public/data/chart-replay/markets.json"
-START = "2007-01-01"
-FIRST_KOSPI_SESSION = "2007-01-02"
+START = "2004-01-01"
+FIRST_KOSPI_SESSION = "2004-01-02"
 GOLD_REFRESH_START = "2012-01-01"
 KOREA = json.loads((ROOT / "automation/refresh-scheduler/src/close-times.json").read_text(encoding="utf-8"))["korea"]
 KOSPI_STATUS_URL = "https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI"

@@ -14,6 +14,12 @@ const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.Mo
 const { CHART_PERIODS, chartPeriodLabel, chartStart, historyRange, yearCovered, getStockHistory, retainHistoricalPrices } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
 const point = date => ({ date, close: 100, adjusted_close: 100, volume: null });
 
+test("all three early chart ranges start in January", () => {
+  for (const year of [2004, 2005, 2006]) {
+    assert.ok(CHART_PERIODS.includes(`since${year}`));
+    assert.equal(chartStart("2026-12-15", `since${year}`), `${year}-01-01`);
+  }
+});
 test("the 2007 range starts at the beginning of the year", () => {
   assert.ok(CHART_PERIODS.includes("since2007"));
   assert.equal(chartStart("2026-12-15", "since2007"), "2007-01-01");

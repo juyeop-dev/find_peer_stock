@@ -5,12 +5,12 @@ export type InvestorMarketKey = "KOSPI" | "KOSDAQ";
 export type InvestorKey = "personal" | "foreign" | "institution" | "other";
 export interface InvestorAmounts {key: InvestorKey; name: string; codes: string[]; buy: number; sell: number; net: number}
 export interface InvestorIndex {date: string; close: number; change: number | null; change_pct: number | null; open: number | null; high: number | null; low: number | null}
-export interface InvestorMarket {market: InvestorMarketKey; date: string; index: InvestorIndex; investors: InvestorAmounts[]; details: {code: string;name: string;buy: number;sell: number;net: number}[]; market_net_difference?: number; source_warning?: string}
+export interface InvestorMarket {flow_unavailable?: boolean; market: InvestorMarketKey; date: string; index: InvestorIndex; investors: InvestorAmounts[]; details: {code: string;name: string;buy: number;sell: number;net: number}[]; market_net_difference?: number; source_warning?: string}
 export interface InvestorDay {date: string; status: "closed" | "provisional"; fetched_at: string; markets: InvestorMarket[]}
 export interface InvestorData {schema_version: 1; source: string; source_url: string; unit: "KRW"; trade_type: "KRX"; generated_at: string; latest_date: string; history: InvestorDay[]; source_fetched_at?: string}
 export const INVESTOR_LABELS: Record<InvestorKey,string> = {personal:"개인",foreign:"외국인",institution:"기관",other:"기타법인 등"};
 export const INVESTOR_MARKETS = [{key:"all",label:"전체"},{key:"KOSPI",label:"코스피"},{key:"KOSDAQ",label:"코스닥"}] as const;
-export const INVESTOR_START = "2007-01-01";
+export const INVESTOR_START = "2004-01-01";
 type Session = [string, string, number];
 type InvestorView = InvestorData & {sessions?: Session[]};
 let cached: InvestorView | undefined, checked = 0, lastRequest = "";
@@ -22,8 +22,14 @@ export function investorRecords(data: InvestorView) {
 export const validInvestorDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 export function validateInvestorDay(row: InvestorDay): InvestorDay {
   if(!row || !validInvestorDate(row.date) || row.date<INVESTOR_START || row.date>new Date(Date.now()+9*3600000).toISOString().slice(0,10) || !["closed","provisional"].includes(row.status) || !Number.isFinite(Date.parse(row.fetched_at)) || !Array.isArray(row.markets) || row.markets.length!==2 || new Set(row.markets.map(value=>value.market)).size!==2)throw new Error("투자자 수급 자료의 날짜·시장을 확인할 수 없습니다.");
+  if (row.markets.some(market=>market.flow_unavailable === true) &&
+      !row.markets.every(market=>market.flow_unavailable === true)) throw new Error("두 시장의 수급 제공 여부가 일치하지 않습니다.");
   for(const market of row.markets) {
-    if(!["KOSPI","KOSDAQ"].includes(market.market) || market.date!==row.date || market.index?.date!==row.date || !Number.isFinite(market.index.close) || market.index.close<=0 || [market.index.change,market.index.change_pct].some(value=>value!==null&&!Number.isFinite(value)) || !Array.isArray(market.details) || !market.details.length || market.investors?.length!==4 || new Set(market.investors.map(value=>value.key)).size!==4)throw new Error("선택한 거래일의 수급과 지수가 일치하지 않습니다.");
+    if(!["KOSPI","KOSDAQ"].includes(market.market) || market.date!==row.date || market.index?.date!==row.date || !Number.isFinite(market.index.close) || market.index.close<=0 || [market.index.change,market.index.change_pct].some(value=>value!==null&&!Number.isFinite(value)))throw new Error("선택한 거래일의 지수를 확인할 수 없습니다.");
+    if (market.flow_unavailable === true && row.date < "2005-01-03" &&
+        Array.isArray(market.investors) && !market.investors.length &&
+        Array.isArray(market.details) && !market.details.length) continue;
+    if(market.flow_unavailable || !Array.isArray(market.details) || !market.details.length || market.investors?.length!==4 || new Set(market.investors.map(value=>value.key)).size!==4)throw new Error("선택한 거래일의 수급과 지수가 일치하지 않습니다.");
     for(const value of market.investors)if(!Object.hasOwn(INVESTOR_LABELS,value.key)||![value.buy,value.sell,value.net].every(Number.isSafeInteger)||value.buy<0||value.sell<0)throw new Error("투자자별 매매 금액이 올바르지 않습니다.");
   }
   return row;
@@ -31,6 +37,7 @@ export function validateInvestorDay(row: InvestorDay): InvestorDay {
 export function investorTotals(day: InvestorDay, market: string) {
   if(!INVESTOR_MARKETS.some(value=>value.key===market))throw new Error("지원하지 않는 시장입니다.");
   const selected=day.markets.filter(value=>market==="all"||value.market===market);
+  if (selected.some(row=>row.flow_unavailable)) return [];
   return (Object.keys(INVESTOR_LABELS) as InvestorKey[]).map(key=>({key,name:INVESTOR_LABELS[key],buy:selected.reduce((sum,row)=>sum+row.investors.find(value=>value.key===key)!.buy,0),sell:selected.reduce((sum,row)=>sum+row.investors.find(value=>value.key===key)!.sell,0),net:selected.reduce((sum,row)=>sum+row.investors.find(value=>value.key===key)!.net,0)}));
 }
 export async function getInvestorData(signal: AbortSignal, fromSource=false, date="", viewYear=""): Promise<InvestorView> {
