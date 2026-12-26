@@ -36,10 +36,10 @@ test("manual refresh queries both original markets and pairs exact dates even wh
   assert.ok(calls.every(call=>call.options.cf.cacheTtl===0));
   assert.ok(calls.some(call=>call.url.includes("marketType=KOSPI"))&&calls.some(call=>call.url.includes("marketType=KOSDAQ")));
 });
-test("2004 returns both dated indices without inventing flows",async()=>{
-  const response=await handle(request({kind:"investors",date:"2004-01-02"}),{},async url=>{
+test("2001 returns both dated indices without inventing flows",async()=>{
+  const response=await handle(request({kind:"investors",date:"2001-01-02"}),{},async url=>{
     assert.ok(url.includes("/index/"));
-    return json([index("2004-01-02")]);
+    return json([index("2001-01-02")]);
   });
   assert.equal(response.status,200);
   const {markets}=await response.json();
@@ -53,7 +53,7 @@ test("2004 returns both dated indices without inventing flows",async()=>{
 test("invalid requests are rejected before source access and missing selected dates never fall back to latest",async()=>{
   let calls=0;
   const fetcher=async(url)=>{calls++;return json(url.includes('/trend/daily')?{content:[row()]}:[index("2024-01-02")]);};
-  for(const date of ["2024-02-30","2003-12-31","2099-01-01",123])assert.equal((await handle(request({kind:"investors",date}),{},fetcher)).status,400);
+  for(const date of ["2024-02-30","2000-12-31","2099-01-01",123])assert.equal((await handle(request({kind:"investors",date}),{},fetcher)).status,400);
   assert.equal(calls,0);
   const response=await handle(request({kind:"investors",date:"2024-01-03"}),{},fetcher);
   assert.equal(response.status,502);
@@ -72,4 +72,9 @@ test("an unrelated malformed amount does not hide a valid requested historical d
 test("a close-only index day keeps the close without zero OHLC prices", () => {
   const result=parseInvestorIndex({localTradedAt:"2007-03-02",closePrice:"1,414.47",openPrice:"0",highPrice:"0",lowPrice:"0"});
   assert.deepEqual([result.close,result.open,result.high,result.low],[1414.47,null,null,null]);
+});
+
+test("an index close outside the original high-low range remains close-only", () => {
+  const result=parseInvestorIndex({localTradedAt:"2003-10-27",closePrice:"761.61",openPrice:"752.31",highPrice:"759.55",lowPrice:"743.38"});
+  assert.deepEqual([result.close,result.open,result.high,result.low],[761.61,null,null,null]);
 });

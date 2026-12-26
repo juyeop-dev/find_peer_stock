@@ -1,7 +1,7 @@
 import { jsonSource, localDay, numeric } from "./providers.js";
 import sourceExceptions from "../../../data/seed/investor_source_exceptions.json" with {type:"json"};
 
-export const INVESTOR_START = "2004-01-01";
+export const INVESTOR_START = "2001-01-01";
 export const FLOW_START = "2005-01-03";
 export function indexOnlyMarket(market, index) {
   if (index.date >= FLOW_START) throw new Error("Expected investor amounts");
@@ -46,7 +46,11 @@ export function parseInvestorIndex(row) {
   const signed = value => { const n=numeric(value);return n===null?null:falling?-Math.abs(n):n; };
   // Some historical index pages encode unavailable OHLC values as zero.
   const price = value => { const n = numeric(value); return n !== null && n > 0 ? n : null; };
-  return {date,close,change:signed(row.compareToPreviousClosePrice),change_pct:signed(row.fluctuationsRatio),open:price(row.openPrice),high:price(row.highPrice),low:price(row.lowPrice)};
+  const open=price(row.openPrice), high=price(row.highPrice), low=price(row.lowPrice);
+  // Keep a verified close when the source range excludes its own close or open.
+  const inconsistent = open !== null && high !== null && low !== null &&
+    (low > Math.min(open, close) || high < Math.max(open, close));
+  return {date,close,change:signed(row.compareToPreviousClosePrice),change_pct:signed(row.fluctuationsRatio),...(inconsistent ? {open:null,high:null,low:null} : {open,high,low})};
 }
 export async function investorFlowPage(market, page, fetcher=fetch, requestedDate="") {
   if (!INVESTOR_MARKETS.includes(market)) throw new Error("Unknown investor market");

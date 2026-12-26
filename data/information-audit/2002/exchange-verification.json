@@ -1,0 +1,64 @@
+{
+  "000660.KS": {
+    "source": "KRX",
+    "basis_overlap_2004": 249,
+    "matched_2004": 249,
+    "original_closes": 244,
+    "yahoo_sha256": "38c2ea035ebb3a3268f95c64f9e1b3b8cd29cb0b633c0b53fe2e29aa904ceb2a",
+    "matched_yahoo_closes": 238,
+    "reverse_split": "1:21 on 2003-04-14",
+    "suspension": [
+      "2003-03-27",
+      "2003-04-13"
+    ],
+    "sources": [
+      "https://www.khan.co.kr/article/200304140050291",
+      "https://m.mk.co.kr/amp/2500799"
+    ]
+  },
+  "2330.TW": {
+    "source": "TWSE STOCK_DAY_AVG",
+    "basis_overlap_2004": 250,
+    "matched_2004": 250,
+    "original_closes": 248,
+    "yahoo_sha256": "dbdbe5d54abde9d193e17046de903a7d9bda6a81f182c66b8a96e29a54c50833",
+    "matched_yahoo_closes": 0,
+    "scale_check_yahoo": 1.035151628261528,
+    "splits": {
+      "2001-06-26": 1.4,
+      "2002-06-19": 1.1,
+      "2003-07-07": 1.08,
+      "2004-06-14": 1.1408668,
+      "2005-06-13": 1.0499971,
+      "2006-06-20": 1.0299903,
+      "2007-06-08": 1.004999,
+      "2008-07-16": 1.005042,
+      "2009-07-15": 1.005
+    },
+    "dividend_history": "https://investor.tsmc.com/english/dividends",
+    "template": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_AVG?date={YYYYMM01}&stockNo=2330&response=json",
+    "monthly_sha256": {
+      "tsmc-01.json": "e21c7ceeb1ee51e7918e338065e8b96a230e47324cf305801c57f4ae10572ae2",
+      "tsmc-02.json": "bfe752376e2e389e5aefa37f98d7c1effa745db8c542959bae31686969612c00",
+      "tsmc-03.json": "4bd963b435faa097943d3f751e550abaa79d5852c6fe2fae49aa64be17c7ced5",
+      "tsmc-04.json": "f48ee2f0f4849aba31bfebc299b341014aeccc5e51aa4578451a45ef5ebdc0b8",
+      "tsmc-05.json": "d96b37b7e1c9dac38abe98cac2fd032e148445beefb6021ec2d2f38bb5b0980c",
+      "tsmc-06.json": "b3ee634cec27344186038d12cb826afd17e4d2ba116c7502a449f7293d794f74",
+      "tsmc-07.json": "ceeea779db1a4e5dcf0a28460e0e0f3e3cf67fe3cbe6c70202c574a1325f441e",
+      "tsmc-08.json": "aa80eb5c559cd6f1b963fcd75aecd0205ed5f5da0a5719f7f8cfa9e090668e51",
+      "tsmc-09.json": "3d3004131d46798ef3232eb574568d9e2a2475bd224b9a5d302fdee7cea6a0d2",
+      "tsmc-10.json": "c9c1703e2eb172886fdd99c892d40ba4d35a242a0017d1773de1e1c5f3f1042b",
+      "tsmc-11.json": "386ad5a2f38211e0803f6dd5466410db21641aac40fb3170edc73c4e1ac09326",
+      "tsmc-12.json": "d8ee0958b210b2adcf607b841310c21d0bde3946d952d590851c8d9fb0d216ae"
+    }
+  },
+  "005930.KS": {
+    "source": "KRX",
+    "basis_overlap_2004": 249,
+    "matched_2004": 249,
+    "original_closes": 244,
+    "yahoo_sha256": "7c13216c09b1fbf3cfee373ff58cf4364265a1980cd41033256d0030b3daaffa",
+    "matched_yahoo_closes": 241,
+    "split_factor": 50
+  }
+}

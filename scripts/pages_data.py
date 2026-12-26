@@ -18,7 +18,7 @@ from urllib.request import Request, urlopen
 
 MANIFEST = "pages-manifest.json"
 # The full audit and live spot checks must cover the same archived years.
-EARLY_YEARS = tuple(range(2004, 2013))
+EARLY_YEARS = tuple(range(2001, 2013))
 REBOUND_SESSIONS = {2014: 245, 2015: 248, 2016: 246, 2017: 243}
 HISTORY_YEARS = (*EARLY_YEARS, 2013, *REBOUND_SESSIONS)
 CREDIT = "data/credit/index.json"

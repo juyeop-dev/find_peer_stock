@@ -45,10 +45,10 @@ test("archived days pair both indices and distinguish unavailable flows",()=>{
   assert.equal(archive.history.filter(row=>row.date.startsWith("2009-")).length,253);
   assert.equal(archive.history.filter(row=>row.date.startsWith("2008-")).length,248);
   assert.equal(archive.history.filter(row=>row.date.startsWith("2007-")).length,246);
-  for (const [year,count] of [[2004,249],[2005,249],[2006,247]]) {
+  for (const [year,count] of [[2001,246],[2002,244],[2003,247],[2004,249],[2005,249],[2006,247]]) {
     assert.equal(archive.history.filter(row=>row.date.startsWith(year+"-")).length,count);
   }
-  assert.equal(archive.history[0].date,"2004-01-02");
+  assert.equal(archive.history[0].date,"2001-01-02");
   assert.deepEqual(investorTotals(archive.history[0],"all"),[]);
   const missing=structuredClone(archive.history[0]);
   delete missing.markets[0].flow_unavailable;
