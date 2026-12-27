@@ -1,0 +1,5538 @@
+{
+  "sessions": 256,
+  "fx_sources": {
+    "ECB": {
+      "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml",
+      "sha256": "2259311f9a91e313eaad353709bb7995a66c6ecf5b4f8ab052e44d6525db5adc"
+    },
+    "Federal Reserve H.10": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK,DEXUSEU,DEXSZUS,DEXSDUS,DEXNOUS,DEXCAUS,DEXDNUS,DEXJPUS,DEXHKUS",
+      "sha256": "351857b671fd81a80939e0e649100f4374a0eb92efeddba6ef24f2e4845d9d13"
+    },
+    "Federal Reserve GBP": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK",
+      "sha256": "f587f21beaca6fa1e9197294dc2381bf8d38dc450d3f195de12a0b60e6690873"
+    },
+    "Bundesbank": {
+      "url": "https://api.frankfurter.dev/v2/rates?from=1997-12-22&to=1998-12-31&providers=BBK&base=DEM&quotes=USD,GBP,CHF",
+      "sha256": "3ed4b2ebc29bbf159d46b4bbff03dad349f5e18259d668f21d4cb6641560cffb",
+      "dem_per_eur": 1.95583
+    }
+  },
+  "fx_days": {
+    "1998-01-02": {
+      "EUR": {
+        "date": "1998-01-02",
+        "usd_per_unit": 1.0853683001999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-02",
+        "usd_per_unit": 0.016417,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-05": {
+      "EUR": {
+        "date": "1998-01-05",
+        "usd_per_unit": 1.0784837786,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-05",
+        "usd_per_unit": 0.01633,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-05",
+        "usd_per_unit": 0.6755387421468622,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-06": {
+      "EUR": {
+        "date": "1998-01-06",
+        "usd_per_unit": 1.0712276493000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-06",
+        "usd_per_unit": 0.016335,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-06",
+        "usd_per_unit": 0.676132521974307,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-07": {
+      "EUR": {
+        "date": "1998-01-07",
+        "usd_per_unit": 1.0703475258,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-07",
+        "usd_per_unit": 0.016253,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-07",
+        "usd_per_unit": 0.6772773450728073,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-08": {
+      "EUR": {
+        "date": "1998-01-08",
+        "usd_per_unit": 1.0709929497,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-08",
+        "usd_per_unit": 0.016114,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-08",
+        "usd_per_unit": 0.6787944610371979,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-09": {
+      "EUR": {
+        "date": "1998-01-09",
+        "usd_per_unit": 1.0766452984,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-09",
+        "usd_per_unit": 0.016165,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-09",
+        "usd_per_unit": 0.67736909842173,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-12": {
+      "EUR": {
+        "date": "1998-01-12",
+        "usd_per_unit": 1.0771146976,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-12",
+        "usd_per_unit": 0.016221,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-12",
+        "usd_per_unit": 0.6782419967444384,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-13": {
+      "EUR": {
+        "date": "1998-01-13",
+        "usd_per_unit": 1.0747481433000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-13",
+        "usd_per_unit": 0.016345000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-13",
+        "usd_per_unit": 0.6772773450728073,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-14": {
+      "EUR": {
+        "date": "1998-01-14",
+        "usd_per_unit": 1.0711102995,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-14",
+        "usd_per_unit": 0.016301,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-14",
+        "usd_per_unit": 0.6743997841920691,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-15": {
+      "EUR": {
+        "date": "1998-01-15",
+        "usd_per_unit": 1.0722837975,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-15",
+        "usd_per_unit": 0.0163,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-15",
+        "usd_per_unit": 0.6696578048617157,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-16": {
+      "EUR": {
+        "date": "1998-01-16",
+        "usd_per_unit": 1.0692913776,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-16",
+        "usd_per_unit": 0.016337,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-16",
+        "usd_per_unit": 0.667779632721202,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-19": {
+      "EUR": {
+        "date": "1998-01-19",
+        "usd_per_unit": 1.0615071742,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-16",
+        "usd_per_unit": 0.016337,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-16",
+        "usd_per_unit": 0.667779632721202,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-20": {
+      "EUR": {
+        "date": "1998-01-20",
+        "usd_per_unit": 1.0642844528,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-20",
+        "usd_per_unit": 0.016271,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-20",
+        "usd_per_unit": 0.6674230794900888,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-21": {
+      "EUR": {
+        "date": "1998-01-21",
+        "usd_per_unit": 1.0678245051,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-21",
+        "usd_per_unit": 0.016264,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-21",
+        "usd_per_unit": 0.6729022273063724,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-22": {
+      "EUR": {
+        "date": "1998-01-22",
+        "usd_per_unit": 1.0822389722,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-22",
+        "usd_per_unit": 0.016498,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-22",
+        "usd_per_unit": 0.6802258349772125,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-23": {
+      "EUR": {
+        "date": "1998-01-23",
+        "usd_per_unit": 1.0883802783999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-23",
+        "usd_per_unit": 0.016687,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-23",
+        "usd_per_unit": 0.6920894179527994,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-26": {
+      "EUR": {
+        "date": "1998-01-26",
+        "usd_per_unit": 1.0995285094,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-26",
+        "usd_per_unit": 0.016525,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-26",
+        "usd_per_unit": 0.6856359273225917,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-27": {
+      "EUR": {
+        "date": "1998-01-27",
+        "usd_per_unit": 1.0942282101,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-27",
+        "usd_per_unit": 0.016474,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-27",
+        "usd_per_unit": 0.6897503103876397,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-28": {
+      "EUR": {
+        "date": "1998-01-28",
+        "usd_per_unit": 1.0828452794999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-28",
+        "usd_per_unit": 0.01643,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-28",
+        "usd_per_unit": 0.6838542022840731,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-29": {
+      "EUR": {
+        "date": "1998-01-29",
+        "usd_per_unit": 1.0810459159,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-29",
+        "usd_per_unit": 0.016399999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-29",
+        "usd_per_unit": 0.6815238874122538,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-01-30": {
+      "EUR": {
+        "date": "1998-01-30",
+        "usd_per_unit": 1.070816925,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-01-30",
+        "usd_per_unit": 0.016325,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-01-30",
+        "usd_per_unit": 0.6747638326585695,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-02": {
+      "EUR": {
+        "date": "1998-02-02",
+        "usd_per_unit": 1.0685872788,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-02",
+        "usd_per_unit": 0.01638,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-02",
+        "usd_per_unit": 0.678886625933469,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-03": {
+      "EUR": {
+        "date": "1998-02-03",
+        "usd_per_unit": 1.0762345741000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-03",
+        "usd_per_unit": 0.016423,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-03",
+        "usd_per_unit": 0.680781537204711,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-04": {
+      "EUR": {
+        "date": "1998-02-04",
+        "usd_per_unit": 1.0768213231,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-04",
+        "usd_per_unit": 0.016579999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-04",
+        "usd_per_unit": 0.6854009595613434,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-05": {
+      "EUR": {
+        "date": "1998-02-05",
+        "usd_per_unit": 1.089592893,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-05",
+        "usd_per_unit": 0.016545,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-05",
+        "usd_per_unit": 0.6909417536101706,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-06": {
+      "EUR": {
+        "date": "1998-02-06",
+        "usd_per_unit": 1.0894168683,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-06",
+        "usd_per_unit": 0.016475,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-06",
+        "usd_per_unit": 0.6870019236053861,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-09": {
+      "EUR": {
+        "date": "1998-02-09",
+        "usd_per_unit": 1.0803809337,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-09",
+        "usd_per_unit": 0.016338,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-09",
+        "usd_per_unit": 0.6824541049614413,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-10": {
+      "EUR": {
+        "date": "1998-02-10",
+        "usd_per_unit": 1.0797941846999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-10",
+        "usd_per_unit": 0.01623,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-10",
+        "usd_per_unit": 0.68259385665529,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-11": {
+      "EUR": {
+        "date": "1998-02-11",
+        "usd_per_unit": 1.0735746453,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-11",
+        "usd_per_unit": 0.016324,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-11",
+        "usd_per_unit": 0.6833868653044488,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-12": {
+      "EUR": {
+        "date": "1998-02-12",
+        "usd_per_unit": 1.0777796798,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-12",
+        "usd_per_unit": 0.016378999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-12",
+        "usd_per_unit": 0.6891798759476223,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-13": {
+      "EUR": {
+        "date": "1998-02-13",
+        "usd_per_unit": 1.074337419,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-13",
+        "usd_per_unit": 0.016345000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-13",
+        "usd_per_unit": 0.6823609689525759,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-16": {
+      "EUR": {
+        "date": "1998-02-16",
+        "usd_per_unit": 1.0743960939,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-13",
+        "usd_per_unit": 0.016345000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-13",
+        "usd_per_unit": 0.6823609689525759,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-17": {
+      "EUR": {
+        "date": "1998-02-17",
+        "usd_per_unit": 1.0761172243,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-17",
+        "usd_per_unit": 0.016312,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-17",
+        "usd_per_unit": 0.6788405403570701,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-18": {
+      "EUR": {
+        "date": "1998-02-18",
+        "usd_per_unit": 1.0716383736,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-18",
+        "usd_per_unit": 0.016395,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-18",
+        "usd_per_unit": 0.6807351940095303,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-19": {
+      "EUR": {
+        "date": "1998-02-19",
+        "usd_per_unit": 1.0761172243,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-19",
+        "usd_per_unit": 0.016354999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-19",
+        "usd_per_unit": 0.6795786612300374,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-20": {
+      "EUR": {
+        "date": "1998-02-20",
+        "usd_per_unit": 1.0750415178000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-20",
+        "usd_per_unit": 0.016363000000000003,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-20",
+        "usd_per_unit": 0.6800408024481469,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-23": {
+      "EUR": {
+        "date": "1998-02-23",
+        "usd_per_unit": 1.0770560227,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-23",
+        "usd_per_unit": 0.01647,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-23",
+        "usd_per_unit": 0.6893699158968704,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-24": {
+      "EUR": {
+        "date": "1998-02-24",
+        "usd_per_unit": 1.0865809148,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-24",
+        "usd_per_unit": 0.016455,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-24",
+        "usd_per_unit": 0.6878052135635189,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-25": {
+      "EUR": {
+        "date": "1998-02-25",
+        "usd_per_unit": 1.0847033179999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-25",
+        "usd_per_unit": 0.016484000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-25",
+        "usd_per_unit": 0.6824541049614413,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-26": {
+      "EUR": {
+        "date": "1998-02-26",
+        "usd_per_unit": 1.0745134437000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-26",
+        "usd_per_unit": 0.016448,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-26",
+        "usd_per_unit": 0.6823609689525759,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-02-27": {
+      "EUR": {
+        "date": "1998-02-27",
+        "usd_per_unit": 1.0798528596,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-02-27",
+        "usd_per_unit": 0.016453,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-02-27",
+        "usd_per_unit": 0.6820351930159596,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-02": {
+      "EUR": {
+        "date": "1998-03-02",
+        "usd_per_unit": 1.0821216223999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-02",
+        "usd_per_unit": 0.016472,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-02",
+        "usd_per_unit": 0.6821282401091405,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-03": {
+      "EUR": {
+        "date": "1998-03-03",
+        "usd_per_unit": 1.0767039733000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-03",
+        "usd_per_unit": 0.016525,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-03",
+        "usd_per_unit": 0.6805498843065196,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-04": {
+      "EUR": {
+        "date": "1998-03-04",
+        "usd_per_unit": 1.0767039733000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-04",
+        "usd_per_unit": 0.01646,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-04",
+        "usd_per_unit": 0.6770480704129993,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-05": {
+      "EUR": {
+        "date": "1998-03-05",
+        "usd_per_unit": 1.0796768349,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-05",
+        "usd_per_unit": 0.01645,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-05",
+        "usd_per_unit": 0.6738090425173506,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-06": {
+      "EUR": {
+        "date": "1998-03-06",
+        "usd_per_unit": 1.0672377561,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-06",
+        "usd_per_unit": 0.016325,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-06",
+        "usd_per_unit": 0.6693888479817927,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-09": {
+      "EUR": {
+        "date": "1998-03-09",
+        "usd_per_unit": 1.0692327027,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-09",
+        "usd_per_unit": 0.016364,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-09",
+        "usd_per_unit": 0.6688963210702341,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-10": {
+      "EUR": {
+        "date": "1998-03-10",
+        "usd_per_unit": 1.0682352294,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-10",
+        "usd_per_unit": 0.016381,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-10",
+        "usd_per_unit": 0.670465973851827,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-11": {
+      "EUR": {
+        "date": "1998-03-11",
+        "usd_per_unit": 1.0661424913,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-11",
+        "usd_per_unit": 0.016467,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-12": {
+      "EUR": {
+        "date": "1998-03-12",
+        "usd_per_unit": 1.0668857067,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-12",
+        "usd_per_unit": 0.016561,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-12",
+        "usd_per_unit": 0.6732646603379788,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-13": {
+      "EUR": {
+        "date": "1998-03-13",
+        "usd_per_unit": 1.070230176,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-13",
+        "usd_per_unit": 0.016658,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-13",
+        "usd_per_unit": 0.6772773450728073,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-16": {
+      "EUR": {
+        "date": "1998-03-16",
+        "usd_per_unit": 1.0734572955,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-16",
+        "usd_per_unit": 0.016682,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-16",
+        "usd_per_unit": 0.6745362563237775,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-17": {
+      "EUR": {
+        "date": "1998-03-17",
+        "usd_per_unit": 1.0747481433000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-17",
+        "usd_per_unit": 0.016742999999999997,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-17",
+        "usd_per_unit": 0.676223965377333,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-18": {
+      "EUR": {
+        "date": "1998-03-18",
+        "usd_per_unit": 1.0739266947,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-18",
+        "usd_per_unit": 0.016711,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-18",
+        "usd_per_unit": 0.6709158000670916,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-19": {
+      "EUR": {
+        "date": "1998-03-19",
+        "usd_per_unit": 1.0692913776,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-19",
+        "usd_per_unit": 0.016678,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-19",
+        "usd_per_unit": 0.6693888479817927,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-20": {
+      "EUR": {
+        "date": "1998-03-20",
+        "usd_per_unit": 1.0668857067,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-20",
+        "usd_per_unit": 0.016642999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-20",
+        "usd_per_unit": 0.6669779230307477,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-23": {
+      "EUR": {
+        "date": "1998-03-23",
+        "usd_per_unit": 1.0685286039,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-23",
+        "usd_per_unit": 0.01679,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-23",
+        "usd_per_unit": 0.6710508656556167,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-24": {
+      "EUR": {
+        "date": "1998-03-24",
+        "usd_per_unit": 1.0692327027,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-24",
+        "usd_per_unit": 0.016751000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-24",
+        "usd_per_unit": 0.6711409395973155,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-25": {
+      "EUR": {
+        "date": "1998-03-25",
+        "usd_per_unit": 1.0677071553,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-25",
+        "usd_per_unit": 0.016739,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-25",
+        "usd_per_unit": 0.6693440428380187,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-26": {
+      "EUR": {
+        "date": "1998-03-26",
+        "usd_per_unit": 1.0695847521,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-26",
+        "usd_per_unit": 0.01686,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-26",
+        "usd_per_unit": 0.671366230278617,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-27": {
+      "EUR": {
+        "date": "1998-03-27",
+        "usd_per_unit": 1.0738680198,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-27",
+        "usd_per_unit": 0.016825,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-27",
+        "usd_per_unit": 0.6679134384183809,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-30": {
+      "EUR": {
+        "date": "1998-03-30",
+        "usd_per_unit": 1.0664358658,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-30",
+        "usd_per_unit": 0.016774999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-30",
+        "usd_per_unit": 0.6574621959237344,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-03-31": {
+      "EUR": {
+        "date": "1998-03-31",
+        "usd_per_unit": 1.0590428284,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-03-31",
+        "usd_per_unit": 0.016765000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-03-31",
+        "usd_per_unit": 0.6559527714004592,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-01": {
+      "EUR": {
+        "date": "1998-04-01",
+        "usd_per_unit": 1.0574977227,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-01",
+        "usd_per_unit": 0.016739999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-01",
+        "usd_per_unit": 0.6521030322791,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-02": {
+      "EUR": {
+        "date": "1998-04-02",
+        "usd_per_unit": 1.057321698,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-02",
+        "usd_per_unit": 0.016665,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-02",
+        "usd_per_unit": 0.6528693608408958,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-03": {
+      "EUR": {
+        "date": "1998-04-03",
+        "usd_per_unit": 1.0551507267,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-03",
+        "usd_per_unit": 0.016575,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-03",
+        "usd_per_unit": 0.6535093451836361,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-06": {
+      "EUR": {
+        "date": "1998-04-06",
+        "usd_per_unit": 1.0619178985,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-06",
+        "usd_per_unit": 0.016635,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-06",
+        "usd_per_unit": 0.6542361792607131,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-07": {
+      "EUR": {
+        "date": "1998-04-07",
+        "usd_per_unit": 1.0631305131,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-07",
+        "usd_per_unit": 0.016658,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-07",
+        "usd_per_unit": 0.6537229522128521,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-08": {
+      "EUR": {
+        "date": "1998-04-08",
+        "usd_per_unit": 1.0677071553,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-08",
+        "usd_per_unit": 0.016683,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-08",
+        "usd_per_unit": 0.6620762711864407,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-09": {
+      "EUR": {
+        "date": "1998-04-09",
+        "usd_per_unit": 1.0716970485000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-09",
+        "usd_per_unit": 0.016725,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-09",
+        "usd_per_unit": 0.6610696106299994,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-14": {
+      "EUR": {
+        "date": "1998-04-14",
+        "usd_per_unit": 1.0756282668,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-14",
+        "usd_per_unit": 0.01684,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-14",
+        "usd_per_unit": 0.6700167504187605,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-15": {
+      "EUR": {
+        "date": "1998-04-15",
+        "usd_per_unit": 1.0829626293,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-15",
+        "usd_per_unit": 0.01683,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-15",
+        "usd_per_unit": 0.6697923643670461,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-16": {
+      "EUR": {
+        "date": "1998-04-16",
+        "usd_per_unit": 1.0799702093999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-16",
+        "usd_per_unit": 0.01691,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-16",
+        "usd_per_unit": 0.6648494116082707,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-17": {
+      "EUR": {
+        "date": "1998-04-17",
+        "usd_per_unit": 1.0848793427,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-17",
+        "usd_per_unit": 0.01684,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-17",
+        "usd_per_unit": 0.6664445184938355,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-20": {
+      "EUR": {
+        "date": "1998-04-20",
+        "usd_per_unit": 1.0801462341,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-20",
+        "usd_per_unit": 0.016757,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-20",
+        "usd_per_unit": 0.669478476266988,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-21": {
+      "EUR": {
+        "date": "1998-04-21",
+        "usd_per_unit": 1.0900231756,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-21",
+        "usd_per_unit": 0.016762,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-21",
+        "usd_per_unit": 0.6745362563237775,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-22": {
+      "EUR": {
+        "date": "1998-04-22",
+        "usd_per_unit": 1.0921550302999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-22",
+        "usd_per_unit": 0.016718,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-22",
+        "usd_per_unit": 0.6738544474393531,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-23": {
+      "EUR": {
+        "date": "1998-04-23",
+        "usd_per_unit": 1.0911184404,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-23",
+        "usd_per_unit": 0.016665,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-23",
+        "usd_per_unit": 0.670690811535882,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-24": {
+      "EUR": {
+        "date": "1998-04-24",
+        "usd_per_unit": 1.0875979464,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-24",
+        "usd_per_unit": 0.016678,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-24",
+        "usd_per_unit": 0.6710058377507885,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-27": {
+      "EUR": {
+        "date": "1998-04-27",
+        "usd_per_unit": 1.0892995184999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-27",
+        "usd_per_unit": 0.016733,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-27",
+        "usd_per_unit": 0.6729475100942126,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-28": {
+      "EUR": {
+        "date": "1998-04-28",
+        "usd_per_unit": 1.0926439878,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-28",
+        "usd_per_unit": 0.016673,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-28",
+        "usd_per_unit": 0.6697923643670461,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-29": {
+      "EUR": {
+        "date": "1998-04-29",
+        "usd_per_unit": 1.0877739711,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-29",
+        "usd_per_unit": 0.016701999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-29",
+        "usd_per_unit": 0.6686726847208291,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-04-30": {
+      "EUR": {
+        "date": "1998-04-30",
+        "usd_per_unit": 1.0897298011,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-04-30",
+        "usd_per_unit": 0.016727000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-04-30",
+        "usd_per_unit": 0.6664445184938355,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-01": {
+      "GBX": {
+        "date": "1998-05-01",
+        "usd_per_unit": 0.016675,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-04": {
+      "EUR": {
+        "date": "1998-05-04",
+        "usd_per_unit": 1.0951474502,
+        "provider": "Bundesbank"
+      },
+      "CHF": {
+        "date": "1998-05-04",
+        "usd_per_unit": 0.671366230278617,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-05": {
+      "EUR": {
+        "date": "1998-05-05",
+        "usd_per_unit": 1.1039291269,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-05",
+        "usd_per_unit": 0.016605,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-05",
+        "usd_per_unit": 0.6740815638692281,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-06": {
+      "EUR": {
+        "date": "1998-05-06",
+        "usd_per_unit": 1.1058067236999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-06",
+        "usd_per_unit": 0.01661,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-06",
+        "usd_per_unit": 0.6786562606040041,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-07": {
+      "EUR": {
+        "date": "1998-05-07",
+        "usd_per_unit": 1.1098161752,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-07",
+        "usd_per_unit": 0.016485,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-07",
+        "usd_per_unit": 0.6801333061280012,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-08": {
+      "EUR": {
+        "date": "1998-05-08",
+        "usd_per_unit": 1.1040464767,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-08",
+        "usd_per_unit": 0.01638,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-08",
+        "usd_per_unit": 0.6759040216289287,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-11": {
+      "EUR": {
+        "date": "1998-05-11",
+        "usd_per_unit": 1.1026187208,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-11",
+        "usd_per_unit": 0.0163,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-11",
+        "usd_per_unit": 0.6729475100942126,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-12": {
+      "EUR": {
+        "date": "1998-05-12",
+        "usd_per_unit": 1.1031272366,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-12",
+        "usd_per_unit": 0.016347,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-12",
+        "usd_per_unit": 0.6754474839581223,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-13": {
+      "EUR": {
+        "date": "1998-05-13",
+        "usd_per_unit": 1.0978464956,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-13",
+        "usd_per_unit": 0.016308,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-13",
+        "usd_per_unit": 0.6752650415288,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-14": {
+      "EUR": {
+        "date": "1998-05-14",
+        "usd_per_unit": 1.1003890746,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-14",
+        "usd_per_unit": 0.016306,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-14",
+        "usd_per_unit": 0.6738544474393531,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-15": {
+      "EUR": {
+        "date": "1998-05-15",
+        "usd_per_unit": 1.0998218839,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-15",
+        "usd_per_unit": 0.016278,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-15",
+        "usd_per_unit": 0.6720881779689495,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-18": {
+      "EUR": {
+        "date": "1998-05-18",
+        "usd_per_unit": 1.0938566024,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-18",
+        "usd_per_unit": 0.016235,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-18",
+        "usd_per_unit": 0.6720430107526881,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-19": {
+      "EUR": {
+        "date": "1998-05-19",
+        "usd_per_unit": 1.0972401883,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-19",
+        "usd_per_unit": 0.016232,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-19",
+        "usd_per_unit": 0.6745362563237775,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-20": {
+      "EUR": {
+        "date": "1998-05-20",
+        "usd_per_unit": 1.1001348167,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-20",
+        "usd_per_unit": 0.016332,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-20",
+        "usd_per_unit": 0.6775985905949315,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-21": {
+      "GBX": {
+        "date": "1998-05-21",
+        "usd_per_unit": 0.016305,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-22": {
+      "EUR": {
+        "date": "1998-05-22",
+        "usd_per_unit": 1.1093076594,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-22",
+        "usd_per_unit": 0.016318,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-22",
+        "usd_per_unit": 0.68259385665529,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-25": {
+      "EUR": {
+        "date": "1998-05-25",
+        "usd_per_unit": 1.1093663343,
+        "provider": "Bundesbank"
+      },
+      "CHF": {
+        "date": "1998-05-22",
+        "usd_per_unit": 0.68259385665529,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-26": {
+      "EUR": {
+        "date": "1998-05-26",
+        "usd_per_unit": 1.1056111407,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-26",
+        "usd_per_unit": 0.016365,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-26",
+        "usd_per_unit": 0.6802721088435374,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-27": {
+      "EUR": {
+        "date": "1998-05-27",
+        "usd_per_unit": 1.108173278,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-27",
+        "usd_per_unit": 0.016322,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-27",
+        "usd_per_unit": 0.6792555359326179,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-28": {
+      "EUR": {
+        "date": "1998-05-28",
+        "usd_per_unit": 1.0972988632,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-28",
+        "usd_per_unit": 0.016277,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-28",
+        "usd_per_unit": 0.6777363605557438,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-05-29": {
+      "EUR": {
+        "date": "1998-05-29",
+        "usd_per_unit": 1.0973575380999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-05-29",
+        "usd_per_unit": 0.016308,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-05-29",
+        "usd_per_unit": 0.6747638326585695,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-01": {
+      "GBX": {
+        "date": "1998-06-01",
+        "usd_per_unit": 0.016392,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-02": {
+      "EUR": {
+        "date": "1998-06-02",
+        "usd_per_unit": 1.0997045341,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-02",
+        "usd_per_unit": 0.016388,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-02",
+        "usd_per_unit": 0.6756756756756757,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-03": {
+      "EUR": {
+        "date": "1998-06-03",
+        "usd_per_unit": 1.1028143038,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-03",
+        "usd_per_unit": 0.016385,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-03",
+        "usd_per_unit": 0.6766815536608473,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-04": {
+      "EUR": {
+        "date": "1998-06-04",
+        "usd_per_unit": 1.1039878018,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-04",
+        "usd_per_unit": 0.016395,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-04",
+        "usd_per_unit": 0.6814310051107325,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-05": {
+      "EUR": {
+        "date": "1998-06-05",
+        "usd_per_unit": 1.1052982079,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-05",
+        "usd_per_unit": 0.016351,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-05",
+        "usd_per_unit": 0.6770480704129993,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-08": {
+      "EUR": {
+        "date": "1998-06-08",
+        "usd_per_unit": 1.102305788,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-08",
+        "usd_per_unit": 0.016324,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-08",
+        "usd_per_unit": 0.6769564040075818,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-09": {
+      "EUR": {
+        "date": "1998-06-09",
+        "usd_per_unit": 1.1003303997,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-09",
+        "usd_per_unit": 0.016347,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-09",
+        "usd_per_unit": 0.6769105801123672,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-10": {
+      "EUR": {
+        "date": "1998-06-10",
+        "usd_per_unit": 1.0958906656,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-10",
+        "usd_per_unit": 0.016277,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-10",
+        "usd_per_unit": 0.6718172657037286,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-11": {
+      "EUR": {
+        "date": "1998-06-10",
+        "usd_per_unit": 1.0958906656,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-11",
+        "usd_per_unit": 0.016292,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-11",
+        "usd_per_unit": 0.6709158000670916,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-12": {
+      "EUR": {
+        "date": "1998-06-12",
+        "usd_per_unit": 1.0816522231999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-12",
+        "usd_per_unit": 0.016315,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-12",
+        "usd_per_unit": 0.668002672010688,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-15": {
+      "EUR": {
+        "date": "1998-06-15",
+        "usd_per_unit": 1.0775840968,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-15",
+        "usd_per_unit": 0.016315,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-15",
+        "usd_per_unit": 0.6624710168930109,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-16": {
+      "EUR": {
+        "date": "1998-06-16",
+        "usd_per_unit": 1.0868742893,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-16",
+        "usd_per_unit": 0.016525,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-16",
+        "usd_per_unit": 0.667779632721202,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-17": {
+      "EUR": {
+        "date": "1998-06-17",
+        "usd_per_unit": 1.0893581934,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-17",
+        "usd_per_unit": 0.01662,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-17",
+        "usd_per_unit": 0.6702412868632708,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-18": {
+      "EUR": {
+        "date": "1998-06-18",
+        "usd_per_unit": 1.0962622732999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-18",
+        "usd_per_unit": 0.016705,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-18",
+        "usd_per_unit": 0.6682258603407952,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-19": {
+      "EUR": {
+        "date": "1998-06-19",
+        "usd_per_unit": 1.0909424157,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-19",
+        "usd_per_unit": 0.016735,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-19",
+        "usd_per_unit": 0.6693440428380187,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-22": {
+      "EUR": {
+        "date": "1998-06-22",
+        "usd_per_unit": 1.0883802783999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-22",
+        "usd_per_unit": 0.01672,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-22",
+        "usd_per_unit": 0.668002672010688,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-23": {
+      "EUR": {
+        "date": "1998-06-23",
+        "usd_per_unit": 1.0889865857,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-23",
+        "usd_per_unit": 0.016641,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-23",
+        "usd_per_unit": 0.6637902422834384,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-24": {
+      "EUR": {
+        "date": "1998-06-24",
+        "usd_per_unit": 1.0868742893,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-24",
+        "usd_per_unit": 0.016683,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-24",
+        "usd_per_unit": 0.6631299734748011,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-25": {
+      "EUR": {
+        "date": "1998-06-25",
+        "usd_per_unit": 1.0865809148,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-25",
+        "usd_per_unit": 0.016722,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-25",
+        "usd_per_unit": 0.6620762711864407,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-26": {
+      "EUR": {
+        "date": "1998-06-26",
+        "usd_per_unit": 1.0874805965999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-26",
+        "usd_per_unit": 0.016608,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-26",
+        "usd_per_unit": 0.6555227794165847,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-29": {
+      "EUR": {
+        "date": "1998-06-29",
+        "usd_per_unit": 1.0804591668999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-29",
+        "usd_per_unit": 0.016645,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-29",
+        "usd_per_unit": 0.6546644844517184,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-06-30": {
+      "EUR": {
+        "date": "1998-06-30",
+        "usd_per_unit": 1.0813392904,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-06-30",
+        "usd_per_unit": 0.016695,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-06-30",
+        "usd_per_unit": 0.6600660066006601,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-01": {
+      "EUR": {
+        "date": "1998-07-01",
+        "usd_per_unit": 1.0773493972,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-01",
+        "usd_per_unit": 0.016616,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-01",
+        "usd_per_unit": 0.6542361792607131,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-02": {
+      "EUR": {
+        "date": "1998-07-02",
+        "usd_per_unit": 1.0738093449,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-02",
+        "usd_per_unit": 0.016565,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-02",
+        "usd_per_unit": 0.6512536633018561,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-03": {
+      "EUR": {
+        "date": "1998-07-03",
+        "usd_per_unit": 1.0775840968,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-03",
+        "usd_per_unit": 0.016471,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-03",
+        "usd_per_unit": 0.6535947712418301,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-06": {
+      "EUR": {
+        "date": "1998-07-06",
+        "usd_per_unit": 1.0814566401999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-06",
+        "usd_per_unit": 0.016442000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-06",
+        "usd_per_unit": 0.6555227794165847,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-07": {
+      "EUR": {
+        "date": "1998-07-07",
+        "usd_per_unit": 1.0783077538999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-07",
+        "usd_per_unit": 0.016375,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-07",
+        "usd_per_unit": 0.654407434068451,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-08": {
+      "EUR": {
+        "date": "1998-07-08",
+        "usd_per_unit": 1.0767626482000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-08",
+        "usd_per_unit": 0.016369,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-08",
+        "usd_per_unit": 0.6544502617801047,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-09": {
+      "EUR": {
+        "date": "1998-07-09",
+        "usd_per_unit": 1.0704062007000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-09",
+        "usd_per_unit": 0.016315,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-09",
+        "usd_per_unit": 0.648508430609598,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-10": {
+      "EUR": {
+        "date": "1998-07-10",
+        "usd_per_unit": 1.0728705465,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-10",
+        "usd_per_unit": 0.016325,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-10",
+        "usd_per_unit": 0.6499837504062399,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-13": {
+      "EUR": {
+        "date": "1998-07-13",
+        "usd_per_unit": 1.0801462341,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-13",
+        "usd_per_unit": 0.016412,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-13",
+        "usd_per_unit": 0.658544616397761,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-14": {
+      "EUR": {
+        "date": "1998-07-14",
+        "usd_per_unit": 1.0853683001999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-14",
+        "usd_per_unit": 0.016354999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-14",
+        "usd_per_unit": 0.6576783952647156,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-15": {
+      "EUR": {
+        "date": "1998-07-15",
+        "usd_per_unit": 1.0868156143999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-15",
+        "usd_per_unit": 0.016337,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-15",
+        "usd_per_unit": 0.6599353263380189,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-16": {
+      "EUR": {
+        "date": "1998-07-16",
+        "usd_per_unit": 1.0927026627,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-16",
+        "usd_per_unit": 0.016387,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-16",
+        "usd_per_unit": 0.6635700066357001,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-17": {
+      "EUR": {
+        "date": "1998-07-17",
+        "usd_per_unit": 1.0938566024,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-17",
+        "usd_per_unit": 0.016427,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-17",
+        "usd_per_unit": 0.6644518272425249,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-20": {
+      "EUR": {
+        "date": "1998-07-20",
+        "usd_per_unit": 1.0980420786,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-20",
+        "usd_per_unit": 0.016479999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-20",
+        "usd_per_unit": 0.6646726487205051,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-21": {
+      "EUR": {
+        "date": "1998-07-21",
+        "usd_per_unit": 1.0941695352,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-21",
+        "usd_per_unit": 0.01643,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-21",
+        "usd_per_unit": 0.6612444620776301,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-22": {
+      "EUR": {
+        "date": "1998-07-22",
+        "usd_per_unit": 1.0945998178,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-22",
+        "usd_per_unit": 0.01642,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-22",
+        "usd_per_unit": 0.6622516556291391,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-23": {
+      "EUR": {
+        "date": "1998-07-23",
+        "usd_per_unit": 1.0909424157,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-23",
+        "usd_per_unit": 0.016474,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-23",
+        "usd_per_unit": 0.6613756613756614,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-24": {
+      "EUR": {
+        "date": "1998-07-24",
+        "usd_per_unit": 1.0963796231,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-24",
+        "usd_per_unit": 0.016594,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-24",
+        "usd_per_unit": 0.668985817500669,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-27": {
+      "EUR": {
+        "date": "1998-07-27",
+        "usd_per_unit": 1.0975531210999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-27",
+        "usd_per_unit": 0.016565,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-27",
+        "usd_per_unit": 0.6668889629876625,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-28": {
+      "EUR": {
+        "date": "1998-07-28",
+        "usd_per_unit": 1.0958906656,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-28",
+        "usd_per_unit": 0.016485,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-28",
+        "usd_per_unit": 0.6700167504187605,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-29": {
+      "EUR": {
+        "date": "1998-07-29",
+        "usd_per_unit": 1.1031272366,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-29",
+        "usd_per_unit": 0.01644,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-29",
+        "usd_per_unit": 0.6724949562878278,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-30": {
+      "EUR": {
+        "date": "1998-07-30",
+        "usd_per_unit": 1.1056111407,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-30",
+        "usd_per_unit": 0.016415,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-30",
+        "usd_per_unit": 0.6724949562878278,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-07-31": {
+      "EUR": {
+        "date": "1998-07-31",
+        "usd_per_unit": 1.0990982268,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-07-31",
+        "usd_per_unit": 0.016349,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-07-31",
+        "usd_per_unit": 0.670465973851827,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-03": {
+      "EUR": {
+        "date": "1998-08-03",
+        "usd_per_unit": 1.095460383,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-03",
+        "usd_per_unit": 0.016245,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-03",
+        "usd_per_unit": 0.6657789613848203,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-04": {
+      "EUR": {
+        "date": "1998-08-04",
+        "usd_per_unit": 1.0963209482,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-04",
+        "usd_per_unit": 0.01633,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-04",
+        "usd_per_unit": 0.668002672010688,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-05": {
+      "EUR": {
+        "date": "1998-08-05",
+        "usd_per_unit": 1.1040464767,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-05",
+        "usd_per_unit": 0.01636,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-05",
+        "usd_per_unit": 0.670465973851827,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-06": {
+      "EUR": {
+        "date": "1998-08-06",
+        "usd_per_unit": 1.1057480488,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-06",
+        "usd_per_unit": 0.016332,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-06",
+        "usd_per_unit": 0.6707807888382077,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-07": {
+      "EUR": {
+        "date": "1998-08-07",
+        "usd_per_unit": 1.1033032613,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-07",
+        "usd_per_unit": 0.01629,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-07",
+        "usd_per_unit": 0.6674676278200508,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-10": {
+      "EUR": {
+        "date": "1998-08-10",
+        "usd_per_unit": 1.0977878206999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-10",
+        "usd_per_unit": 0.016328,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-10",
+        "usd_per_unit": 0.6678688305616777,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-11": {
+      "EUR": {
+        "date": "1998-08-11",
+        "usd_per_unit": 1.094482468,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-11",
+        "usd_per_unit": 0.016295,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-11",
+        "usd_per_unit": 0.671366230278617,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-12": {
+      "EUR": {
+        "date": "1998-08-12",
+        "usd_per_unit": 1.1030490034,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-12",
+        "usd_per_unit": 0.01629,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-12",
+        "usd_per_unit": 0.6740815638692281,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-13": {
+      "EUR": {
+        "date": "1998-08-13",
+        "usd_per_unit": 1.0950887753,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-13",
+        "usd_per_unit": 0.016265,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-13",
+        "usd_per_unit": 0.6718172657037286,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-14": {
+      "EUR": {
+        "date": "1998-08-14",
+        "usd_per_unit": 1.092526638,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-14",
+        "usd_per_unit": 0.016184,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-14",
+        "usd_per_unit": 0.6626905235255136,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-17": {
+      "EUR": {
+        "date": "1998-08-17",
+        "usd_per_unit": 1.0886932112,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-17",
+        "usd_per_unit": 0.016162,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-17",
+        "usd_per_unit": 0.6653802648213455,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-18": {
+      "EUR": {
+        "date": "1998-08-18",
+        "usd_per_unit": 1.0875392715,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-18",
+        "usd_per_unit": 0.016162,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-18",
+        "usd_per_unit": 0.66203243958954,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-19": {
+      "EUR": {
+        "date": "1998-08-19",
+        "usd_per_unit": 1.0850749257,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-19",
+        "usd_per_unit": 0.016227000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-19",
+        "usd_per_unit": 0.6635700066357001,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-20": {
+      "EUR": {
+        "date": "1998-08-20",
+        "usd_per_unit": 1.0899645006999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-20",
+        "usd_per_unit": 0.016274999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-20",
+        "usd_per_unit": 0.6646726487205051,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-21": {
+      "EUR": {
+        "date": "1998-08-21",
+        "usd_per_unit": 1.0875979464,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-21",
+        "usd_per_unit": 0.016363000000000003,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-21",
+        "usd_per_unit": 0.6653359946773121,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-24": {
+      "EUR": {
+        "date": "1998-08-24",
+        "usd_per_unit": 1.0880869039,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-24",
+        "usd_per_unit": 0.01641,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-24",
+        "usd_per_unit": 0.6668444918644971,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-25": {
+      "EUR": {
+        "date": "1998-08-25",
+        "usd_per_unit": 1.0882629286,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-25",
+        "usd_per_unit": 0.016395,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-25",
+        "usd_per_unit": 0.6653359946773121,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-26": {
+      "EUR": {
+        "date": "1998-08-26",
+        "usd_per_unit": 1.0827279297,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-26",
+        "usd_per_unit": 0.016385,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-26",
+        "usd_per_unit": 0.6643194047698133,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-27": {
+      "EUR": {
+        "date": "1998-08-27",
+        "usd_per_unit": 1.0824736717999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-27",
+        "usd_per_unit": 0.016405,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-27",
+        "usd_per_unit": 0.6747638326585695,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-28": {
+      "EUR": {
+        "date": "1998-08-28",
+        "usd_per_unit": 1.091548723,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-08-28",
+        "usd_per_unit": 0.01672,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-08-28",
+        "usd_per_unit": 0.6882312456985547,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-08-31": {
+      "EUR": {
+        "date": "1998-08-31",
+        "usd_per_unit": 1.1035575192,
+        "provider": "Bundesbank"
+      },
+      "CHF": {
+        "date": "1998-08-31",
+        "usd_per_unit": 0.693625580911424,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-01": {
+      "EUR": {
+        "date": "1998-09-01",
+        "usd_per_unit": 1.1185196187,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-01",
+        "usd_per_unit": 0.016739999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-01",
+        "usd_per_unit": 0.6942034015966678,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-02": {
+      "EUR": {
+        "date": "1998-09-02",
+        "usd_per_unit": 1.1156445486,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-02",
+        "usd_per_unit": 0.016686,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-02",
+        "usd_per_unit": 0.6920415224913494,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-03": {
+      "EUR": {
+        "date": "1998-09-03",
+        "usd_per_unit": 1.1302154821,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-03",
+        "usd_per_unit": 0.016762,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-03",
+        "usd_per_unit": 0.7045726766715986,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-04": {
+      "EUR": {
+        "date": "1998-09-04",
+        "usd_per_unit": 1.1226268617,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-04",
+        "usd_per_unit": 0.01672,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-04",
+        "usd_per_unit": 0.7016559079427449,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-07": {
+      "EUR": {
+        "date": "1998-09-07",
+        "usd_per_unit": 1.1376476361,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-04",
+        "usd_per_unit": 0.01672,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-04",
+        "usd_per_unit": 0.7016559079427449,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-08": {
+      "EUR": {
+        "date": "1998-09-08",
+        "usd_per_unit": 1.1320344039999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-08",
+        "usd_per_unit": 0.016581,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-08",
+        "usd_per_unit": 0.7080648587410606,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-09": {
+      "EUR": {
+        "date": "1998-09-09",
+        "usd_per_unit": 1.1256583982000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-09",
+        "usd_per_unit": 0.01662,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-09",
+        "usd_per_unit": 0.7059654076950229,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-10": {
+      "EUR": {
+        "date": "1998-09-10",
+        "usd_per_unit": 1.1462337298,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-10",
+        "usd_per_unit": 0.016816,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-10",
+        "usd_per_unit": 0.719165767709457,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-11": {
+      "EUR": {
+        "date": "1998-09-11",
+        "usd_per_unit": 1.1576362187,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-11",
+        "usd_per_unit": 0.016847,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-11",
+        "usd_per_unit": 0.7215007215007215,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-14": {
+      "EUR": {
+        "date": "1998-09-14",
+        "usd_per_unit": 1.1491283581999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-14",
+        "usd_per_unit": 0.016774999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-14",
+        "usd_per_unit": 0.7118957784580338,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-15": {
+      "EUR": {
+        "date": "1998-09-15",
+        "usd_per_unit": 1.1600418896,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-15",
+        "usd_per_unit": 0.016742,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-15",
+        "usd_per_unit": 0.7171029042667623,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-16": {
+      "EUR": {
+        "date": "1998-09-16",
+        "usd_per_unit": 1.1511624214,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-16",
+        "usd_per_unit": 0.016758,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-16",
+        "usd_per_unit": 0.7165890361877464,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-17": {
+      "EUR": {
+        "date": "1998-09-17",
+        "usd_per_unit": 1.1609415714,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-17",
+        "usd_per_unit": 0.01684,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-17",
+        "usd_per_unit": 0.7220216606498195,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-18": {
+      "EUR": {
+        "date": "1998-09-18",
+        "usd_per_unit": 1.1526488522,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-18",
+        "usd_per_unit": 0.016835,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-18",
+        "usd_per_unit": 0.7194244604316548,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-21": {
+      "EUR": {
+        "date": "1998-09-21",
+        "usd_per_unit": 1.1632885674,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-21",
+        "usd_per_unit": 0.016845000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-21",
+        "usd_per_unit": 0.7243752263672583,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-22": {
+      "EUR": {
+        "date": "1998-09-22",
+        "usd_per_unit": 1.1558564133999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-22",
+        "usd_per_unit": 0.016837,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-22",
+        "usd_per_unit": 0.7196833393306945,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-23": {
+      "EUR": {
+        "date": "1998-09-23",
+        "usd_per_unit": 1.1576362187,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-23",
+        "usd_per_unit": 0.016798,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-23",
+        "usd_per_unit": 0.7165890361877464,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-24": {
+      "EUR": {
+        "date": "1998-09-24",
+        "usd_per_unit": 1.1621150694,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-24",
+        "usd_per_unit": 0.016944999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-24",
+        "usd_per_unit": 0.7204610951008646,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-25": {
+      "EUR": {
+        "date": "1998-09-25",
+        "usd_per_unit": 1.1748084061000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-25",
+        "usd_per_unit": 0.017023,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-25",
+        "usd_per_unit": 0.7243752263672583,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-28": {
+      "EUR": {
+        "date": "1998-09-28",
+        "usd_per_unit": 1.1627996099,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-28",
+        "usd_per_unit": 0.01704,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-28",
+        "usd_per_unit": 0.7194244604316548,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-29": {
+      "EUR": {
+        "date": "1998-09-29",
+        "usd_per_unit": 1.1689213578,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-29",
+        "usd_per_unit": 0.017068,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-29",
+        "usd_per_unit": 0.7196833393306945,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-09-30": {
+      "EUR": {
+        "date": "1998-09-30",
+        "usd_per_unit": 1.1670242027000002,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-09-30",
+        "usd_per_unit": 0.016995,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-09-30",
+        "usd_per_unit": 0.7242178447276941,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-01": {
+      "EUR": {
+        "date": "1998-10-01",
+        "usd_per_unit": 1.1878733504999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-01",
+        "usd_per_unit": 0.017044999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-01",
+        "usd_per_unit": 0.7331378299120234,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-02": {
+      "EUR": {
+        "date": "1998-10-02",
+        "usd_per_unit": 1.1973200093999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-02",
+        "usd_per_unit": 0.017026,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-02",
+        "usd_per_unit": 0.7394808844191377,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-05": {
+      "EUR": {
+        "date": "1998-10-05",
+        "usd_per_unit": 1.1944644976,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-05",
+        "usd_per_unit": 0.016901,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-05",
+        "usd_per_unit": 0.7423904974016333,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-06": {
+      "EUR": {
+        "date": "1998-10-06",
+        "usd_per_unit": 1.1938190736999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-06",
+        "usd_per_unit": 0.016833,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-06",
+        "usd_per_unit": 0.7439369141496801,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-07": {
+      "EUR": {
+        "date": "1998-10-07",
+        "usd_per_unit": 1.2126928332,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-07",
+        "usd_per_unit": 0.016968,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-07",
+        "usd_per_unit": 0.7587253414264036,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-08": {
+      "EUR": {
+        "date": "1998-10-08",
+        "usd_per_unit": 1.2235476897,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-08",
+        "usd_per_unit": 0.017222,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-08",
+        "usd_per_unit": 0.7730962504831851,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-09": {
+      "EUR": {
+        "date": "1998-10-09",
+        "usd_per_unit": 1.1995300973,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-09",
+        "usd_per_unit": 0.01703,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-09",
+        "usd_per_unit": 0.7558578987150416,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-12": {
+      "EUR": {
+        "date": "1998-10-12",
+        "usd_per_unit": 1.1835509661999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-09",
+        "usd_per_unit": 0.01703,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-09",
+        "usd_per_unit": 0.7558578987150416,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-13": {
+      "EUR": {
+        "date": "1998-10-13",
+        "usd_per_unit": 1.1900443218,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-13",
+        "usd_per_unit": 0.017015,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-13",
+        "usd_per_unit": 0.7526719855486979,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-14": {
+      "EUR": {
+        "date": "1998-10-14",
+        "usd_per_unit": 1.1918436854,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-14",
+        "usd_per_unit": 0.017055,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-14",
+        "usd_per_unit": 0.7504690431519699,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-15": {
+      "EUR": {
+        "date": "1998-10-15",
+        "usd_per_unit": 1.1947578721,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-15",
+        "usd_per_unit": 0.017028,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-15",
+        "usd_per_unit": 0.7558578987150416,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-16": {
+      "EUR": {
+        "date": "1998-10-16",
+        "usd_per_unit": 1.2119496178,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-16",
+        "usd_per_unit": 0.01703,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-16",
+        "usd_per_unit": 0.76057195010648,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-19": {
+      "EUR": {
+        "date": "1998-10-19",
+        "usd_per_unit": 1.2061016861,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-19",
+        "usd_per_unit": 0.016995,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-19",
+        "usd_per_unit": 0.7555723460521345,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-20": {
+      "EUR": {
+        "date": "1998-10-20",
+        "usd_per_unit": 1.1973982426,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-20",
+        "usd_per_unit": 0.01706,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-20",
+        "usd_per_unit": 0.7428316743425939,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-21": {
+      "EUR": {
+        "date": "1998-10-21",
+        "usd_per_unit": 1.1919219185999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-21",
+        "usd_per_unit": 0.017005,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-21",
+        "usd_per_unit": 0.7418397626112759,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-22": {
+      "EUR": {
+        "date": "1998-10-22",
+        "usd_per_unit": 1.1860739869,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-22",
+        "usd_per_unit": 0.01695,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-22",
+        "usd_per_unit": 0.7449899426357743,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-23": {
+      "EUR": {
+        "date": "1998-10-23",
+        "usd_per_unit": 1.1914916359999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-23",
+        "usd_per_unit": 0.0169,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-23",
+        "usd_per_unit": 0.7476635514018692,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-26": {
+      "EUR": {
+        "date": "1998-10-26",
+        "usd_per_unit": 1.1858588455999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-26",
+        "usd_per_unit": 0.01683,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-26",
+        "usd_per_unit": 0.7427764985515858,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-27": {
+      "EUR": {
+        "date": "1998-10-27",
+        "usd_per_unit": 1.1760796956,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-27",
+        "usd_per_unit": 0.016722,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-27",
+        "usd_per_unit": 0.7409053863821591,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-28": {
+      "EUR": {
+        "date": "1998-10-28",
+        "usd_per_unit": 1.1857806124,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-28",
+        "usd_per_unit": 0.01672,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-28",
+        "usd_per_unit": 0.7416747014759326,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-29": {
+      "EUR": {
+        "date": "1998-10-29",
+        "usd_per_unit": 1.1871496933999999,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-29",
+        "usd_per_unit": 0.016758,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-29",
+        "usd_per_unit": 0.7433838834374071,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-10-30": {
+      "EUR": {
+        "date": "1998-10-30",
+        "usd_per_unit": 1.1847831391,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-10-30",
+        "usd_per_unit": 0.016735,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-10-30",
+        "usd_per_unit": 0.7381163271331562,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-02": {
+      "EUR": {
+        "date": "1998-11-02",
+        "usd_per_unit": 1.1849200472,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-02",
+        "usd_per_unit": 0.016652,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-02",
+        "usd_per_unit": 0.7407407407407407,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-03": {
+      "EUR": {
+        "date": "1998-11-03",
+        "usd_per_unit": 1.1771554021,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-03",
+        "usd_per_unit": 0.016576999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-03",
+        "usd_per_unit": 0.7375175160410059,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-04": {
+      "EUR": {
+        "date": "1998-11-04",
+        "usd_per_unit": 1.1722071522,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-04",
+        "usd_per_unit": 0.016588000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-04",
+        "usd_per_unit": 0.731528895391368,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-05": {
+      "EUR": {
+        "date": "1998-11-05",
+        "usd_per_unit": 1.1743194486,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-05",
+        "usd_per_unit": 0.01663,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-05",
+        "usd_per_unit": 0.736105999263894,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-06": {
+      "EUR": {
+        "date": "1998-11-06",
+        "usd_per_unit": 1.1782115503,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-06",
+        "usd_per_unit": 0.016579999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-06",
+        "usd_per_unit": 0.7276961141027506,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-09": {
+      "EUR": {
+        "date": "1998-11-09",
+        "usd_per_unit": 1.1647358816,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-09",
+        "usd_per_unit": 0.016585000000000003,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-09",
+        "usd_per_unit": 0.7145409074669525,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-10": {
+      "EUR": {
+        "date": "1998-11-10",
+        "usd_per_unit": 1.1611371544,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-10",
+        "usd_per_unit": 0.016579999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-10",
+        "usd_per_unit": 0.7183908045977012,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-11": {
+      "EUR": {
+        "date": "1998-11-11",
+        "usd_per_unit": 1.1612740625,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-10",
+        "usd_per_unit": 0.016579999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-10",
+        "usd_per_unit": 0.7183908045977012,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-12": {
+      "EUR": {
+        "date": "1998-11-12",
+        "usd_per_unit": 1.1588097167,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-12",
+        "usd_per_unit": 0.016568,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-12",
+        "usd_per_unit": 0.7165890361877464,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-13": {
+      "EUR": {
+        "date": "1998-11-13",
+        "usd_per_unit": 1.1585945754,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-13",
+        "usd_per_unit": 0.016635,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-13",
+        "usd_per_unit": 0.7190623427051125,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-16": {
+      "EUR": {
+        "date": "1998-11-16",
+        "usd_per_unit": 1.1729894842000002,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-16",
+        "usd_per_unit": 0.016755,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-16",
+        "usd_per_unit": 0.728066982162359,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-17": {
+      "EUR": {
+        "date": "1998-11-17",
+        "usd_per_unit": 1.1742412154,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-17",
+        "usd_per_unit": 0.016774999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-17",
+        "usd_per_unit": 0.727802037845706,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-18": {
+      "EUR": {
+        "date": "1998-11-18",
+        "usd_per_unit": 1.1740456324000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-18",
+        "usd_per_unit": 0.01672,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-18",
+        "usd_per_unit": 0.7274314395868189,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-19": {
+      "EUR": {
+        "date": "1998-11-19",
+        "usd_per_unit": 1.1683541671,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-19",
+        "usd_per_unit": 0.016677,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-19",
+        "usd_per_unit": 0.7209805335255948,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-20": {
+      "EUR": {
+        "date": "1998-11-20",
+        "usd_per_unit": 1.1597680734,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-20",
+        "usd_per_unit": 0.016541999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-20",
+        "usd_per_unit": 0.718803910293272,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-23": {
+      "EUR": {
+        "date": "1998-11-23",
+        "usd_per_unit": 1.1465857792,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-23",
+        "usd_per_unit": 0.01654,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-23",
+        "usd_per_unit": 0.7109341674960898,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-24": {
+      "EUR": {
+        "date": "1998-11-24",
+        "usd_per_unit": 1.1439649669999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-24",
+        "usd_per_unit": 0.016582,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-24",
+        "usd_per_unit": 0.7097232079488999,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-25": {
+      "EUR": {
+        "date": "1998-11-25",
+        "usd_per_unit": 1.1504974392,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-25",
+        "usd_per_unit": 0.016613,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-25",
+        "usd_per_unit": 0.7104795737122558,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-26": {
+      "EUR": {
+        "date": "1998-11-26",
+        "usd_per_unit": 1.1475832525,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-25",
+        "usd_per_unit": 0.016613,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-25",
+        "usd_per_unit": 0.7104795737122558,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-27": {
+      "EUR": {
+        "date": "1998-11-27",
+        "usd_per_unit": 1.1487371921999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-27",
+        "usd_per_unit": 0.016522,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-27",
+        "usd_per_unit": 0.7066139061616733,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-11-30": {
+      "EUR": {
+        "date": "1998-11-30",
+        "usd_per_unit": 1.1491283581999998,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-11-30",
+        "usd_per_unit": 0.016485,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-11-30",
+        "usd_per_unit": 0.7161784716751414,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-01": {
+      "EUR": {
+        "date": "1998-12-01",
+        "usd_per_unit": 1.1609415714,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-01",
+        "usd_per_unit": 0.01654,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-01",
+        "usd_per_unit": 0.725531451788435,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-02": {
+      "EUR": {
+        "date": "1998-12-02",
+        "usd_per_unit": 1.1673175772,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-02",
+        "usd_per_unit": 0.016625,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-02",
+        "usd_per_unit": 0.7299270072992701,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-03": {
+      "EUR": {
+        "date": "1998-12-03",
+        "usd_per_unit": 1.1696058983,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-03",
+        "usd_per_unit": 0.016645,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-03",
+        "usd_per_unit": 0.7316894709885124,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-04": {
+      "EUR": {
+        "date": "1998-12-04",
+        "usd_per_unit": 1.1690582659,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-04",
+        "usd_per_unit": 0.016615,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-04",
+        "usd_per_unit": 0.7293946024799417,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-07": {
+      "EUR": {
+        "date": "1998-12-07",
+        "usd_per_unit": 1.1648727897,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-07",
+        "usd_per_unit": 0.01653,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-07",
+        "usd_per_unit": 0.7269555103227683,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-08": {
+      "EUR": {
+        "date": "1998-12-08",
+        "usd_per_unit": 1.1697623647,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-08",
+        "usd_per_unit": 0.01654,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-08",
+        "usd_per_unit": 0.7321180174244089,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-09": {
+      "EUR": {
+        "date": "1998-12-09",
+        "usd_per_unit": 1.1722071522,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-09",
+        "usd_per_unit": 0.016579999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-09",
+        "usd_per_unit": 0.7351319561861354,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-10": {
+      "EUR": {
+        "date": "1998-12-10",
+        "usd_per_unit": 1.1760796956,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-10",
+        "usd_per_unit": 0.01667,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-10",
+        "usd_per_unit": 0.7464914899970141,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-11": {
+      "EUR": {
+        "date": "1998-12-11",
+        "usd_per_unit": 1.1836291994,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-11",
+        "usd_per_unit": 0.016835,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-11",
+        "usd_per_unit": 0.7521624670928921,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-14": {
+      "EUR": {
+        "date": "1998-12-14",
+        "usd_per_unit": 1.1821232103,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-14",
+        "usd_per_unit": 0.016884999999999997,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-14",
+        "usd_per_unit": 0.7497375918428549,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-15": {
+      "EUR": {
+        "date": "1998-12-15",
+        "usd_per_unit": 1.1813408783000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-15",
+        "usd_per_unit": 0.016853,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-15",
+        "usd_per_unit": 0.7454342154304883,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-16": {
+      "EUR": {
+        "date": "1998-12-16",
+        "usd_per_unit": 1.1782115503,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-16",
+        "usd_per_unit": 0.016765000000000002,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-16",
+        "usd_per_unit": 0.7439922624804701,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-17": {
+      "EUR": {
+        "date": "1998-12-17",
+        "usd_per_unit": 1.1753755968000001,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-17",
+        "usd_per_unit": 0.01675,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-17",
+        "usd_per_unit": 0.7414547341884777,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-18": {
+      "EUR": {
+        "date": "1998-12-18",
+        "usd_per_unit": 1.1775661264,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-18",
+        "usd_per_unit": 0.016803,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-18",
+        "usd_per_unit": 0.7417297136923304,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-21": {
+      "EUR": {
+        "date": "1998-12-21",
+        "usd_per_unit": 1.1748866393,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-21",
+        "usd_per_unit": 0.0168,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-21",
+        "usd_per_unit": 0.7336757153338225,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-22": {
+      "EUR": {
+        "date": "1998-12-22",
+        "usd_per_unit": 1.1708771878,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-22",
+        "usd_per_unit": 0.016774999999999998,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-22",
+        "usd_per_unit": 0.7323324789454413,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-23": {
+      "EUR": {
+        "date": "1998-12-23",
+        "usd_per_unit": 1.1697623647,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-23",
+        "usd_per_unit": 0.016767,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-23",
+        "usd_per_unit": 0.7336757153338225,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-24": {
+      "EUR": {
+        "date": "1998-12-23",
+        "usd_per_unit": 1.1697623647,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-24",
+        "usd_per_unit": 0.016723,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-28": {
+      "EUR": {
+        "date": "1998-12-28",
+        "usd_per_unit": 1.162936518,
+        "provider": "Bundesbank"
+      },
+      "CHF": {
+        "date": "1998-12-28",
+        "usd_per_unit": 0.7288629737609329,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-29": {
+      "EUR": {
+        "date": "1998-12-29",
+        "usd_per_unit": 1.1675913934,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-29",
+        "usd_per_unit": 0.016836,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-29",
+        "usd_per_unit": 0.7336757153338225,
+        "provider": "Federal Reserve H.10"
+      }
+    },
+    "1998-12-30": {
+      "EUR": {
+        "date": "1998-12-30",
+        "usd_per_unit": 1.1690582659,
+        "provider": "Bundesbank"
+      },
+      "GBX": {
+        "date": "1998-12-30",
+        "usd_per_unit": 0.016665,
+        "provider": "Federal Reserve H.10"
+      },
+      "CHF": {
+        "date": "1998-12-30",
+        "usd_per_unit": 0.7243752263672583,
+        "provider": "Federal Reserve H.10"
+      }
+    }
+  },
+  "originals": {
+    "EURONEXT:AALB": {
+      "sha256": "9cb2158c1080e6ee27550fa6620015e7dddf120532c38c54506113a834cae111",
+      "fetched_at": "2026-12-15T13:55:35.743433+00:00"
+    },
+    "EURONEXT:AGN": {
+      "sha256": "e1fcfeddbb82f22ad460afa6687d973a57604382881914df84738a1ddbba51ee",
+      "fetched_at": "2026-12-15T13:55:51.868068+00:00"
+    },
+    "EURONEXT:AJAX": {
+      "sha256": "73d1f049d5f88a7f56649cadc0a9e824fc5d9f40283d3e6e2a0abafcd04d696a",
+      "fetched_at": "2026-12-15T13:55:47.164548+00:00"
+    },
+    "EURONEXT:AKZA": {
+      "sha256": "b5a6d7124dcaba748123fa6d166585c172e3a57db3ddd9b4f8c6d920f1d2625a",
+      "fetched_at": "2026-12-15T13:55:48.978153+00:00"
+    },
+    "EURONEXT:AUB": {
+      "sha256": "57377e2426dabb76dabc40f16807e480b293b8aa8c3fed226aff0387bbe4551d",
+      "fetched_at": "2026-12-15T13:56:50.514705+00:00"
+    },
+    "EURONEXT:AUGR": {
+      "sha256": "f09dbd39f6091bf49e32bf62701afaadffb9fb20d4155811adf4625f69ff724c",
+      "fetched_at": "2026-12-15T13:57:09.927570+00:00"
+    },
+    "EURONEXT:BESI": {
+      "sha256": "95b7ca1e0630bf8849ea1e1276f5d6470719dd4a7b937aef9135f261970a8341",
+      "fetched_at": "2026-12-15T13:57:31.841122+00:00"
+    },
+    "EURONEXT:BOI": {
+      "sha256": "ffe8da8960a10c0b9e7ed274411aafc0833a8d9e5ae740a10c513653d5f79c56",
+      "fetched_at": "2026-12-15T13:57:08.527745+00:00"
+    },
+    "EURONEXT:BRNL": {
+      "sha256": "0212ab35ea0909c4dab20a2928fa8457e044a9b57f97a3989ed5793fb0caab3f",
+      "fetched_at": "2026-12-15T13:57:11.832010+00:00"
+    },
+    "EURONEXT:EAS2P": {
+      "sha256": "d6fab13c110db4649b4d4dd581eb9c83c95224c777a2e877ebf3d693c75de399",
+      "fetched_at": "2026-12-15T13:57:48.051809+00:00"
+    },
+    "EURONEXT:EN": {
+      "sha256": "349628c5d3f8695994f35d8e7c96811582601e1ce4868be3186a53824f53eec4",
+      "fetched_at": "2026-12-15T13:58:01.356281+00:00"
+    },
+    "EURONEXT:EXPL": {
+      "sha256": "187a7fdb0f753e0efe3ba9ce2f8c022ca723895ca275f9b1f7d0af9b77d792de",
+      "fetched_at": "2026-12-15T13:58:10.567920+00:00"
+    },
+    "EURONEXT:FUR": {
+      "sha256": "3f1cdffffc95dff0ff81dda49d0b8d1bbcc48c5765446a05b7fa87ff4a8c120b",
+      "fetched_at": "2026-12-15T13:58:20.702246+00:00"
+    },
+    "EURONEXT:GFC": {
+      "sha256": "4b135fbb7cec5449b54d4f17a566923c20ded3a400704c8ff32af747136ad403",
+      "fetched_at": "2026-12-15T13:58:23.335040+00:00"
+    },
+    "EURONEXT:GJAJ": {
+      "sha256": "b24ea541f2301b40fbd8e4a5cbe83611b9e0635760d92d85ce1a98f600a3d21b",
+      "fetched_at": "2026-12-15T13:58:23.901148+00:00"
+    },
+    "EURONEXT:HEIA": {
+      "sha256": "594b45e06ef3b56a38513044e615d7ee2be372afc00b61030ad4dcaacad86dfd",
+      "fetched_at": "2026-12-15T13:58:27.867075+00:00"
+    },
+    "EURONEXT:HEIJM": {
+      "sha256": "2cf5aae6138353c711a6b6bd63fca43b7706b18ac3a05e7a167a856d4f6e1ffe",
+      "fetched_at": "2026-12-15T13:58:27.999243+00:00"
+    },
+    "EURONEXT:HOLCO": {
+      "sha256": "2f83726c116d5e4be448a6e6dc6285acc81fd7e4d5b349ccb4a8e75e411d5478",
+      "fetched_at": "2026-12-15T13:58:29.176441+00:00"
+    },
+    "EURONEXT:INGA": {
+      "sha256": "7405dacb5c5b2217944a8c7d35c1b0c5faa3e029ef126f4d7abf7f44c0b41897",
+      "fetched_at": "2026-12-15T13:58:32.845399+00:00"
+    },
+    "EURONEXT:KPN": {
+      "sha256": "69e4d9b0391055beb3318dd0c9c3b3f385894131f4ba4d079196912494163c7f",
+      "fetched_at": "2026-12-15T13:58:38.727639+00:00"
+    },
+    "EURONEXT:MF": {
+      "sha256": "958e258b1e0675491766d0209a86c9f0bd92d0c5d7c08e1402c4f8d1b9d46956",
+      "fetched_at": "2026-12-15T13:58:46.463780+00:00"
+    },
+    "EURONEXT:NEDAP": {
+      "sha256": "64ff90a13fdc9eac959c8e42cb75bc9cdae9d974ca158511c64341dda9539d8d",
+      "fetched_at": "2026-12-15T13:58:57.872585+00:00"
+    },
+    "EURONEXT:PHIA": {
+      "sha256": "fc27f0d90bd53b997363d7a334d5e2039a16b9afba5ae43a7f70415c571dab7b",
+      "fetched_at": "2026-12-15T13:59:05.485449+00:00"
+    },
+    "EURONEXT:RAND": {
+      "sha256": "5bfd5230824f9cb26485e21cb5cd92b12f3b9fae5acf22a72ba640982d9c20b8",
+      "fetched_at": "2026-12-15T13:59:08.614232+00:00"
+    },
+    "EURONEXT:REN": {
+      "sha256": "4051a4abca00be5933b67d2d16c2300580e0c880d352593f6190e800ec90f006",
+      "fetched_at": "2026-12-15T13:59:09.835132+00:00"
+    },
+    "EURONEXT:SLIGR": {
+      "sha256": "e566b2b8329d8c6f302da7478a523bb07c19223765a4e6230e6c8704505ccc71",
+      "fetched_at": "2026-12-15T13:59:19.512024+00:00"
+    },
+    "EURONEXT:SOI": {
+      "sha256": "834c619f7eb425104baee3734f3e5a90429c893539b4e6601f459073c6d03504",
+      "fetched_at": "2026-12-15T13:59:20.040244+00:00"
+    },
+    "EURONEXT:SPEL": {
+      "sha256": "57f1b50915ed4208590a3f7bf67ab45dffb04e292c5add0d183821a39e3bec60",
+      "fetched_at": "2026-12-15T13:59:22.249041+00:00"
+    },
+    "EURONEXT:TFI": {
+      "sha256": "cc4eca6d99737264c3f487c3f976c69a0f8e2dfd0c55cceab35c52e1437d95c0",
+      "fetched_at": "2026-12-15T13:59:26.191392+00:00"
+    },
+    "EURONEXT:TRI": {
+      "sha256": "72da8b9841e7c19a1f3665e39b0d8daac741499369402f0a05e4d607c6c3506d",
+      "fetched_at": "2026-12-15T13:59:27.434176+00:00"
+    },
+    "EURONEXT:VIL": {
+      "sha256": "a839d927cf0f18a190a98c79ee27f49e43f34ce3124d99ae0cf505fbdd2001dd",
+      "fetched_at": "2026-12-15T13:59:34.004191+00:00"
+    },
+    "EURONEXT:VIRP": {
+      "sha256": "e123297cd2f6a2fb3a3a77bc166f5b4f7c2f9dae4b6c711937bfe7c0787695cb",
+      "fetched_at": "2026-12-15T13:59:35.376524+00:00"
+    },
+    "EURONEXT:WKL": {
+      "sha256": "eabde25b3b0c458c51776dacec2855f02105eef7870486c682107ee52dc1007f",
+      "fetched_at": "2026-12-15T13:59:42.924026+00:00"
+    },
+    "XETR:ADS": {
+      "sha256": "62a20695220d61737e62a47dbf456690e50d33ea327d8cef8caf762650618edc",
+      "fetched_at": "2026-12-15T14:00:04.034027+00:00"
+    },
+    "XETR:AIXA": {
+      "sha256": "e2c82283fd06d0c74b7c4e12a49b9f0de3848de2861ea5a5d62a5520d9e745d1",
+      "fetched_at": "2026-12-15T14:00:08.524787+00:00"
+    },
+    "XETR:ALV": {
+      "sha256": "e29aabc68f07bd304db52996b24d50e6bea10eb22f963ebfd9adb8e15bed7bd1",
+      "fetched_at": "2026-12-15T14:00:11.229092+00:00"
+    },
+    "XETR:AMG": {
+      "sha256": "8093f0a5fc4be3e923fe9433ec85d078b4e5fea4230a678a4109eb07de3a5ec9",
+      "fetched_at": "2026-12-15T14:00:11.889557+00:00"
+    },
+    "XETR:BAS": {
+      "sha256": "5e6d0e0ec9941eaae652f155ca0df431d50528b50f7cc59a07cdfccf18189a42",
+      "fetched_at": "2026-12-15T14:00:24.904342+00:00"
+    },
+    "XETR:BAYN": {
+      "sha256": "ace7f461fb72c73a19aac723589f59541d5f130d6ea66c0b9cb922ae02187174",
+      "fetched_at": "2026-12-15T14:00:25.488950+00:00"
+    },
+    "XETR:BEI": {
+      "sha256": "d099d2e4ba48a4c77175c384ed10fd0473d1d3a93a5b745733c887dfe336bfce",
+      "fetched_at": "2026-12-15T14:00:55.028185+00:00"
+    },
+    "XETR:BMW": {
+      "sha256": "40a4458c7948b127ec34aeb783b2e61837bf92e7f9189f2e185ab2da0f3c6a1d",
+      "fetched_at": "2026-12-15T14:00:32.732401+00:00"
+    },
+    "XETR:DEZ": {
+      "sha256": "949ca8afc601149fa8e872397f0a653551915c308ce2134bb4cd2c3bddccf5b4",
+      "fetched_at": "2026-12-15T14:01:17.071826+00:00"
+    },
+    "XETR:DTE": {
+      "sha256": "947e45e27fdf91f7718eabdbaaa14a1e83a512e41a1da565eef8c52de760a7dd",
+      "fetched_at": "2026-12-15T14:01:25.078835+00:00"
+    },
+    "XETR:DUE": {
+      "sha256": "afff34919db790e347ac83c06276748278444c98d9cdc7fd55d05053a042dd09",
+      "fetched_at": "2026-12-15T14:01:25.717015+00:00"
+    },
+    "XETR:EIN": {
+      "sha256": "e78f6248b51da51b8881142383439b65c5ebd60c8594af213ac9aca18099fa57",
+      "fetched_at": "2026-12-15T14:01:36.055455+00:00"
+    },
+    "XETR:FME": {
+      "sha256": "f09355adce2b1b578b11da488b925e8e141dbe58c6d7dcd87071a0fd154b204f",
+      "fetched_at": "2026-12-15T14:01:58.265186+00:00"
+    },
+    "XETR:HEN": {
+      "sha256": "d0877b338f4c4275f3a3d67e7bef20dd64ab0fe8f5d93b31aea86171a28d0d15",
+      "fetched_at": "2026-12-15T14:02:25.812811+00:00"
+    },
+    "XETR:HEN3": {
+      "sha256": "c3b29d51b20e7af1b879c072bace729c2696d96ca852dc396484f970bff5e5d5",
+      "fetched_at": "2026-12-15T14:02:26.351454+00:00"
+    },
+    "XETR:HOT": {
+      "sha256": "d0ed9ce4e101d99f4def22c0e7c9e011801d533ed867e7682e93d5430cd9559e",
+      "fetched_at": "2026-12-15T14:02:32.982600+00:00"
+    },
+    "XETR:INH": {
+      "sha256": "0d05c2c6c059979fbfef3d9d7c173883d0963ba71e0317fda9e52051e55c79f6",
+      "fetched_at": "2026-12-15T14:02:43.242264+00:00"
+    },
+    "XETR:JEN": {
+      "sha256": "c0e92fedd9fc1b790e2efa33c1c9f12a18cbaaabd28ebd4e08748b8297e6a7b3",
+      "fetched_at": "2026-12-15T14:03:25.812446+00:00"
+    },
+    "XETR:JUN3": {
+      "sha256": "f0972357ff2d11b7ed01bd92876b948404a6c6b2da4571d327aa4e5ad2406fa1",
+      "fetched_at": "2026-12-15T14:03:24.326817+00:00"
+    },
+    "XETR:KRN": {
+      "sha256": "7949259b798ab89c039ba170eaef1fc33e5fc055a92041dc1d5de33d96859f20",
+      "fetched_at": "2026-12-15T14:03:39.893192+00:00"
+    },
+    "XETR:KSB": {
+      "sha256": "a300aea6db314a7834938fadbe9d7bcbbe012af8e4360c10eb3e29076b48fa48",
+      "fetched_at": "2026-12-15T14:04:01.369164+00:00"
+    },
+    "XETR:KSB3": {
+      "sha256": "118f6a76233d52f9e1a1617f080bb79075392d9a9bf63948d26f4be42438c6d2",
+      "fetched_at": "2026-12-15T14:03:56.873391+00:00"
+    },
+    "XETR:LHA": {
+      "sha256": "52fcca1f13bb15e844f93966976c7ea04797cf4c230a1c3cf97d6ed02f4dc500",
+      "fetched_at": "2026-12-15T14:03:46.373607+00:00"
+    },
+    "XETR:MLP": {
+      "sha256": "36119ccddb56f817615bb5138176a55fcccd38a762d3c359a5ac543b5e866091",
+      "fetched_at": "2026-12-15T14:04:06.273084+00:00"
+    },
+    "XETR:MRK": {
+      "sha256": "d299357c176bc5b4b19624a503826b605d4d0435af79816511a8f9e78936535a",
+      "fetched_at": "2026-12-15T14:04:07.694288+00:00"
+    },
+    "XETR:MUV2": {
+      "sha256": "d585036da47664bed312141a52f278dc0dbb5a5a02bc9030c4a94048a795b73e",
+      "fetched_at": "2026-12-15T14:04:10.085697+00:00"
+    },
+    "XETR:NDA": {
+      "sha256": "5905ee5b95c8721ee626392a1e0b6b8b7b00273daff469821422ef7851a0727f",
+      "fetched_at": "2026-12-15T14:04:13.707988+00:00"
+    },
+    "XETR:PEP": {
+      "sha256": "cfbcd984ca17aa1fdc6a138d1a0e18563168453e4540edc733f93c8f31158549",
+      "fetched_at": "2026-12-15T14:04:29.754017+00:00"
+    },
+    "XETR:PFV": {
+      "sha256": "e67337fba3389044044cd18c28c0f68ab7c96dd43c258d1f6be231ac2db3680f",
+      "fetched_at": "2026-12-15T14:04:30.548845+00:00"
+    },
+    "XETR:PUM": {
+      "sha256": "4920cc70c48160e914c415597220e747b352b0b94fe3c13680a3b1c18497e622",
+      "fetched_at": "2026-12-15T14:04:37.456604+00:00"
+    },
+    "XETR:QIA": {
+      "sha256": "54bb08254f71179b9f458f26d345d70ce05dfcde3a05bc1d1b6f87ea84404fb4",
+      "fetched_at": "2026-12-15T14:04:40.225762+00:00"
+    },
+    "XETR:RHM": {
+      "sha256": "fd6ab80d0a6acc2ba9636e770a10a4eec0e92dcccdaf2aaf1db4f67c3de120f1",
+      "fetched_at": "2026-12-15T14:04:42.837850+00:00"
+    },
+    "XETR:SAP": {
+      "sha256": "5eaeb55110c6960852b2fc30b317e91a2b7ee25177a092ac49b34120aa998dda",
+      "fetched_at": "2026-12-15T14:04:59.919544+00:00"
+    },
+    "XETR:SIX2": {
+      "sha256": "b963328efe7e0df64b64cc80fdb253c84fdcf6654f2dc883cf68b3672e2bc57a",
+      "fetched_at": "2026-12-15T14:04:55.837798+00:00"
+    },
+    "XETR:STO3": {
+      "sha256": "86b723c93b2d56c737858895d10c7cc2378f4df330b388cbdaec360d1f3983ff",
+      "fetched_at": "2026-12-15T14:05:26.166476+00:00"
+    },
+    "XETR:SZG": {
+      "sha256": "2cefd07019bf03bbed9d1337b2c452dfd17cee64c8b83bc4cc0e034fcd1f9634",
+      "fetched_at": "2026-12-15T14:05:09.157110+00:00"
+    },
+    "XETR:SZU": {
+      "sha256": "a28311b161df0602d6d667b6dcebce36067fb53368c0eea471e7402a5f174f53",
+      "fetched_at": "2026-12-15T14:05:09.098286+00:00"
+    },
+    "XETR:VOW": {
+      "sha256": "33e26348b4dd6a6e5b0f1c0845a65f9e3d34f0befe5ea879dde8212e07da540a",
+      "fetched_at": "2026-12-15T14:05:27.972313+00:00"
+    },
+    "LSE:ABF": {
+      "sha256": "9ebaec7c56d95fe58d4f8086ebfac8ddb47eb4b9707df078fb009098f4105a15",
+      "fetched_at": "2026-12-15T14:05:41.264887+00:00"
+    },
+    "LSE:AMS": {
+      "sha256": "6b0c081297a4ff0311ff8ffe9c2a100bb70836d8789cbade9be0f60d79b62859",
+      "fetched_at": "2026-12-15T14:05:43.910596+00:00"
+    },
+    "LSE:ANTO": {
+      "sha256": "239704c7fff5bec618833c382468e612479fe74670a8331397cadac17915a1f5",
+      "fetched_at": "2026-12-15T14:05:44.607015+00:00"
+    },
+    "LSE:ASBE": {
+      "sha256": "129504ed72da42e1c159fc342e1a07c95ef992afd80ab8dba0a967d1aa2291b8",
+      "fetched_at": "2026-12-15T14:05:58.138088+00:00"
+    },
+    "LSE:AZN": {
+      "sha256": "f7c6de147e0d20fad8c69f31b015794b089fd015e449b5636adf00f164fd19b8",
+      "fetched_at": "2026-12-15T14:05:49.863463+00:00"
+    },
+    "LSE:BA.": {
+      "sha256": "4136ea4c5aaa84f5003779cf34d1ea4058d9d203e10175baec9c9e28d153813b",
+      "fetched_at": "2026-12-15T14:05:50.066770+00:00"
+    },
+    "LSE:BAB": {
+      "sha256": "5a328ca8221ae6d74e9a84ddadc3fbda4ca92e820975d6033085716721802a54",
+      "fetched_at": "2026-12-15T14:05:50.739478+00:00"
+    },
+    "LSE:BATS": {
+      "sha256": "061e5d9bfdf01e14325af4462dbc21e98040db5d427e1232c86b148fa4523c8d",
+      "fetched_at": "2026-12-15T14:05:51.913383+00:00"
+    },
+    "LSE:BLND": {
+      "sha256": "6b176e237bfb4c7dd9244d8d23bbef37ebe2851205454859a8b08b3244af1f0e",
+      "fetched_at": "2026-12-15T14:05:54.271491+00:00"
+    },
+    "LSE:BMY": {
+      "sha256": "52edbc7af29ebbe826a1675ba8367a75ade307125813542ab14a6ddd32e18e4f",
+      "fetched_at": "2026-12-15T14:05:55.933478+00:00"
+    },
+    "LSE:BNZL": {
+      "sha256": "4007fd6847f274204fcb1a8c6f5c04ca68de01d3904dbbf6e9f3da67cbf859e0",
+      "fetched_at": "2026-12-15T14:05:56.626235+00:00"
+    },
+    "LSE:BP.": {
+      "sha256": "e251448890d57c2c798e4266ac849d4f0630183e0e644675bedb83f19f85434b",
+      "fetched_at": "2026-12-15T14:05:58.433028+00:00"
+    },
+    "LSE:BT.A": {
+      "sha256": "56f184c747a888bbffa04e343de14b93356ecdd22e8adb15cc66fd3e4d31e644",
+      "fetched_at": "2026-12-15T14:05:59.813484+00:00"
+    },
+    "LSE:BWY": {
+      "sha256": "6200500fa70b3296d7ae24c191bac413cb0e3d7e19c4a1575cf6ffab6f675efa",
+      "fetched_at": "2026-12-15T14:06:01.832265+00:00"
+    },
+    "LSE:CHG": {
+      "sha256": "86606c5de687196e9a5e0d4aa4829007b7b7936d01c6322c9e28b3eac3822000",
+      "fetched_at": "2026-12-15T14:06:08.058534+00:00"
+    },
+    "LSE:CKN": {
+      "sha256": "6ddb3003521cc53d599d86f5938d82a22aec4d358aba9381e4f34ad5a24c81de",
+      "fetched_at": "2026-12-15T14:06:09.300597+00:00"
+    },
+    "LSE:CLI": {
+      "sha256": "8f1157747adf0329e770f0a53c7f63157d77f93de06ab3a580e99fc735893a7d",
+      "fetched_at": "2026-12-15T14:06:10.840903+00:00"
+    },
+    "LSE:CNA": {
+      "sha256": "fbbf162670e6b7ac13a532c1270590e6a7508b2882f0b7b5aa53949593f93368",
+      "fetched_at": "2026-12-15T14:06:12.648279+00:00"
+    },
+    "LSE:CWK": {
+      "sha256": "b3b362c43748a0f905a4652542c84bde507c56bef15e217d26d2ffda1c14df2e",
+      "fetched_at": "2026-12-15T14:06:24.516684+00:00"
+    },
+    "LSE:DGE": {
+      "sha256": "b27e08982e98bb185ac5dd17cd13dc250e18e9a60981500cc14d49669516cb99",
+      "fetched_at": "2026-12-15T14:06:26.906279+00:00"
+    },
+    "LSE:DLN": {
+      "sha256": "79963cc0129985b0aeb58272b89dc62c7ac5ace103a692c4c9ecd4ccbcb4f52d",
+      "fetched_at": "2026-12-15T14:06:28.223643+00:00"
+    },
+    "LSE:ECOR": {
+      "sha256": "0e27a29deeaac9a7a444c60298be16f00dc002510a8030e18a80762f6eecf985",
+      "fetched_at": "2026-12-15T14:06:33.734210+00:00"
+    },
+    "LSE:ELM": {
+      "sha256": "0639cf72b98e823418072a6cdf3542852417cf09db2c4dc7ad720808a4dfa9c1",
+      "fetched_at": "2026-12-15T14:06:35.067321+00:00"
+    },
+    "LSE:FGP": {
+      "sha256": "295ea536cad567f4e8b49cab105375fb3ec3bc1804b249102e9ee4749436dcde",
+      "fetched_at": "2026-12-15T14:06:41.472908+00:00"
+    },
+    "LSE:FSJ": {
+      "sha256": "83d39e5d62c52bf68e554996b3e803509d8aceef7ab9190df0e7bd4f7c060e2c",
+      "fetched_at": "2026-12-15T14:06:44.163133+00:00"
+    },
+    "LSE:GRG": {
+      "sha256": "008f8812f56c4c7cfe0eea3248229783446d2c02dafd6acfa6acd8a72b9b479c",
+      "fetched_at": "2026-12-15T14:06:52.611972+00:00"
+    },
+    "LSE:GRI": {
+      "sha256": "f99735422da1e812603ee045ae8e7d1c8f6c625f56f3669ddb3ce6c4fa6da75c",
+      "fetched_at": "2026-12-15T14:06:52.900346+00:00"
+    },
+    "LSE:HAS": {
+      "sha256": "d6426cd76f6f6bbc37ee0fc14eb2dbcd9521f10de2e73ae54d8bb7a9425e5906",
+      "fetched_at": "2026-12-15T14:06:54.634213+00:00"
+    },
+    "LSE:HILS": {
+      "sha256": "a6f25f98c887199f2c03611dc97b9085df143df987bd53f3644e3da65db51772",
+      "fetched_at": "2026-12-15T14:06:56.872870+00:00"
+    },
+    "LSE:HLMA": {
+      "sha256": "ffe020b3606afd806223e8d789357ac7d04632d0bdbe58f48628e2f588478806",
+      "fetched_at": "2026-12-15T14:06:57.430545+00:00"
+    },
+    "LSE:HSBA": {
+      "sha256": "99c44997ebfef6284c6d6339d6cd5ae61a6841e483a92ff5d54b0fcb49ed5b90",
+      "fetched_at": "2026-12-15T14:06:59.103601+00:00"
+    },
+    "LSE:HTG": {
+      "sha256": "4710e5e14b9dc0ba89f79d6c631df33a8639461039823a964e870b1227a8ebeb",
+      "fetched_at": "2026-12-15T14:07:00.621015+00:00"
+    },
+    "LSE:IMB": {
+      "sha256": "902213860fc69fdb7020601379e9d3ac756d0466671fe4a7ce6ff9f809a10a0e",
+      "fetched_at": "2026-12-15T14:07:04.690711+00:00"
+    },
+    "LSE:JDW": {
+      "sha256": "cdafd4a3f93947cc6fe4bb810531f0e49736b9b6733d8a7c575e85e62d6517e0",
+      "fetched_at": "2026-12-15T14:07:10.563431+00:00"
+    },
+    "LSE:JET2": {
+      "sha256": "7e58c64d73ebde3f27c3ce44bc5449dbca5753e12f7b910d5e9e5c72d065b3e8",
+      "fetched_at": "2026-12-15T14:07:27.461238+00:00"
+    },
+    "LSE:KGF": {
+      "sha256": "532b56e651a11b06e01040883c812f850a1e735db33dff6e584af057f9b7f763",
+      "fetched_at": "2026-12-15T14:07:13.753008+00:00"
+    },
+    "LSE:KIE": {
+      "sha256": "05d5d6f4f2d0349987d9b7ea93cf965a4300b6d84bfbab2f75da9b28a3b0b983",
+      "fetched_at": "2026-12-15T14:07:13.839684+00:00"
+    },
+    "LSE:KLR": {
+      "sha256": "7d1265b98d80a02ffd52bbeb9313bbe238ee76cde9f03a0d95120cf0d6e18c2d",
+      "fetched_at": "2026-12-15T14:07:25.602449+00:00"
+    },
+    "LSE:LGEN": {
+      "sha256": "d080e94df536bc4b7859b6d8a2eb27096df3d560a8c35824adbdd222feaa749a",
+      "fetched_at": "2026-12-15T14:07:15.346822+00:00"
+    },
+    "LSE:MCB": {
+      "sha256": "ab8b483d51dc85e2f9ce3adbc3884ff10da76e386fa18b1fe1e72bd6e8fcc4c0",
+      "fetched_at": "2026-12-15T14:07:21.802118+00:00"
+    },
+    "LSE:MCG": {
+      "sha256": "ecef29227569a5fac706fe08709eb4ff50478e6e52c710a61b1c73243b35df1c",
+      "fetched_at": "2026-12-15T14:07:22.231807+00:00"
+    },
+    "LSE:MEGP": {
+      "sha256": "0183871d564fda0b377cfe9b47e4d2ba73d0e12a3451908309e1279c564edf40",
+      "fetched_at": "2026-12-15T14:07:22.936296+00:00"
+    },
+    "LSE:MER": {
+      "sha256": "152b3bbc60bf080a079e5c467e1e1de7a144ad5771a8cf6102b1bb443921c1ba",
+      "fetched_at": "2026-12-15T14:07:23.120230+00:00"
+    },
+    "LSE:MGNS": {
+      "sha256": "d971ae297232df3db0900b6e9d468417881ab8d443fb088c4744cada012626ef",
+      "fetched_at": "2026-12-15T14:07:24.240620+00:00"
+    },
+    "LSE:MPE": {
+      "sha256": "4b6e50724d0f9b131be95e886c6fcca1a89290d674749d2b7dae8dee55aa47d6",
+      "fetched_at": "2026-12-15T14:07:35.272006+00:00"
+    },
+    "LSE:MTO": {
+      "sha256": "07bdfbb9412debc5ae1da0144bf97bd23dfa1e7f2889ae9250cbc0efa76e7dcf",
+      "fetched_at": "2026-12-15T14:07:27.701882+00:00"
+    },
+    "LSE:NXT": {
+      "sha256": "fbc2dfcb78e57ae2f872ff1f19c56ddbb6b913f12ba3e0e23851d03f2df452de",
+      "fetched_at": "2026-12-15T14:07:34.322848+00:00"
+    },
+    "LSE:OXB": {
+      "sha256": "3f009a253f5e4048f318a697a58ac9b7ae0e0e37ffab0cacb6a18859b4c24161",
+      "fetched_at": "2026-12-15T14:07:35.069001+00:00"
+    },
+    "LSE:PHAR": {
+      "sha256": "d2240dbb91a6943a1164685805ca574f39254a6f7fa562c36aa856f021e92dcc",
+      "fetched_at": "2026-12-15T14:07:40.499214+00:00"
+    },
+    "LSE:PSN": {
+      "sha256": "f7e3f55a794d35d1d4bc37381076e1b997b7270e872130f891c1f60d6dc3633b",
+      "fetched_at": "2026-12-15T14:07:59.163831+00:00"
+    },
+    "LSE:PSON": {
+      "sha256": "4224e15b6142c32911df2b69885fdc35d1e93a8e49e103fb2749fb5fd7de8231",
+      "fetched_at": "2026-12-15T14:07:47.301868+00:00"
+    },
+    "LSE:PZC": {
+      "sha256": "7b6fb0c8c3a36d2be14763bfcc09fb87faadce48cf3c02809d9acaf712b7c245",
+      "fetched_at": "2026-12-15T14:07:49.256214+00:00"
+    },
+    "LSE:RAT": {
+      "sha256": "33c6d65e5edba5bc00daa423b5d0851c4723532f7ec8691d4e75d5d798e82cfc",
+      "fetched_at": "2026-12-15T14:07:50.632269+00:00"
+    },
+    "LSE:RIO": {
+      "sha256": "a987d52d801413b9b6469f735bdbaf249274bfb0c6875bbd94bdce85be1e5c6e",
+      "fetched_at": "2026-12-15T14:07:52.769455+00:00"
+    },
+    "LSE:ROR": {
+      "sha256": "aa5736b3994a3edeebfada2859e014b51da3d596cc61254bc76c87ecf2be3a56",
+      "fetched_at": "2026-12-15T14:07:56.068898+00:00"
+    },
+    "LSE:RR.": {
+      "sha256": "4e063e9f0ad544a5c90114a95a3c58a91516951457e97dc82987855cab4f7c7e",
+      "fetched_at": "2026-12-15T14:08:09.144772+00:00"
+    },
+    "LSE:RSW": {
+      "sha256": "b02b23d9bc2645bb9c22a645266e8d7766b6b5d6dd80c3011ef513f29ddd52b4",
+      "fetched_at": "2026-12-15T14:07:57.553404+00:00"
+    },
+    "LSE:RTO": {
+      "sha256": "6f9bc3a0175871e8f66d248627ceaa3ddc61f81d10c413dd52e11e1f61c22f04",
+      "fetched_at": "2026-12-15T14:07:58.392990+00:00"
+    },
+    "LSE:SBRY": {
+      "sha256": "bdc88134d7fbf57fe09ed1ea05ad3ab89643ff67461687e5f76c456658f34cc8",
+      "fetched_at": "2026-12-15T14:08:01.130233+00:00"
+    },
+    "LSE:SFR": {
+      "sha256": "85b1f0538195b7e141e7a83e1a89112ddf697de1befc929644a4bfd6c073fad3",
+      "fetched_at": "2026-12-15T14:08:03.084198+00:00"
+    },
+    "LSE:SN.": {
+      "sha256": "60606abd9d6058f8dbe2e81c9e58f8e19015bd573848461bd829e4af210b6399",
+      "fetched_at": "2026-12-15T14:08:06.477920+00:00"
+    },
+    "LSE:SRP": {
+      "sha256": "462ab30dd22492de3208c6584abb1414d80693dfa2b539d892afb0e52bb4ad3b",
+      "fetched_at": "2026-12-15T14:08:10.262407+00:00"
+    },
+    "LSE:SSE": {
+      "sha256": "dbbaf9d2f70ebe8aeb99ac20dec8c32f408a6ebf79c070184f334c06bd85e1f0",
+      "fetched_at": "2026-12-15T14:08:12.071870+00:00"
+    },
+    "LSE:STJ": {
+      "sha256": "906ff321b9cf6fcd6cc22b241ef2bfea1d756d0ac206395e7d2c15cbdaa16c0a",
+      "fetched_at": "2026-12-15T14:08:16.662920+00:00"
+    },
+    "LSE:SVS": {
+      "sha256": "05d613ee7e9ca0ebc4dfb24d9feba4a111242da86722b132afe8079482d8e1b9",
+      "fetched_at": "2026-12-15T14:08:23.326681+00:00"
+    },
+    "LSE:SVT": {
+      "sha256": "f9e99971aaa8cfab92e97cccf3565e0621456106e1a10e682c54c50107ccdcad",
+      "fetched_at": "2026-12-15T14:08:18.299588+00:00"
+    },
+    "LSE:TLW": {
+      "sha256": "43bdf6e690e19de273c04e5fdf97b3db578a888c2c0005311a75e5b0aaf82f7f",
+      "fetched_at": "2026-12-15T14:08:34.364674+00:00"
+    },
+    "LSE:TPT": {
+      "sha256": "d6373d7307b8ac8dcc23ab09a42f6771148ff12aab6c56d8370767d9192cdbdc",
+      "fetched_at": "2026-12-15T14:08:27.110311+00:00"
+    },
+    "LSE:TTG": {
+      "sha256": "be28aaac7543adf0f31db926fa7e9dac68d0b9f7976f4cbca5909ab10b5de8d9",
+      "fetched_at": "2026-12-15T14:08:30.892841+00:00"
+    },
+    "LSE:UU.": {
+      "sha256": "df25ec06e4f79803a09c9316379f58b606d7d7698cfe5d6e5d61e9daa33b545e",
+      "fetched_at": "2026-12-15T14:08:34.762126+00:00"
+    },
+    "LSE:VCT": {
+      "sha256": "dc64efa937e881a8d8766280d1ed9c817d76f96f9734b0b87d93512c691c39b6",
+      "fetched_at": "2026-12-15T14:08:35.769619+00:00"
+    },
+    "LSE:WEIR": {
+      "sha256": "909bd6901afef2fa1f06deb05ebc4185711707c008ad910ec2e41de523a33e44",
+      "fetched_at": "2026-12-15T14:08:38.665613+00:00"
+    },
+    "LSE:WINE": {
+      "sha256": "2120a4bd13ccfa19dcc56507c404d9cfa65ddaeb72694313db81c6acb363d17e",
+      "fetched_at": "2026-12-15T14:08:39.605111+00:00"
+    },
+    "LSE:WTB": {
+      "sha256": "52b57ca351cb52ae037e2113bf4605d8503056cdc44237d2f91b18644d6461fd",
+      "fetched_at": "2026-12-15T14:08:42.013105+00:00"
+    },
+    "SIX:ALSN": {
+      "sha256": "4a8c6b923136346fa5cb63aaf8940fe0dca1618277e848bc2b187b84bb5df085",
+      "fetched_at": "2026-12-15T14:08:49.804317+00:00"
+    },
+    "SIX:ASCN": {
+      "sha256": "83fd7d1e50c5c23d83b85c8db56df80d05db2d5e5bb2f2c1b041869aa76b82a0",
+      "fetched_at": "2026-12-15T14:08:51.687587+00:00"
+    },
+    "SIX:BAER": {
+      "sha256": "b3a62a5d5f4eb1f4278026a763cd699ab12dbdecc3a1c6ab5f0f653c17299e07",
+      "fetched_at": "2026-12-15T14:08:52.611428+00:00"
+    },
+    "SIX:BARN": {
+      "sha256": "1ced325612ab09a127db2ba80b87a9da49364634878278435050cfcfa13fcbb8",
+      "fetched_at": "2026-12-15T14:08:53.493694+00:00"
+    },
+    "SIX:BCGE": {
+      "sha256": "f1fea5898c2d3962357960b903093e73c6b35a6960bd6f9e1a3f78c559078dd3",
+      "fetched_at": "2026-12-15T14:08:56.866058+00:00"
+    },
+    "SIX:FORN": {
+      "sha256": "cfde8bf1335c17b4599ae8a5a53eaa46a81588d128ba6f3681855aa21711300b",
+      "fetched_at": "2026-12-15T14:09:05.384215+00:00"
+    },
+    "SIX:GAV": {
+      "sha256": "41feb3e7a3a06658c276a329d532ba324d101a0de8384df60089b2205a393cc2",
+      "fetched_at": "2026-12-15T14:09:09.022518+00:00"
+    },
+    "SIX:GEBN": {
+      "sha256": "c81212a7bc07abdb0a5c25eb667a4da073844767812fb6e83563a8e441c4b5b4",
+      "fetched_at": "2026-12-15T14:09:09.242366+00:00"
+    },
+    "SIX:GF": {
+      "sha256": "b1728e350c749fa58846ada818013e2da9e57c0a467dc369bcf2431d0b1ab376",
+      "fetched_at": "2026-12-15T14:09:08.039233+00:00"
+    },
+    "SIX:GURN": {
+      "sha256": "9cb22890e3dcf06e72b66f20e68cc83f826a654ba2a5eee1f82f596e9601e02e",
+      "fetched_at": "2026-12-15T14:09:12.315289+00:00"
+    },
+    "SIX:HBLN": {
+      "sha256": "e716d5bc38dc821a888f7fb8fd0ec4652e72692c8df20072c2f99e1a12bf4906",
+      "fetched_at": "2026-12-15T14:09:11.946944+00:00"
+    },
+    "SIX:HUBN": {
+      "sha256": "1018fe38d7b44a61f97856b5c2fbaed0f4160a7cccf713d74dc580068c4257fd",
+      "fetched_at": "2026-12-15T14:09:10.784103+00:00"
+    },
+    "SIX:INRN": {
+      "sha256": "914074452955a66f96c4abaafa8d8ab5518a7709e7c8f21213909db6937b0396",
+      "fetched_at": "2026-12-15T14:09:12.024961+00:00"
+    },
+    "SIX:KUD": {
+      "sha256": "c1960141aa68db350c942994f8a2f6d8c889e88487358066a5ac5474834bd023",
+      "fetched_at": "2026-12-15T14:09:14.049998+00:00"
+    },
+    "SIX:LISP": {
+      "sha256": "e36da98f7e3ff63d420e53379053c3c5bf0a58edf542f2033000a51bd4a88134",
+      "fetched_at": "2026-12-15T14:09:17.891987+00:00"
+    },
+    "SIX:LOGN": {
+      "sha256": "4b23840feabd4942a27d5e1288435cfbdd984057533a60a3b9e64e965316a208",
+      "fetched_at": "2026-12-15T14:09:15.381547+00:00"
+    },
+    "SIX:OFN": {
+      "sha256": "bbff69e5862d4c26508dfe59615adbef86214a5e9bfa5f13c6d3ade52587c363",
+      "fetched_at": "2026-12-15T14:09:22.371316+00:00"
+    },
+    "SIX:RO": {
+      "sha256": "c38c70699ba41a1a73861341c791923876c0744d4b916878ed3d34687825998a",
+      "fetched_at": "2026-12-15T14:09:21.952127+00:00"
+    },
+    "SIX:ROP": {
+      "sha256": "e1ec15288be13de3dce77b36b874a924dc2fa5bafb9f8bd6a6f9d41ea6e7ebd5",
+      "fetched_at": "2026-12-15T14:09:22.547688+00:00"
+    },
+    "SIX:SCHP": {
+      "sha256": "efabade74f347599856c7b8cc6a97c55acab6aa69ef09480f8d6e91598a6089e",
+      "fetched_at": "2026-12-15T14:09:23.895514+00:00"
+    },
+    "SIX:SCMN": {
+      "sha256": "7ffea8cb58b9eca79a963d9b8a8d69d03c4a95da4d20bad4d8836f38d3aa2bef",
+      "fetched_at": "2026-12-15T14:09:24.081555+00:00"
+    },
+    "SIX:SFZN": {
+      "sha256": "7786103b80cbe8e955a2b35e66e12e697ff34d05b45eee4dcd42978d86ac3b13",
+      "fetched_at": "2026-12-15T14:09:24.514121+00:00"
+    },
+    "SIX:SLHN": {
+      "sha256": "c243879abbdca2d50d8f584ccbb09053f8ebfe2cd907c206b0475f27aa0608ec",
+      "fetched_at": "2026-12-15T14:09:26.044964+00:00"
+    },
+    "SIX:SNBN": {
+      "sha256": "e434d991d3c923ab96808e8f8106386413bd8f23d42b620ce584cc0a46498b49",
+      "fetched_at": "2026-12-15T14:09:26.380912+00:00"
+    },
+    "SIX:STMN": {
+      "sha256": "262b462d106181a957ea9ea7902a3f2e53da5017aee709ab1b6a355cb0de0ad0",
+      "fetched_at": "2026-12-15T14:09:29.741589+00:00"
+    },
+    "SIX:SWTQ": {
+      "sha256": "60bef6bbb81cef6d6f3c4cc5b037914d170dfab4951e3dc4c28d850d7170688b",
+      "fetched_at": "2026-12-15T14:09:30.747000+00:00"
+    },
+    "SIX:TECN": {
+      "sha256": "faf080de491d4f877b2af1c81aaea467f58110ae3514546aade20d8c81503cdd",
+      "fetched_at": "2026-12-15T14:09:29.236634+00:00"
+    },
+    "SIX:UBSG": {
+      "sha256": "a2bcec160b937ffe6ede34c534084d773430487d86f2dc4ab311f85debcd4b16",
+      "fetched_at": "2026-12-15T14:09:32.445341+00:00"
+    },
+    "SIX:UHR": {
+      "sha256": "25327c7fb399fcbbcf145483dbec0c300336ef0397845da6d3436d2c2e1b605a",
+      "fetched_at": "2026-12-15T14:09:30.547729+00:00"
+    },
+    "SIX:VETN": {
+      "sha256": "d010e2848e112fab685d38be05e2b65ac2efd6793faeb8e4c68bc14f38fcc908",
+      "fetched_at": "2026-12-15T14:09:32.356839+00:00"
+    },
+    "SIX:VLRT": {
+      "sha256": "a3a402125d0b8de1874c524f88586d8db1def2bea11fce6ad7fdafc4f2c12a5f",
+      "fetched_at": "2026-12-15T14:09:32.493264+00:00"
+    },
+    "SIX:ZURN": {
+      "sha256": "27748ae122688dde21981777bb256fc4c69fe2f3e66a721bf66744a158ead749",
+      "fetched_at": "2026-12-15T14:09:36.034083+00:00"
+    }
+  },
+  "unresolved_listings": {
+    "EURONEXT:ALHEX": "Missing or invalid chart volume",
+    "EURONEXT:ALLUX": "EURONEXT:ALLUX: symbol_error: ['cs_10ace02b204d', 'symbol_1', 'invalid symbol']",
+    "EURONEXT:EFG": "EURONEXT:EFG: symbol_error: ['cs_d7df787bde82', 'symbol_1', 'invalid symbol']",
+    "EURONEXT:IR5B": "EURONEXT:IR5B: symbol_error: ['cs_016381a63831', 'symbol_1', 'invalid symbol']",
+    "EURONEXT:MLIFC": "EURONEXT:MLIFC: symbol_error: ['cs_9622da6a6518', 'symbol_1', 'invalid symbol']",
+    "EURONEXT:MOP": "EURONEXT:MOP: symbol_error: ['cs_12825b331e00', 'symbol_1', 'invalid symbol']",
+    "EURONEXT:OCI": "EURONEXT:OCI: symbol_error: ['cs_1f069b3029ea', 'symbol_1', 'invalid symbol']",
+    "EURONEXT:SACI": "EURONEXT:SACI: symbol_error: ['cs_121fd7f271bd', 'symbol_1', 'invalid symbol']",
+    "XETR:1COV": "XETR:1COV: symbol_error: ['cs_be2ab51cc51b', 'symbol_1', 'invalid symbol']",
+    "XETR:669": "XETR:669: symbol_error: ['cs_9c023b90dbdd', 'symbol_1', 'invalid symbol']",
+    "XETR:AMI0": "XETR:AMI0: chart company name differs from scanner",
+    "XETR:CBK0": "XETR:CBK0: symbol_error: ['cs_5f10f5260faa', 'symbol_1', 'invalid symbol']",
+    "XETR:CECV": "XETR:CECV: symbol_error: ['cs_ebfa4e97c782', 'symbol_1', 'invalid symbol']",
+    "XETR:CFZ": "XETR:CFZ: symbol_error: ['cs_1708b5a95810', 'symbol_1', 'invalid symbol']",
+    "XETR:E7P": "XETR:E7P: chart company name differs from scanner",
+    "XETR:HHFA": "XETR:HHFA: symbol_error: ['cs_8aaa0542b0a2', 'symbol_1', 'invalid symbol']",
+    "XETR:J4D": "XETR:J4D: symbol_error: ['cs_656707f1d775', 'symbol_1', 'invalid symbol']",
+    "XETR:MS8": "XETR:MS8: chart company name differs from scanner",
+    "XETR:PSAN": "XETR:PSAN: symbol_error: ['cs_40dcd011834a', 'symbol_1', 'invalid symbol']",
+    "XETR:R35": "XETR:R35: symbol_error: ['cs_a1bf11ff7ef0', 'symbol_1', 'invalid symbol']",
+    "XETR:RPL": "XETR:RPL: symbol_error: ['cs_a7c147d05f0f', 'symbol_1', 'invalid symbol']",
+    "XETR:SWN": "XETR:SWN: symbol_error: ['cs_79e7e0b7b313', 'symbol_1', 'invalid symbol']",
+    "XETR:UMD": "XETR:UMD: symbol_error: ['cs_8b5cb1d4ee7d', 'symbol_1', 'invalid symbol']",
+    "XETR:VAD": "XETR:VAD: chart company name differs from scanner",
+    "XETR:WDL1": "XETR:WDL1: symbol_error: ['cs_bcc1b47f75ce', 'symbol_1', 'invalid symbol']",
+    "LSE:0A6K": "LSE:0A6K: symbol_error: ['cs_7e10ef0fb62e', 'symbol_1', 'invalid symbol']",
+    "LSE:0HQI": "LSE:0HQI: symbol_error: ['cs_1fb77f0c5880', 'symbol_1', 'invalid symbol']",
+    "LSE:0HX1": "LSE:0HX1: chart company name differs from scanner",
+    "LSE:0KXI": "LSE:0KXI: chart and scanner currencies differ",
+    "LSE:0LB2": "LSE:0LB2: symbol_error: ['cs_5c521c1ea121', 'symbol_1', 'invalid symbol']",
+    "LSE:0QWF": "LSE:0QWF: symbol_error: ['cs_1bf5bc26e175', 'symbol_1', 'invalid symbol']",
+    "LSE:DNM": "LSE:DNM: symbol_error: ['cs_c43e3b8c0fee', 'symbol_1', 'invalid symbol']",
+    "LSE:EMAN": "LSE:EMAN: symbol_error: ['cs_6559850e98e2', 'symbol_1', 'invalid symbol']",
+    "LSE:EWG": "LSE:EWG: chart company name differs from scanner",
+    "LSE:HWG": "LSE:HWG: symbol_error: ['cs_08977f364a9d', 'symbol_1', 'invalid symbol']",
+    "LSE:ICGC": "LSE:ICGC: symbol_error: ['cs_315271b4d802', 'symbol_1', 'invalid symbol']",
+    "LSE:SQZ": "LSE:SQZ: resolved to unexpected symbol LSE:SER",
+    "LSE:UTLH": "LSE:UTLH: symbol_error: ['cs_9d271fe84c5f', 'symbol_1', 'invalid symbol']",
+    "SIX:AMRZE": "SIX:AMRZE: symbol_error: ['cs_fde30bff70ba', 'symbol_1', 'invalid symbol']",
+    "SIX:SCHNE": "SIX:SCHNE: symbol_error: ['cs_31fa203ca93e', 'symbol_1', 'invalid symbol']",
+    "SIX:SCHPE": "SIX:SCHPE: symbol_error: ['cs_840ad3687624', 'symbol_1', 'invalid symbol']",
+    "EURONEXT:FCMC": "Historical chart unavailable or identity unverified",
+    "EURONEXT:VANTI": "Historical chart unavailable or identity unverified",
+    "XETR:IS7": "Historical chart unavailable or identity unverified",
+    "XETR:T9G": "Historical chart unavailable or identity unverified",
+    "XETR:TE1": "Historical chart unavailable or identity unverified",
+    "LSE:50GP": "Historical chart unavailable or identity unverified",
+    "LSE:BA47": "Historical chart unavailable or identity unverified",
+    "LSE:CNE": "Historical chart unavailable or identity unverified",
+    "LSE:ELCO": "Historical chart unavailable or identity unverified",
+    "LSE:LTHP": "Historical chart unavailable or identity unverified",
+    "LSE:PMP": "Historical chart unavailable or identity unverified",
+    "LSE:SPI": "Historical chart unavailable or identity unverified",
+    "SIX:EVE": "Historical chart unavailable or identity unverified"
+  },
+  "limited_sessions": {
+    "1998-01-02": {
+      "XETR": 9
+    },
+    "1998-01-05": {
+      "XETR": 9
+    },
+    "1998-01-06": {
+      "XETR": 9
+    },
+    "1998-01-07": {
+      "XETR": 9
+    },
+    "1998-01-08": {
+      "XETR": 9
+    },
+    "1998-01-09": {
+      "XETR": 9
+    },
+    "1998-01-12": {
+      "XETR": 9
+    },
+    "1998-01-13": {
+      "XETR": 9
+    },
+    "1998-01-14": {
+      "XETR": 9
+    },
+    "1998-01-15": {
+      "XETR": 9
+    },
+    "1998-01-16": {
+      "XETR": 9
+    },
+    "1998-01-19": {
+      "XETR": 9
+    },
+    "1998-01-20": {
+      "XETR": 9
+    },
+    "1998-01-21": {
+      "XETR": 9
+    },
+    "1998-01-22": {
+      "XETR": 9
+    },
+    "1998-01-23": {
+      "XETR": 9
+    },
+    "1998-01-26": {
+      "XETR": 9
+    },
+    "1998-01-27": {
+      "XETR": 9
+    },
+    "1998-01-28": {
+      "XETR": 9
+    },
+    "1998-01-29": {
+      "XETR": 9
+    },
+    "1998-01-30": {
+      "XETR": 9
+    },
+    "1998-02-02": {
+      "XETR": 9
+    },
+    "1998-02-03": {
+      "XETR": 9
+    },
+    "1998-02-04": {
+      "XETR": 9
+    },
+    "1998-02-05": {
+      "XETR": 9
+    },
+    "1998-02-06": {
+      "XETR": 9
+    },
+    "1998-02-09": {
+      "XETR": 9
+    },
+    "1998-02-10": {
+      "XETR": 9
+    },
+    "1998-02-11": {
+      "XETR": 9
+    },
+    "1998-02-12": {
+      "XETR": 9
+    },
+    "1998-02-13": {
+      "XETR": 9
+    },
+    "1998-02-16": {
+      "XETR": 9
+    },
+    "1998-02-17": {
+      "XETR": 9
+    },
+    "1998-02-18": {
+      "XETR": 9
+    },
+    "1998-02-19": {
+      "XETR": 9
+    },
+    "1998-02-20": {
+      "XETR": 9
+    },
+    "1998-02-23": {
+      "XETR": 9
+    },
+    "1998-02-24": {
+      "XETR": 9
+    },
+    "1998-02-25": {
+      "XETR": 9
+    },
+    "1998-02-26": {
+      "XETR": 9
+    },
+    "1998-02-27": {
+      "XETR": 9
+    },
+    "1998-03-02": {
+      "XETR": 9
+    },
+    "1998-03-03": {
+      "XETR": 9
+    },
+    "1998-03-04": {
+      "XETR": 9
+    },
+    "1998-03-05": {
+      "XETR": 9
+    },
+    "1998-03-06": {
+      "XETR": 9
+    },
+    "1998-03-09": {
+      "XETR": 9
+    },
+    "1998-03-10": {
+      "XETR": 9
+    },
+    "1998-03-11": {
+      "XETR": 9,
+      "SIX": 0
+    },
+    "1998-03-12": {
+      "XETR": 9
+    },
+    "1998-03-13": {
+      "XETR": 9
+    },
+    "1998-03-16": {
+      "XETR": 9
+    },
+    "1998-03-17": {
+      "XETR": 9
+    },
+    "1998-03-18": {
+      "XETR": 9
+    },
+    "1998-03-19": {
+      "XETR": 9
+    },
+    "1998-03-20": {
+      "XETR": 9
+    },
+    "1998-03-23": {
+      "XETR": 9
+    },
+    "1998-03-24": {
+      "XETR": 9
+    },
+    "1998-03-25": {
+      "XETR": 9
+    },
+    "1998-03-26": {
+      "XETR": 9
+    },
+    "1998-03-27": {
+      "XETR": 9
+    },
+    "1998-03-30": {
+      "XETR": 9
+    },
+    "1998-03-31": {
+      "XETR": 9
+    },
+    "1998-04-01": {
+      "XETR": 9
+    },
+    "1998-04-02": {
+      "XETR": 9
+    },
+    "1998-04-03": {
+      "XETR": 9
+    },
+    "1998-04-06": {
+      "XETR": 9
+    },
+    "1998-04-07": {
+      "XETR": 9
+    },
+    "1998-04-08": {
+      "XETR": 9
+    },
+    "1998-04-09": {
+      "XETR": 10
+    },
+    "1998-04-14": {
+      "XETR": 10
+    },
+    "1998-04-15": {
+      "XETR": 10
+    },
+    "1998-04-16": {
+      "XETR": 10
+    },
+    "1998-04-17": {
+      "XETR": 10
+    },
+    "1998-04-20": {
+      "XETR": 10
+    },
+    "1998-04-21": {
+      "XETR": 10
+    },
+    "1998-04-22": {
+      "XETR": 10
+    },
+    "1998-04-23": {
+      "XETR": 10
+    },
+    "1998-04-24": {
+      "XETR": 10
+    },
+    "1998-04-27": {
+      "XETR": 10
+    },
+    "1998-04-28": {
+      "XETR": 10
+    },
+    "1998-04-29": {
+      "XETR": 10
+    },
+    "1998-04-30": {
+      "EURONEXT": 11,
+      "XETR": 10
+    },
+    "1998-05-04": {
+      "XETR": 10
+    },
+    "1998-05-05": {
+      "XETR": 10
+    },
+    "1998-05-06": {
+      "XETR": 10
+    },
+    "1998-05-07": {
+      "XETR": 10
+    },
+    "1998-05-08": {
+      "EURONEXT": 9,
+      "XETR": 10
+    },
+    "1998-05-11": {
+      "XETR": 10
+    },
+    "1998-05-12": {
+      "XETR": 10
+    },
+    "1998-05-13": {
+      "XETR": 10
+    },
+    "1998-05-14": {
+      "XETR": 10
+    },
+    "1998-05-15": {
+      "XETR": 10
+    },
+    "1998-05-18": {
+      "XETR": 10
+    },
+    "1998-05-19": {
+      "XETR": 10
+    },
+    "1998-05-20": {
+      "XETR": 9
+    },
+    "1998-05-21": {
+      "EURONEXT": 0,
+      "XETR": 0
+    },
+    "1998-05-22": {
+      "XETR": 10
+    },
+    "1998-05-25": {
+      "XETR": 10
+    },
+    "1998-05-26": {
+      "XETR": 10
+    },
+    "1998-05-27": {
+      "XETR": 10
+    },
+    "1998-05-28": {
+      "XETR": 10
+    },
+    "1998-05-29": {
+      "XETR": 10
+    },
+    "1998-06-01": {
+      "XETR": 0
+    },
+    "1998-06-02": {
+      "XETR": 10
+    },
+    "1998-06-03": {
+      "XETR": 10
+    },
+    "1998-06-04": {
+      "XETR": 10
+    },
+    "1998-06-05": {
+      "XETR": 10
+    },
+    "1998-06-08": {
+      "XETR": 10
+    },
+    "1998-06-09": {
+      "XETR": 10
+    },
+    "1998-06-10": {
+      "XETR": 10
+    },
+    "1998-06-11": {
+      "XETR": 0
+    },
+    "1998-06-12": {
+      "XETR": 10
+    },
+    "1998-06-15": {
+      "XETR": 10
+    },
+    "1998-06-16": {
+      "XETR": 10
+    },
+    "1998-06-17": {
+      "XETR": 10
+    },
+    "1998-06-18": {
+      "XETR": 10
+    },
+    "1998-06-19": {
+      "XETR": 10
+    },
+    "1998-06-22": {
+      "XETR": 10
+    },
+    "1998-06-23": {
+      "XETR": 10
+    },
+    "1998-06-24": {
+      "XETR": 13
+    },
+    "1998-06-25": {
+      "XETR": 13
+    },
+    "1998-06-26": {
+      "XETR": 14
+    },
+    "1998-06-29": {
+      "XETR": 14
+    },
+    "1998-06-30": {
+      "XETR": 14
+    },
+    "1998-07-01": {
+      "XETR": 14
+    },
+    "1998-07-02": {
+      "XETR": 14
+    },
+    "1998-07-03": {
+      "XETR": 14
+    },
+    "1998-07-06": {
+      "XETR": 14
+    },
+    "1998-07-07": {
+      "XETR": 14
+    },
+    "1998-07-08": {
+      "XETR": 14
+    },
+    "1998-07-09": {
+      "XETR": 14
+    },
+    "1998-07-10": {
+      "XETR": 14
+    },
+    "1998-07-13": {
+      "EURONEXT": 9,
+      "XETR": 14
+    },
+    "1998-07-14": {
+      "XETR": 14
+    },
+    "1998-07-15": {
+      "XETR": 14
+    },
+    "1998-07-16": {
+      "XETR": 14
+    },
+    "1998-07-17": {
+      "XETR": 14
+    },
+    "1998-07-20": {
+      "XETR": 14
+    },
+    "1998-07-21": {
+      "XETR": 14
+    },
+    "1998-07-31": {
+      "XETR": 14
+    },
+    "1998-08-07": {
+      "XETR": 14
+    },
+    "1998-08-28": {
+      "XETR": 12
+    },
+    "1998-09-04": {
+      "XETR": 15
+    },
+    "1998-09-11": {
+      "XETR": 15
+    },
+    "1998-09-24": {
+      "XETR": 11
+    },
+    "1998-09-25": {
+      "XETR": 13
+    },
+    "1998-10-30": {
+      "XETR": 11
+    },
+    "1998-11-23": {
+      "XETR": 15
+    },
+    "1998-12-11": {
+      "XETR": 16
+    }
+  },
+  "excluded_non_trading_session": {
+    "date": "1998-12-31",
+    "reference": "https://www.bankofengland.co.uk/-/media/boe/files/archive/practical-issues-arising-from-the-introduction-of-the-euro/september-1998.pdf#page=27"
+  }
+}

@@ -112,11 +112,22 @@ def report_from_scan(payload, target: date, *, now=None, names=None):
     return report
 
 
+def is_weekend_closure(day: date) -> bool:
+    if day.weekday() < 5:
+        return False
+    calendar = ROOT / "data/market-closures" / f"{day.year}.json"
+    if not calendar.exists():
+        return True
+    markets = json.loads(calendar.read_text(encoding="utf-8"))["markets"]
+    return not any(m["market"] == "korea" and day.isoformat() in m.get("additional_open_dates", {})
+                   for m in markets)
+
+
 def validate_report(report):
     if not isinstance(report, dict) or report.get("schema_version") != 1 or report.get("market") != "korea" or report.get("rules") != RULES:
         raise ValueError("반등 보고서 형식 또는 선별 조건이 일치하지 않습니다.")
     day = date.fromisoformat(report["date"])
-    if day.weekday() >= 5 or not isinstance(report.get("entries"), list):
+    if is_weekend_closure(day) or not isinstance(report.get("entries"), list):
         raise ValueError("거래일 또는 종목 목록이 유효하지 않습니다.")
     metadata = report.get("source_metadata", {})
     fetched = datetime.fromisoformat(metadata.get("fetched_at", ""))
@@ -150,7 +161,7 @@ def collect(source_dir=SOURCE, *, now=None, target_date=None, fetcher=None, forc
     closed = {row["date"]: row["reason"] for row in closures()}
     if target is None or target > local.date() or target == local.date() and (local.hour, local.minute) < (15, 50):
         state.update(status="pending", message="장 마감 일봉은 제공처 지연을 고려해 15:50부터 수집합니다.")
-    elif target.weekday() >= 5 or target.isoformat() in closed:
+    elif is_weekend_closure(target) or target.isoformat() in closed:
         state.update(status="closed", message=closed.get(target.isoformat(), "주말 휴장입니다."))
     else:
         state["target_date"] = target.isoformat()

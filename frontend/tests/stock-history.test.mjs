@@ -15,7 +15,7 @@ const { CHART_PERIODS, chartPeriodLabel, chartStart, historyRange, yearCovered, 
 const point = date => ({ date, close: 100, adjusted_close: 100, volume: null });
 
 test("all early chart ranges start in January", () => {
-  for (const year of [2001, 2002, 2003, 2004, 2005, 2006]) {
+  for (const year of [1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006]) {
     assert.ok(CHART_PERIODS.includes(`since${year}`));
     assert.equal(chartStart("2026-12-15", `since${year}`), `${year}-01-01`);
   }

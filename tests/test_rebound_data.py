@@ -28,6 +28,12 @@ def scan(rows=None):
 
 
 class ReboundDataTests(unittest.TestCase):
+    def test_weekend_sessions_require_a_recorded_korean_open_date(self):
+        self.assertFalse(source.is_weekend_closure(date(1998, 1, 3)))
+        self.assertTrue(source.is_weekend_closure(date(1998, 1, 4)))
+        self.assertTrue(source.is_weekend_closure(date(1998, 12, 12)))
+        self.assertTrue(source.is_weekend_closure(date(2000, 1, 15)))
+
     def test_inclusive_thresholds_flat_stock_and_all_qualifiers_without_top30_limit(self):
         payload = scan([row(), *[row(f"{i:06d}", "KOSDAQ", close=105, market_cap_basic=1e12) for i in range(40)]])
         report = source.report_from_scan(payload, DAY, now=NOW)

@@ -1,7 +1,7 @@
 import { jsonSource, localDay, numeric } from "./providers.js";
 import sourceExceptions from "../../../data/seed/investor_source_exceptions.json" with {type:"json"};
 
-export const INVESTOR_START = "2001-01-01";
+export const INVESTOR_START = "1998-01-01";
 export const FLOW_START = "2005-01-03";
 export function indexOnlyMarket(market, index) {
   if (index.date >= FLOW_START) throw new Error("Expected investor amounts");

@@ -1,0 +1,40 @@
+{
+  "005930.KS": {
+    "source": "Naver Finance adjusted daily series through 1999, KRX / 50 in 2000",
+    "url": "https://api.finance.naver.com/siseJson.naver?symbol=005930&requestType=1&startTime=19800101&endTime=20131230&timeframe=day",
+    "sha256": "cdc1a575c86dd7bf7538cd2fed6e8458b5db3f1630191a661cc0c4cb6d82c27e",
+    "adjustment_before_2000": "Naver adjusted prices linked to the 2000 series at the observed 2000 price ratio. No additional cash distributions inferred.",
+    "ratio": 0.6868592362943858,
+    "compared_2000": 236
+  },
+  "000660.KS": {
+    "source": "KRX original gross close before 2003 consolidation",
+    "name": "현대전자",
+    "reverse_split": "1:21 2003-04-14",
+    "source_url": "https://www.khan.co.kr/article/200304140050291"
+  },
+  "2330.TW": {
+    "source": "FinMind TaiwanStockPrice matched to 2001",
+    "splits": {
+      "1998-06-15": 1.45,
+      "1999-06-15": 1.23,
+      "2000-05-15": 1.28,
+      "2001-06-26": 1.4,
+      "2002-06-19": 1.1,
+      "2003-07-07": 1.08,
+      "2004-06-14": 1.1408668,
+      "2005-06-13": 1.0499971,
+      "2006-06-20": 1.0299903,
+      "2007-06-08": 1.004999,
+      "2008-07-16": 1.005042,
+      "2009-07-15": 1.005
+    },
+    "url": "https://investor.tsmc.com/english/dividends",
+    "sha256": "67bb3198930cff71356398100d63731eecd1f94dbca708714cd3fa0c9edef3a5"
+  },
+  "7203.T": {
+    "source": "96ut original prices / 5",
+    "matched_to_yahoo": 412,
+    "url": "https://96ut.com/stock/jikei.php?code=7203&year={year}"
+  }
+}
