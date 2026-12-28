@@ -123,12 +123,12 @@ try {
   await evaluate("document.querySelector('.newHighStockDetailLink').click()");
   await until(() => evaluate("document.querySelector('.marketStockPage h1')?.innerText === 'NAVER'"), "New-high click did not open stock detail.");
   await until(() => evaluate("document.querySelector('.marketStockChart .semiChart') !== null"), "Native one-year daily chart did not load.");
-  assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"), "1년");
+  assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"), "1년 전");
   assert.ok(await evaluate("document.querySelector('.marketStockChart .semiChart').getAttribute('aria-label').includes('2025-10')"));
-  await evaluate("[...document.querySelectorAll('.stockHistoryChart .semiPeriodTabs button')].find(button => button.innerText === '2025년~').click()");
-  assert.ok(await evaluate("document.querySelector('.marketStockChart .semiChart').getAttribute('aria-label').includes('2025-01-01')"), "The 2025 period must use the requested calendar start.");
+  await evaluate("[...document.querySelectorAll('.stockHistoryChart .semiPeriodTabs button')].find(button => button.innerText === '2년 전').click()");
+  assert.ok(await evaluate("document.querySelector('.marketStockChart .semiChart').getAttribute('aria-label').includes('2024-12-20')"), "The oldest period must reach the first daily price.");
   assert.ok(await evaluate("document.querySelector('.stockInformationPanel').innerText.includes('2025-12-31') && document.querySelector('.stockInformationPanel').innerText.includes('KRW')"));
-  await evaluate("[...document.querySelectorAll('.stockHistoryChart .semiPeriodTabs button')].find(button => button.innerText === '1년').click()");
+  await evaluate("[...document.querySelectorAll('.stockHistoryChart .semiPeriodTabs button')].find(button => button.innerText === '1년 전').click()");
   await showChart();
   await until(() => evaluate("document.querySelectorAll('.marketWidget iframe').length === 2 && document.querySelectorAll('.marketWidgetLoading').length === 0"), "Widgets did not become ready.");
   assert.equal(await evaluate("document.querySelector('.semiQuoteHero strong').innerText"), "200,000 KRW");
@@ -146,7 +146,7 @@ try {
   await navigate(semiLink, ".semiDetailHeader h1");
   assert.equal(await evaluate("document.querySelector('.semiDetailHeader h1').innerText"), "제주반도체");
   assert.ok(await evaluate("document.querySelector('.semiMetricsPanel') !== null && document.querySelector('.stockInformationPanel') !== null"));
-  assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"), "1년");
+  assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"), "1년 전");
   assert.equal(await evaluate("document.querySelector('.semiBreadcrumb a').getAttribute('href')"), calendar);
   await navigate("/turnover?market=korea&date=2026-10-19", ".turnoverCompany");
   assert.equal(await evaluate("document.querySelectorAll('.turnoverCompany:not([target])').length"), 2);
@@ -165,7 +165,7 @@ try {
   }
   await navigate("/stocks/6503.T", ".quoteSummary");
   await until(() => evaluate("document.querySelector('.stockHistoryChart .semiChart') !== null"), "Peer detail must also display a native chart.");
-  assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"), "1년");
+  assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"), "1년 전");
   failWidgets = true;
   await navigate(genericLink, ".marketStockPage h1");
   await showChart();

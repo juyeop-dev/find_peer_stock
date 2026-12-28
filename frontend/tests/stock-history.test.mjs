@@ -11,31 +11,50 @@ source = source.replace('from "./priceArchive"', `from "${priceArchiveUrl}"`);
 source = source.replace('from "../../../shared/verified-stock-history.mjs"', `from "${new URL("../../shared/verified-stock-history.mjs", import.meta.url)}"`);
 source = source.replace('import { liveDetailFor, requestOriginal } from "./liveStockDataClient";', 'const liveDetailFor = () => undefined; const requestOriginal = (...args) => { if (globalThis.stockHistoryTestSource) return globalThis.stockHistoryTestSource(...args); throw new Error("unit test should not request live data"); };');
 const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const { CHART_PERIODS, chartPeriodLabel, chartStart, historyRange, yearCovered, getStockHistory, retainHistoricalPrices } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
+const { availableChartPeriods, chartPeriodLabel, chartStart, historyRange, yearCovered, getStockHistory, retainHistoricalPrices } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
 const point = date => ({ date, close: 100, adjusted_close: 100, volume: null });
+
+test("year buttons follow the latest daily price and reach the first session", () => {
+  const history = ["2000-01-04", "2000-12-22", "2023-12-22", "2026-12-22"].map(point);
+  const periods = availableChartPeriods(history);
+  assert.deepEqual(periods.map(period => chartPeriodLabel(period, history)), [
+    "7일", "30일", "90일", "180일", "1년 전", "3년 전", "5년 전", "10년 전", "15년 전", "20년 전", "25년 전", "26년 전",
+  ]);
+  assert.deepEqual(historyRange(history, "3y"), history.slice(2));
+  assert.deepEqual(historyRange(history, periods.at(-1)), history);
+  assert.equal(chartStart("2024-02-29", "5y"), "2019-02-28");
+  assert.equal(chartStart("2026-12-22", "10y"), "2016-12-22");
+});
+
+test("append only the remaining years without duplicating the final interval", () => {
+  const years = (first, last) => {
+    const history = [point(first), point(last)];
+    return availableChartPeriods(history).slice(4).map(period => chartPeriodLabel(period, history));
+  };
+  assert.deepEqual(availableChartPeriods([]), [7, 30, 90, 180]);
+  assert.deepEqual(years("1998-01-03", "2026-11-13"), ["1년 전", "3년 전", "5년 전", "10년 전", "15년 전", "20년 전", "25년 전", "28년 전"]);
+  assert.deepEqual(years("1998-01-03", "2028-01-04").slice(-2), ["25년 전", "30년 전"]);
+  assert.deepEqual(years("2014-04-01", "2024-01-09"), ["1년 전", "3년 전", "5년 전", "10년 전"]);
+  assert.deepEqual(years("2024-12-18", "2026-11-01"), ["1년 전", "2년 전"]);
+  assert.deepEqual(years("2025-02-13", "2026-11-01"), ["1년 전"]);
+  assert.deepEqual(years("2026-02-13", "2026-11-01"), ["전체"]);
+});
 
 test("all early chart ranges start in January", () => {
   for (const year of [1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006]) {
-    assert.ok(CHART_PERIODS.includes(`since${year}`));
     assert.equal(chartStart("2026-12-15", `since${year}`), `${year}-01-01`);
   }
 });
 test("the 2007 range starts at the beginning of the year", () => {
-  assert.ok(CHART_PERIODS.includes("since2007"));
   assert.equal(chartStart("2026-12-15", "since2007"), "2007-01-01");
-  assert.equal(chartPeriodLabel("since2007"), "2007년~");
 });
 
 test("the 2008 range starts at the beginning of the year", () => {
-  assert.ok(CHART_PERIODS.includes("since2008"));
   assert.equal(chartStart("2026-12-15", "since2008"), "2008-01-01");
-  assert.equal(chartPeriodLabel("since2008"), "2008년~");
 });
 
 test("the 2009 range starts at the beginning of the year", () => {
-  assert.ok(CHART_PERIODS.includes("since2009"));
   assert.equal(chartStart("2026-12-15", "since2009"), "2009-01-01");
-  assert.equal(chartPeriodLabel("since2009"), "2009년~");
 });
 
 test("stored histories cut off after the verified final session and keep the older curve", async t => {
@@ -192,19 +211,14 @@ test("2017 and 2018 ranges include the prior close and retain later year control
 });
 
 
-test("2016 range includes the preceding close and keeps 2017 controls", () => {
-  assert.ok(CHART_PERIODS.includes("since2016"));
-  assert.ok(CHART_PERIODS.includes("since2017"));
+test("2016 range includes the preceding close for a fixed calendar start", () => {
   assert.equal(chartStart("2026-11-12", "since2016"), "2016-01-01");
-  assert.equal(chartPeriodLabel("since2016"), "2016년~");
   const points = [{date:"2015-12-30",close:10},{date:"2016-01-04",close:11},{date:"2017-01-02",close:12}];
   assert.deepEqual(historyRange(points,"since2016"), points);
 });
 
 
-test("2015 range preserves the previous close and all later-year controls", () => {
-  assert.ok(CHART_PERIODS.includes("since2015"));
-  assert.ok(CHART_PERIODS.includes("since2016"));
+test("2015 range preserves the previous close for a fixed calendar start", () => {
   assert.equal(chartStart("2026-11-13","since2015"),"2015-01-01");
   const prices=[{date:"2014-12-29",close:1},{date:"2014-12-30",close:2},{date:"2015-01-02",close:3}];
   assert.deepEqual(historyRange(prices,"since2015"),prices.slice(1));
@@ -222,7 +236,6 @@ test("a 2015 IPO's fresh short snapshot cannot hide its first trading year",asyn
 });
 
 test('2014 archive controls preserve prior closes and read lossless prices through the real fetch client',async()=>{
-  assert.ok(CHART_PERIODS.includes('since2014'));
   assert.equal(chartStart('2026-11-14','since2014'),'2014-01-01');
   assert.equal(chartStart('2026-11-14','since2013'),'2013-01-01');
   const points=['2013-12-27','2013-12-30','2014-01-02','2014-12-27','2014-12-29'].map(point);

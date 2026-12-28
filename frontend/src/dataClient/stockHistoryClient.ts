@@ -13,28 +13,42 @@ export interface StockHistory {
   sector_quotes?: [date: string, close: number][];
   prior_snapshots?: {ticker: string; currency: string; source: string; fetched_at?: string; complete_history?: boolean; prices: [string, number, number][]}[];
 }
-export const CHART_PERIODS = [7, 30, 90, 180, "1y", "2y", "since2025", "since2024H2", "since2024", "since2023", "since2022", "since2021", "since2020", "since2019", "since2018", "since2017", "since2016", "since2015", "since2014", "since2013", "since2012", "since2011", "since2010", "since2009", "since2008", "since2007", "since2006", "since2005", "since2004", "since2003", "since2002", "since2001", "since2000", "since1999", "since1998"] as const;
-export type ChartPeriod = typeof CHART_PERIODS[number];
-export const chartPeriodLabel = (period: ChartPeriod) => {
+type RelativePeriod = 7 | 30 | 90 | 180 | `${number}y`;
+export type ChartPeriod = RelativePeriod | "all";
+type HistoryPeriod = RelativePeriod | `since${number}` | "since2024H2";
+
+function historyYearSpan(history: SemiconductorPrice[]): number {
+  return history.length ? Number(history.at(-1)!.date.slice(0, 4)) - Number(history[0].date.slice(0, 4)) : 0;
+}
+export function availableChartPeriods(history: SemiconductorPrice[]): ChartPeriod[] {
+  const periods: ChartPeriod[] = [7, 30, 90, 180];
+  if (!history.length) return periods;
+  const span = historyYearSpan(history);
+  if (span > 1) periods.push("1y");
+  if (span > 3) periods.push("3y");
+  for (let years = 5; years < span; years += 5) periods.push(`${years}y`);
+  periods.push("all");
+  return periods;
+}
+export function chartPeriodLabel(period: ChartPeriod, history: SemiconductorPrice[]): string {
   if (typeof period === "number") return `${period}일`;
-  if (period === "since2024H2") return "2024년 하반기~";
-  if (period.startsWith("since")) return `${period.slice(5)}년~`;
-  return period === "1y" ? "1년" : "2년";
-};
-export function chartStart(end: string, period: ChartPeriod): string {
+  const years = period === "all" ? historyYearSpan(history) : Number(period.slice(0, -1));
+  return years ? `${years}년 전` : "전체";
+}
+export function chartStart(end: string, period: HistoryPeriod): string {
   if (period === "since2024H2") return "2024-07-01";
   if (typeof period === "string" && period.startsWith("since")) return `${period.slice(5)}-01-01`;
   const day = new Date(`${end}T12:00:00Z`);
   if (typeof period === "number") day.setUTCDate(day.getUTCDate() - period);
   else {
     const month = day.getUTCMonth();
-    day.setUTCFullYear(day.getUTCFullYear() - (period === "1y" ? 1 : 2));
+    day.setUTCFullYear(day.getUTCFullYear() - Number(period.slice(0, -1)));
     if (day.getUTCMonth() !== month) day.setUTCDate(0); // Feb 29 -> Feb 28.
   }
   return day.toISOString().slice(0, 10);
 }
-export function historyRange(history: SemiconductorPrice[], period: ChartPeriod): SemiconductorPrice[] {
-  if (!history.length) return [];
+export function historyRange(history: SemiconductorPrice[], period: HistoryPeriod | "all"): SemiconductorPrice[] {
+  if (!history.length || period === "all") return history;
   const start = chartStart(history.at(-1)!.date, period);
   const anchor = [...history].reverse().find(point => point.date <= start)?.date ?? history[0].date;
   return history.filter(point => point.date >= anchor);

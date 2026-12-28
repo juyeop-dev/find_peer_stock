@@ -83,8 +83,8 @@ try {
   for (const route of routes) {
     await send("Page.navigate",{url:base+route});
     await until(() => evaluate("Boolean(document.querySelector('.stockHistoryChart .semiChart')) && document.querySelectorAll('.stockInformationPanel table').length >= 2"), `${route} did not load both daily prices and reported financials`);
-    assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"),"1년");
-    await evaluate("[...document.querySelectorAll('.stockHistoryChart .semiPeriodTabs button')].find(button=>button.innerText==='2016년~').click()");
+    assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"),"1년 전");
+    await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs button:last-child').click()");
     await until(() => evaluate("(() => {const label=document.querySelector('.stockHistoryChart .semiChart')?.getAttribute('aria-label') ?? '';const dates=label.match(/\\d{4}-\\d{2}-\\d{2}/g);return dates?.length === 2 && dates[0] <= '2016-01-01';})()"), `${route} historical chart did not finish loading`);
     const info = await evaluate("({title:document.querySelector('h1').innerText,range:document.querySelector('.stockHistoryChart .semiChart').getAttribute('aria-label'),financials:document.querySelector('.stockInformationPanel').innerText.includes('2016-')})");
     const dates = info.range.match(/\d{4}-\d{2}-\d{2}/g);
@@ -94,7 +94,7 @@ try {
     const expectedPeriods=stored.financials.filter(row=>row.period_end.startsWith('2016-')).length;
     const displayedPeriods=await evaluate("[...document.querySelectorAll('.stockInformationPanel table:not(.stockMetricTable) tbody tr')].filter(row=>row.cells[0].innerText.startsWith('2016-')).length");
     assert.equal(displayedPeriods,expectedPeriods,`${ticker}: reported 2016 periods must match original; no inferred quarters`);
-    if(expectedPeriods===0)assert.ok(await evaluate("document.querySelector('.stockInformationPanel').innerText.includes('2016년 종료 회계기간: 연간 0건 · 분기 0건')"));
+    assert.equal(await evaluate("document.querySelector('.stockInformationPanel').innerText.includes('종료 회계기간:')"), false);
     for (const width of [1440,320]) {
       await send("Emulation.setDeviceMetricsOverride",{width,height:1000,deviceScaleFactor:1,mobile:false});
       assert.equal(await evaluate("document.documentElement.scrollWidth > innerWidth"),false,`${route} overflows at ${width}px`);

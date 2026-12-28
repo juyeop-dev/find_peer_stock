@@ -83,8 +83,8 @@ try {
   for (const route of routes) {
     await send("Page.navigate",{url:base+route});
     await until(() => evaluate("Boolean(document.querySelector('.stockHistoryChart .semiChart')) && document.querySelectorAll('.stockInformationPanel table').length >= 2"), `${route} did not load both daily prices and reported financials`);
-    assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"),"1년");
-    await evaluate("[...document.querySelectorAll('.stockHistoryChart .semiPeriodTabs button')].find(button=>button.innerText==='2022년~').click()");
+    assert.equal(await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs .active').innerText"),"1년 전");
+    await evaluate("document.querySelector('.stockHistoryChart .semiPeriodTabs button:last-child').click()");
     const info = await evaluate("({title:document.querySelector('h1').innerText,range:document.querySelector('.stockHistoryChart .semiChart').getAttribute('aria-label'),financials:document.querySelector('.stockInformationPanel').innerText.includes('2022-')})");
     const dates = info.range.match(/\d{4}-\d{2}-\d{2}/g);
     assert.equal(dates.length,2);assert.ok(dates[0] <= "2022-01-01",JSON.stringify(info));assert.ok(info.financials);

@@ -119,7 +119,7 @@ try {
   await clickText('실행 취소');assert.equal(await drawingCount(),3);
   await evaluate("document.querySelector('.chartIndicators input').click()");
   await until(()=>evaluate("document.querySelectorAll('.chartAverageLine').length===1"),'Moving average did not render');
-  await clickText('2019년~','.stockHistoryChart .semiPeriodTabs');await chartReady();assert.equal(await drawingCount(),3);
+  await clickText('5년 전','.stockHistoryChart .semiPeriodTabs');await chartReady();assert.equal(await drawingCount(),3);
   assert.ok((await evaluate("document.querySelector('.stockChartCanvas').getAttribute('aria-label')")).includes('2018-12'));
   await send('Page.reload',{ignoreCache:true});await chartReady();
   await until(async()=>await drawingCount()===3,'Drawings were not restored after refresh');
