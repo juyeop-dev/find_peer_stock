@@ -1,4 +1,4 @@
-"""Collect resumable, dated stock information and reported financials from 2014 onward."""
+"""Collect current fundamentals and retain historical issuer reports back to 1998."""
 from __future__ import annotations
 
 import argparse
@@ -356,6 +356,16 @@ def collect(db, rows, limit=None, force=False):
                 if old:
                     previous = json.loads(old[0])
                     value["requested_start"] = min(value["requested_start"], previous.get("requested_start", START))
+                    saved = {(r["type"], r["period_end"]): r for r in previous.get("financials", [])}
+                    for row in value["financials"]:
+                        prior = saved.get((row["type"], row["period_end"]))
+                        if not prior or row["currency"] != prior["currency"]:
+                            continue
+                        for name in ("eps", "bps", "per"):
+                            if prior.get(name) is not None and row.get(name) is None:
+                                row[name] = prior[name]
+                                row["indicator_source"] = prior.get("indicator_source") or prior["source"]
+                                row["indicator_url"] = prior.get("indicator_url") or prior.get("source_url")
                     keys = {(item["type"], item["period_end"]) for item in value["financials"]}
                     value["financials"] = sorted(value["financials"] + [item for item in previous.get("financials", []) if (item["type"], item["period_end"]) not in keys], key=lambda item: (item["period_end"], item["type"]))
                     for key in ["historical_financials_fetched_at", "historical_financials_warning", "historical_2024_h2_fetched_at", "historical_2024_h2_coverage", "historical_2024_coverage", "historical_2024_fetched_at", "historical_2023_coverage", "historical_2023_fetched_at", "historical_2022_coverage", "historical_2022_fetched_at", "historical_2021_coverage", "historical_2021_fetched_at", "historical_2020_coverage", "historical_2020_fetched_at", "historical_2019_coverage", "historical_2019_fetched_at", "historical_2018_coverage", "historical_2018_fetched_at", "historical_2017_coverage", "historical_2017_fetched_at", "historical_2016_coverage", "historical_2016_fetched_at", "historical_2014_coverage", "historical_2014_fetched_at", "historical_2015_coverage", "historical_2015_fetched_at", "prior_financial_snapshots"]:

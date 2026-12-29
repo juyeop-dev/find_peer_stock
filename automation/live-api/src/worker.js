@@ -1,6 +1,6 @@
 import { MARKETS, credit, detail, quote, scan } from "./providers.js";
 import { history } from "./history.js";
-import { information } from "./information.js";
+import { publishedInformation as information } from "./published-information.js";
 import { sectors } from "./sectors.js";
 import { investorSnapshot, investorDate, INVESTOR_START } from "./investors.js";
 

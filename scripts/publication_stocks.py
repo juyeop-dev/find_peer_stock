@@ -112,6 +112,8 @@ def verify_financials(public):
         expected = load(ROOT / f"data/information-audit/{year}/sec-applied.json")
         for key, n in totals[str(year)].items():
             assert n >= expected[key], (year, key, n)
-    assert totals["2013"] == {"listings": 2366, "periods": 10493}, totals["2013"]
+    baseline = load(ROOT / "data/information-audit/reported-history.json")["years"]
+    for year, actual in totals.items():
+        assert all(actual[k] >= baseline[year][k] for k in ("listings","periods")), (year, actual)
     totals["2013"]["reported_periods"] = totals["2013"].pop("periods")
     return {"annual": totals, "information_snapshots": information}

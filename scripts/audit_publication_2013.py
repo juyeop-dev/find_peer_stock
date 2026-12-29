@@ -92,7 +92,8 @@ def audit(public, *, stocks=None, reports=None):
                     assert reported == [entry for entry in snapshot["financials"] if entry["period_end"].startswith("2013-")], ticker
                     listings += 1
                     periods += len(reported)
-        assert (listings, periods) == (2366, 10493), (listings, periods)
+        floor = load(source / "information-audit/reported-history.json")["years"]["2013"]
+        assert listings >= floor["listings"] and periods >= floor["periods"], (listings, periods)
         result["financials"] = {"listings": listings, "reported_periods": periods}
     return result
 

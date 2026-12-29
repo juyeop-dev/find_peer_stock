@@ -6,6 +6,7 @@ export interface StockStatement {
   type: "annual" | "quarterly" | "semiannual";
   period_end: string; currency: string; source: string; source_url?: string;
   revenue?: number | null; operating_income?: number | null; net_income?: number | null;
+  eps?: number | null; bps?: number | null; per?: number | null; indicator_source?: string; indicator_url?: string; prior_url?: string;
   total_assets?: number | null; total_debt?: number | null; operating_cash_flow?: number | null; free_cash_flow?: number | null;
 }
 export interface StockInformation {
@@ -57,7 +58,15 @@ function retainedCoverage(coverage: StockInformation["historical_2021_coverage"]
 export function mergeInformation(previous: StockInformation | undefined, fresh: StockInformation): StockInformation {
   const keys = new Set(fresh.financials.map(row => `${row.type}:${row.period_end}`));
   const retained = previous?.financials.filter(row => !keys.has(`${row.type}:${row.period_end}`)) ?? [];
-  const financials = [...retained, ...fresh.financials].sort((a, b) => a.period_end.localeCompare(b.period_end) || a.type.localeCompare(b.type));
+  const old = new Map(previous?.financials.map(row => [`${row.type}:${row.period_end}`, row]));
+  const updated = fresh.financials.map(row => {
+    const prior = old.get(`${row.type}:${row.period_end}`);
+    if (!prior || prior.currency !== row.currency || row.indicator_source ||
+      (prior.eps == null && prior.bps == null && prior.per == null)) return row;
+    return {...row, eps: row.eps ?? prior.eps, bps: row.bps ?? prior.bps, per: row.per ?? prior.per,
+      indicator_source: prior.indicator_source ?? prior.source, indicator_url: prior.indicator_url ?? prior.source_url};
+  });
+  const financials = [...retained, ...updated].sort((a, b) => a.period_end.localeCompare(b.period_end) || a.type.localeCompare(b.type));
   return { ...fresh,
     historical_1998_coverage: retainedCoverage(fresh.historical_1998_coverage ?? previous?.historical_1998_coverage, financials),
     historical_1999_coverage: retainedCoverage(fresh.historical_1999_coverage ?? previous?.historical_1999_coverage, financials),
@@ -96,7 +105,7 @@ function validate(value: StockInformation, ticker: string) {
   if (value.quote && (value.quote.ticker?.toUpperCase() !== ticker.toUpperCase() || !Number.isFinite(value.quote.price) || value.quote.price <= 0 || !value.quote.currency)) throw new Error("종목 시세 또는 통화가 일치하지 않습니다.");
   for (const row of value.financials) {
     if (!["annual", "quarterly", "semiannual"].includes(row.type) || !/^\d{4}-\d{2}-\d{2}$/.test(row.period_end) || row.period_end < "1998-01-01" || !row.currency) throw new Error("실적 기간 또는 통화를 확인할 수 없습니다.");
-    for (const key of ["revenue", "operating_income", "net_income", "total_assets", "total_debt", "operating_cash_flow", "free_cash_flow"] as const) if (row[key] != null && !Number.isFinite(row[key])) throw new Error("재무 수치를 확인할 수 없습니다.");
+    for (const key of ["revenue", "operating_income", "net_income", "eps", "bps", "per", "total_assets", "total_debt", "operating_cash_flow", "free_cash_flow"] as const) if (row[key] != null && !Number.isFinite(row[key])) throw new Error("재무 수치를 확인할 수 없습니다.");
   }
   const profile = (companyProfiles as Record<string, NonNullable<StockInformation["company"]>>)[ticker.toUpperCase()];
   if (value.company?.number_of_employees == null && profile) return { ...value, company: { ...value.company, ...profile } };

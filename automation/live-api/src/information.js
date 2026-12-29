@@ -128,7 +128,7 @@ export async function information(stock, fetcher = fetch) {
   const result = snapshot ?? {ticker: stock.ticker, requested_start: START, fetched_at: new Date().toISOString(), quote: null, metrics: {}, financials: []};
   const keys = new Set((statements ?? []).map(row => `${row.type}:${row.period_end}`));
   result.financials = [...result.financials.filter(row => !keys.has(`${row.type}:${row.period_end}`)), ...(statements ?? [])].sort((a, b) => a.period_end.localeCompare(b.period_end) || a.type.localeCompare(b.type));
-  if (!result.financials.length) warnings.push("2013년 이후 확정 실적이 제공되지 않습니다.");
+  if (!result.financials.length) warnings.push("실시간 제공처에서 추가 실적을 확인하지 못했습니다.");
   if (result.quote?.status === "stale") warnings.push("제공처에 최근 7일 이내 거래 자료가 없어 이전 제공 가격을 표시합니다.");
   const dates = result.financials.map(row => row.period_end).sort();
   const historical = result.financials.filter(row => row.period_end >= "2024-01-01" && row.period_end <= "2024-12-31");

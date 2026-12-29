@@ -13,6 +13,25 @@ const javascript = ts.transpileModule(source, {compilerOptions: {module: ts.Modu
 const {mergeInformation,decodePublishedInformation,getStockInformation} = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
 const statement = (period_end, currency, revenue) => ({type:"quarterly",period_end,currency,revenue,source:"fixture"});
 
+test("calendar indicators use actual period closes, isolate gaps and mark short windows", async () => {
+  const src = await readFile(new URL("../src/dataClient/periodIndicators.ts", import.meta.url), "utf8");
+  const js = ts.transpileModule(src, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText;
+  const {periodIndicators, margin} = await import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
+  const points = [["1998-01-03",8],["1998-03-30",10],["1998-06-30",15],["1998-12-28",12],["1999-03-31",11]]
+    .map(([date,close]) => ({date,close}));
+  const quarters = periodIndicators(points,"quarterly");
+  assert.equal(quarters[2].change,50);
+  assert.equal(quarters[1].change,null);
+  assert.equal(quarters[0].low,11);
+  assert.equal(quarters[0].partial,false);
+  assert.equal(quarters[3].partial,true);
+  assert.equal(periodIndicators(points,"annual")[1].close,12);
+  assert.equal(periodIndicators(points,"semiannual")[2].close,15);
+  assert.equal(margin(0,100),0);
+  assert.equal(margin(-10,100),-10);
+  assert.equal(margin(5,0),null);
+});
+
 test("compressed and host-decoded financial archives retain Unicode, zero, losses and original precision", async () => {
   const value={ticker:"LEGACY",fetched_at:"2026-10-30T00:00:00Z",quote:null,metrics:{per:0},financials:[statement("2018-03-31","TWD",-123.123456789)],warnings:["확인된 원본만 표시"]};
   const body=JSON.stringify(value);

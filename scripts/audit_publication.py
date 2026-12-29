@@ -106,7 +106,8 @@ def stock_checks(public, files, checks):
     financial_inputs = {
         "sources": hashes(source / "stock-information", "*.gz"),
         "output": {p: v for p, v in files.items() if p.startswith("data/stock-information/")},
-        "proof": [file_digest(proof / f"{year}/sec-applied.json") for year in EARLY],
+        "proof": [file_digest(proof / f"{year}/sec-applied.json") for year in EARLY]
+                 + [file_digest(proof / "reported-history.json")],
     }
     financials = checks.run("financials", financial_inputs, lambda: verify_financials(public))
     return prices, financials
