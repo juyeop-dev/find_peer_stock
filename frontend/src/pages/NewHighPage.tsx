@@ -13,7 +13,18 @@ import { compareMarketCapDesc, formatDateTime, formatMarketCap } from "../dataCl
 import { getExternalQuoteLink } from "../dataClient/externalLinks";
 import { calendarStockLink } from "../dataClient/stockDetailLinks";
 import type { HighType, NewHighCounts, NewHighEntry, NewHighIndex, NewHighRefresh } from "../dataClient/newHighTypes";
-import { livePriceLabel } from "../dataClient/liveStockDataClient";
+import { livePriceLabel, sourceMetadata } from "../dataClient/liveStockDataClient";
+import { capFor, loadMarketCaps, type CapResult } from "../dataClient/newHighMarketCaps";
+
+function MarketCap({cap}: {cap: CapResult}) {
+  const title = cap.fetchedAt ? `시총 조회 ${formatDateTime(cap.fetchedAt)}` : undefined;
+  return <small className="newHighMarketCap" title={title}>
+    {cap.status === "current" ? `현재 시총 ${formatMarketCap(cap)}`
+      : cap.status === "previous" ? `이전 시총 ${formatMarketCap(cap)}`
+      : cap.status === "pending" ? "시총 조회 중…"
+      : cap.status === "failed" ? "시총 조회 실패" : "시총 미제공"}
+  </small>;
+}
 
 const EMPTY_COUNTS: NewHighCounts = { total: 0, high_52_week: 0, high_all_time: 0 };
 const HIGH_TYPES: { id: HighType; label: string; description: string }[] = [
@@ -133,6 +144,18 @@ export function NewHighPage() {
     refreshing: reportRefreshing, lastSourceAt: reportSourceAt, refresh: refreshReport } = usePollingData(hasReport ? loadReport : null);
   const report = hasReport && reportData?.date === selectedDate && reportData.market === marketId ? reportData : null;
 
+  // Keep historical prices visible while the current valuations load.
+  const [valuations, setValuations] = useState<{scope: string; results: Map<string, CapResult>}>();
+  const scope = marketId + ":" + selectedDate;
+  useEffect(() => {
+    if (!report?.entries.length) return;
+    const controller = new AbortController();
+    loadMarketCaps(report.entries, controller.signal, Boolean(sourceMetadata(report).source_fetched_at))
+      .then(results => { if (!controller.signal.aborted) setValuations({scope, results}); });
+    return () => controller.abort();
+  }, [report, scope]);
+  const caps = valuations?.scope === scope ? valuations.results : undefined;
+
   useEffect(() => { setMonth(selectedDate.slice(0, 7)); }, [selectedDate, marketId]);
 
   async function refresh() {
@@ -145,7 +168,8 @@ export function NewHighPage() {
     item.date, exchange === "all" ? item.counts : item.exchanges[exchange] ?? EMPTY_COUNTS
   ])), [marketReports, exchange]);
   const entries = useMemo(() => (report?.entries ?? [])
-    .filter((entry) => exchange === "all" || entry.exchange === exchange), [report, exchange]);
+    .filter((entry) => exchange === "all" || entry.exchange === exchange)
+    .map(entry => ({...entry, cap: capFor(entry, caps)})), [report, exchange, caps]);
   const counts = report ? {
     total: entries.length,
     high_52_week: entries.filter((entry) => entry.high_type === "52_week").length,
@@ -155,7 +179,7 @@ export function NewHighPage() {
   const filteredEntries = entries.filter((entry) => (highType === "all" || entry.high_type === highType)
     && [entry.name, entry.ticker, entry.category, entry.reason, entry.description,
       report?.category_reasons?.[entry.category]].filter(Boolean).join(" ").toLocaleLowerCase().includes(query))
-    .sort((left, right) => compareMarketCapDesc(left, right) || left.ticker.localeCompare(right.ticker));
+    .sort((left, right) => compareMarketCapDesc(left.cap, right.cap) || left.ticker.localeCompare(right.ticker));
   const stockList = useStockList(filteredEntries, JSON.stringify([marketId, selectedDate, exchange, highType, query]));
   const shownEntries = new Set(stockList.visible);
 
@@ -325,7 +349,7 @@ export function NewHighPage() {
                 {HIGH_TYPES.filter((type) => highType === "all" || type.id === highType).map((type) => {
                   const typedEntries = filteredEntries.filter((entry) => entry.high_type === type.id);
                   if (!typedEntries.some(entry => shownEntries.has(entry))) return null;
-                  const groups = new Map<string, NewHighEntry[]>();
+                  const groups = new Map<string, typeof typedEntries>();
                   typedEntries.forEach((entry) => groups.set(entry.category, [...(groups.get(entry.category) ?? []), entry]));
                   return <section className={`newHighTypeSection ${type.id}`} key={type.id}>
                     <header><div><h3><i />{type.label}<span>{typedEntries.length}</span></h3><p>{type.description}</p></div></header>
@@ -348,7 +372,7 @@ export function NewHighPage() {
                             <div className="newHighPriceBlock">
                               <span className="newHighSessionPrice">{formatSessionPrice(entry, marketId)}</span>
                               {livePriceLabel(entry.ticker) ? <small className="sourceQuote">현재 {livePriceLabel(entry.ticker)} · 직접 조회</small> : null}
-                              <small className="newHighMarketCap">현재 시총 {formatMarketCap(entry)}</small>
+                              <MarketCap cap={entry.cap} />
                             </div>
                             <span className={`newHighChange ${entry.change_pct == null || entry.change_pct === 0 ? "flat" : entry.change_pct > 0 ? "up" : "down"}`}
                               aria-label={entry.change_pct == null ? "등락률 미등록" : `당일 등락률 ${entry.change_pct}%`}>

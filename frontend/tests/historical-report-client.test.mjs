@@ -128,3 +128,52 @@ test('semiconductor snapshots decode gzip and host-decoded responses, with legac
     assert.deepEqual(await client.getSemiconductorData(),value);assert.equal(calls.length,2);
   } finally {globalThis.fetch=oldFetch;globalThis.window=oldWindow;}
 });
+
+test('new-high caps match exchange and ticker, retry only failures, and retain dated fallbacks', async () => {
+  const source = await readFile(new URL('../src/dataClient/newHighMarketCaps.ts',import.meta.url),'utf8');
+  const js = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
+    .replace(/^import .*;\r?\n/gm,'');
+  const mock = 'export let requestOriginal; export function setRequest(fn){requestOriginal=fn;}\n';
+  const {capFor, loadMarketCaps, setRequest} = await import('data:text/javascript;base64,'+Buffer.from(mock+js).toString('base64'));
+  const signal = new AbortController().signal;
+  const ny = {ticker:'ABC', exchange:'NYSE',session_close:42};
+  const london = {ticker:'ABC',exchange:'LSE'};
+  const missing = {ticker:'XYZ',exchange:'NASDAQ'};
+  const stocks = [ny,london,missing,ny];
+  const calls = [];
+  const fetched_at = new Date().toISOString();
+  setRequest(async body => {
+    calls.push(body.stocks);
+    assert.equal(body.kind,'market-caps');
+    return calls.length === 1
+      ? {fetched_at,items:[{...ny,market_cap:200,market_cap_currency:'USD'},
+          {...missing,market_cap:0,market_cap_currency:'USD'}],failed:[london]}
+      : {fetched_at,items:[{...london,market_cap:100,market_cap_currency:'GBP'}]};
+  });
+  assert.equal(capFor(ny).status,'pending');
+  const results = await loadMarketCaps(stocks,signal);
+  assert.deepEqual(calls.map(c=>c.length),[3,1]);
+  assert.deepEqual(calls[1],[london]);
+  assert.equal(capFor(ny,results).market_cap,200);
+  assert.equal(capFor(london,results).market_cap_currency,'GBP');
+  assert.equal(capFor(missing,results).status,'missing');
+  assert.equal(ny.session_close,42);
+  await loadMarketCaps(stocks,signal);
+  assert.equal(calls.length,2);
+  setRequest(async () => {throw new Error('offline');});
+  const offline = await loadMarketCaps(stocks,signal,true);
+  assert.equal(capFor(ny,offline).status,'previous');
+  assert.equal(capFor(missing,offline).status,'failed');
+  assert.equal(capFor({...missing,market_cap:20,market_cap_currency:'USD'},offline).status,'previous');
+  const many = Array.from({length:151},(_,i)=>({ticker:'T'+i,exchange:'NASDAQ'}));
+  const sizes = [];
+  setRequest(async ({stocks}) => {
+    sizes.push(stocks.length);
+    return {fetched_at,items:stocks.map(s=>({...s,market_cap:10,market_cap_currency:'USD'}))};
+  });
+  assert.equal((await loadMarketCaps(many,signal)).size,151);
+  assert.deepEqual(sizes,[150,1]);
+  const controller = new AbortController();
+  setRequest(async () => {controller.abort(); return {fetched_at,items:[]};});
+  assert.equal((await loadMarketCaps(many,controller.signal,true)).size,0);
+});

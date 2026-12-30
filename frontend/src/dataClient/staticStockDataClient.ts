@@ -102,7 +102,16 @@ export async function getNewHighReport(market: string, date: string, signal?: Ab
     `data/new-highs/${encodeURIComponent(market)}/${encodeURIComponent(date)}.json`, signal
   );
   const metadata = fromSource && base.entries.length ? await refreshQuotes(base.entries, signal) : {};
-  return { ...base, entries: base.entries.map(entry => ({ ...entry, name: liveQuoteFor(entry.ticker)?.name ?? entry.name })), ...metadata };
+  const entries = base.entries.map(entry => {
+    const live = liveQuoteFor(entry.ticker);
+    const fresh = live?.market_cap && live.market_cap > 0 && live.market_cap_currency &&
+      (!entry.market_cap_fetched_at || Date.parse(live.fetched_at) >= Date.parse(entry.market_cap_fetched_at));
+    return { ...entry, name: live?.name ?? entry.name, ...(fresh ? {
+      market_cap: live.market_cap, market_cap_currency: live.market_cap_currency,
+      market_cap_usd: live.market_cap_usd, market_cap_fetched_at: live.fetched_at, market_cap_source: live.source,
+    } : {}) };
+  });
+  return { ...base, entries, ...metadata };
 }
 
 export async function getTurnoverIndex(signal?: AbortSignal, fromSource = false, current?: TurnoverIndex | null, market?: string): Promise<TurnoverIndex> {
