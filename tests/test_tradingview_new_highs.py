@@ -28,6 +28,7 @@ def row(symbol: str, **changes: object) -> dict:
         "price_52_week_high": 120, "High.All": 150, "time": STAMP,
         "volume": 1000, "indexes": [],
         "currency": "JPY", "time[1]": PREVIOUS_STAMP,
+        "market_cap_basic": None, "fundamental_currency_code": None,
     }
     values.update(changes)
     return {"s": symbol, "d": [values[column] for column in source.COLUMNS]}
@@ -83,6 +84,20 @@ class TradingViewNewHighTests(unittest.TestCase):
         report = self.fetch(rows)
         self.assertEqual([entry["ticker"] for entry in report["entries"]], ["3000.T", "4000.T"])
         self.assertEqual(report["source_metadata"]["excluded_symbols"], {"bearish_or_down_close": 2})
+
+    def test_session_cap_preserves_scanner_currency_and_omits_missing_values(self):
+        report = self.fetch([
+            row("TSE:1000", high=150, market_cap_basic=12345, fundamental_currency_code="USD"),
+            row("TSE:2000", high=150, market_cap_basic=0, fundamental_currency_code="JPY"),
+            row("TSE:3000", high=150, market_cap_basic=1000),
+        ])
+        first, second, third = report["entries"]
+        self.assertEqual(first["session_cap"], {
+            "market_cap": 12345, "market_cap_currency": "USD", "date": DAY.isoformat(),
+            "source": "TradingView", "fetched_at": report["source_metadata"]["fetched_at"],
+        })
+        self.assertNotIn("session_cap", second)
+        self.assertNotIn("session_cap", third)
 
     def test_close_filter_requires_complete_finite_prices(self):
         for changes in ({"open": None}, {"close": float("nan")}, {"change": None}, {"open": 0}):

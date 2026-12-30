@@ -111,7 +111,9 @@ export function MarketStockPage() {
         {"reconstruction_note" in stock && stock.reconstruction_note ? <p className="semiFootnote" role="status">{stock.reconstruction_note}</p> : null}
         {"classificationUrl" in stock && stock.classificationUrl ? <p className="semiFootnote">2026-10-24 사업 분류 보정 · <a href={stock.classificationUrl} target="_blank" rel="noreferrer">{stock.classificationNote} ↗</a></p> : null}
         <dl><div><dt>거래소</dt><dd>{stock.exchange}</dd></div><div><dt>업종</dt><dd>{category || "미등록"}</dd></div>
-          <div><dt>통화</dt><dd>{currency}</dd></div><div><dt>{"market_cap_fetched_at" in stock ? "시가총액 · 수집 시점 기준" : "기록된 시가총액"}</dt><dd>{formatMarketCap({ ...stock, market_cap_currency: stock.market_cap_currency ?? currency })}</dd></div>
+          <div><dt>통화</dt><dd>{currency}</dd></div><div><dt>{source === "new-highs" || "market_cap_fetched_at" in stock ? "시가총액 · 수집 시점 기준" : "기록된 시가총액"}</dt><dd>{formatMarketCap({ ...stock, market_cap_currency: stock.market_cap_currency ?? currency })}</dd></div>
+          {source === "new-highs" && <div><dt>당시 시총</dt><dd>{"session_cap" in stock && stock.session_cap?.date === date
+            ? formatMarketCap(stock.session_cap) : "미기록"}</dd></div>}
           {"rank" in stock ? <div><dt>거래대금 순위</dt><dd>{stock.rank}위</dd></div> : null}
           {"turnover" in stock ? <div><dt>당일 거래대금</dt><dd>{stock.turnover === null ? "미제공" : formatHistoryMoney({ [stock.turnover_currency ?? currency]: stock.turnover })}</dd></div> : null}
           {"high_type" in stock ? <div><dt>신고가 유형</dt><dd>{stock.high_type === "all_time" ? "역대 신고가" : "52주 신고가"}</dd></div> : null}

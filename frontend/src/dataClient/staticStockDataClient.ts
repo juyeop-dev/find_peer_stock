@@ -98,15 +98,26 @@ export async function getNewHighIndex(signal?: AbortSignal, fromSource = false, 
 }
 
 export async function getNewHighReport(market: string, date: string, signal?: AbortSignal, fromSource = false): Promise<NewHighReport> {
-  const base = liveReportFor("new-highs", market, date) as NewHighReport | null ?? await fetchJson<NewHighReport>(
+  const scan = liveReportFor("new-highs", market, date) as NewHighReport | null;
+  // A manual scan can precede publication. Preserve dated caps for listings
+  // already archived without treating intraday valuations as closing values.
+  const archived = await fetchJson<NewHighReport>(
     `data/new-highs/${encodeURIComponent(market)}/${encodeURIComponent(date)}.json`, signal
-  );
+  ).catch(error => {
+    if (!scan || signal?.aborted) throw error;
+    return scan;
+  });
+  const base = scan ?? archived;
+  const recorded = new Map(archived.market === market && archived.date === date
+    ? archived.entries.map(row => [row.exchange + ":" + row.ticker, row.session_cap] as const) : []);
   const metadata = fromSource && base.entries.length ? await refreshQuotes(base.entries, signal) : {};
   const entries = base.entries.map(entry => {
+    const sessionCap = recorded.get(entry.exchange + ":" + entry.ticker);
     const live = liveQuoteFor(entry.ticker);
     const fresh = live?.market_cap && live.market_cap > 0 && live.market_cap_currency &&
       (!entry.market_cap_fetched_at || Date.parse(live.fetched_at) >= Date.parse(entry.market_cap_fetched_at));
-    return { ...entry, name: live?.name ?? entry.name, ...(fresh ? {
+    return { ...entry, name: live?.name ?? entry.name,
+      ...(sessionCap?.date === date ? { session_cap: sessionCap } : {}), ...(fresh ? {
       market_cap: live.market_cap, market_cap_currency: live.market_cap_currency,
       market_cap_usd: live.market_cap_usd, market_cap_fetched_at: live.fetched_at, market_cap_source: live.source,
     } : {}) };

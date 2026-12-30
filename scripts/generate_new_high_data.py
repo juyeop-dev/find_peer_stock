@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import gzip
 from archive_paths import publish_daily_report
 import json
 import math
@@ -154,6 +155,8 @@ def validate_report(payload: dict[str, Any], path: Path, reports_dir: Path,
         tickers.add(ticker.upper())
         require(entry["exchange"] in known_exchanges, f"{prefix}: unknown exchange: {entry['exchange']}")
         require(entry["high_type"] in HIGH_TYPES, f"{prefix}: high_type must be 52_week or all_time")
+        if "session_cap" in entry:
+            validate_session_cap(entry["session_cap"], payload["date"], prefix)
         if "description" in entry:
             require(isinstance(entry["description"], str), f"{prefix}: description must be a string")
         if "peers" in entry:
@@ -273,6 +276,19 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
 
 
+def validate_session_cap(cap, day, label):
+    require(isinstance(cap, dict) and cap.get("date") == day, f"{label}: wrong session cap date")
+    amount, unit = cap.get("market_cap"), cap.get("market_cap_currency")
+    require(type(amount) in (float, int) and math.isfinite(amount) and amount > 0,
+            f"{label}: invalid session market cap")
+    require(isinstance(unit, str) and re.fullmatch("[A-Z]{3}", unit), f"{label}: invalid cap currency")
+    require(cap.get("source") in {"KRX", "TradingView"}, f"{label}: missing session cap source")
+    if cap["source"] == "KRX":
+        require(unit == "KRW", f"{label}: unexpected KRX unit")
+    else:
+        require(nonempty_text(cap.get("fetched_at")), f"{label}: missing scanner timestamp")
+
+
 def load_published_market_caps(output_dir: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
     """Keep the last fetched caps when this archive-only generator runs without a network fetch."""
     result: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -310,11 +326,17 @@ def load_published_market_caps(output_dir: Path) -> dict[tuple[str, str, str], d
 def publish_reports(reports: list[dict[str, Any]], output_dir: Path,
                     market_caps: dict[str, Any] | None,
                     market_cap_fetched_at: str | None,
-                    peers_by_ticker: dict[str, list[dict[str, str]]]) -> list[dict[str, Any]]:
+                    peers_by_ticker: dict[str, list[dict[str, str]]],
+                    session_caps: dict | None = None) -> list[dict[str, Any]]:
     existing_caps = load_published_market_caps(output_dir)
     published = copy.deepcopy(reports)
     for report in published:
+        dated = (session_caps or {}).get(report["market"], {}).get(report["date"], {})
         for entry in report["entries"]:
+            key = entry["exchange"] + ":" + entry["ticker"]
+            if key in dated and "session_cap" not in entry:
+                validate_session_cap(dated[key], report["date"], key)
+                entry["session_cap"] = dated[key]
             if "peers" not in entry and entry["ticker"] in peers_by_ticker:
                 entry["peers"] = copy.deepcopy(peers_by_ticker[entry["ticker"]])
             cap = (market_caps or {}).get(entry["ticker"])
@@ -363,7 +385,10 @@ def generate_new_high_data(source_dir: Path = SOURCE_DIR, output_dir: Path = GEN
                         f"{peer_path}: duplicate or self-referencing peer for {ticker}")
                 seen.add(peer["ticker"])
             peers_by_ticker[ticker] = peers
-    published_reports = publish_reports(reports, output_dir, market_caps, market_cap_fetched_at, peers_by_ticker)
+    supplement = source_dir / "session-caps.json.gz"
+    session_caps = json.loads(gzip.decompress(supplement.read_bytes())) if supplement.exists() else {}
+    published_reports = publish_reports(reports, output_dir, market_caps, market_cap_fetched_at,
+                                        peers_by_ticker, session_caps)
     summaries = []
     for report in reports:
         entries = report["entries"]

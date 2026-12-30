@@ -107,6 +107,7 @@ export function NewHighPage() {
   const { data: peerIndex, refreshing: peersRefreshing, reload: refreshPeers } = usePollingData(getSiteIndex);
   const [month, setMonth] = useState("");
   const [search, setSearch] = useState("");
+  const [capSort, setCapSort] = useState<"session" | "current">("session");
   const [highType, setHighType] = useState<HighType | "all">("all");
   const peerTickers = useMemo(() => new Set(peerIndex?.stocks
     .filter((stock) => !stock.exclude_from_peer_comparison).map((stock) => stock.ticker) ?? []), [peerIndex]);
@@ -176,11 +177,16 @@ export function NewHighPage() {
     high_all_time: entries.filter((entry) => entry.high_type === "all_time").length
   } : undefined;
   const query = search.trim().toLocaleLowerCase();
+  const sessionUnits = new Set(entries.flatMap(row => row.session_cap?.date === selectedDate
+    ? [row.session_cap.market_cap_currency] : []));
+  const bySession = capSort === "session" && sessionUnits.size === 1;
   const filteredEntries = entries.filter((entry) => (highType === "all" || entry.high_type === highType)
     && [entry.name, entry.ticker, entry.category, entry.reason, entry.description,
       report?.category_reasons?.[entry.category]].filter(Boolean).join(" ").toLocaleLowerCase().includes(query))
-    .sort((left, right) => compareMarketCapDesc(left.cap, right.cap) || left.ticker.localeCompare(right.ticker));
-  const stockList = useStockList(filteredEntries, JSON.stringify([marketId, selectedDate, exchange, highType, query]));
+    .sort((left, right) => (bySession
+      ? (right.session_cap?.market_cap ?? 0) - (left.session_cap?.market_cap ?? 0)
+      : compareMarketCapDesc(left.cap, right.cap)) || left.ticker.localeCompare(right.ticker));
+  const stockList = useStockList(filteredEntries, JSON.stringify([marketId, selectedDate, exchange, highType, query, bySession]));
   const shownEntries = new Set(stockList.visible);
 
   function selectDate(date: string) {
@@ -338,6 +344,17 @@ export function NewHighPage() {
                 <input type="search" value={search} placeholder="종목명, 티커, 업종 검색"
                   aria-label="종목명, 티커, 업종 검색" onChange={(event) => setSearch(event.target.value)} />
               </div>
+              {entries.length > 0 && <div className="newHighCapControls">
+                <span>{sessionUnits.size === 0 ? "이 날짜의 시총 기록이 없습니다."
+                  : sessionUnits.size > 1 ? "당시 시총의 통화가 달라 현재 시총순으로 표시합니다."
+                  : "당시 시총은 선택한 거래일 기준입니다."}</span>
+                <select aria-label="시가총액 정렬" value={bySession ? "session" : "current"}
+                  disabled={sessionUnits.size !== 1}
+                  onChange={event => setCapSort(event.target.value === "session" ? "session" : "current")}>
+                  <option value="session">당시 시총순</option>
+                  <option value="current">현재 시총순</option>
+                </select>
+              </div>}
 
               {entries.length === 0 ? <div className="newHighEmpty" role="status">
                 <h3>등록된 기록에 {exchangeLabel} 신고가 종목이 없습니다</h3>
@@ -371,6 +388,10 @@ export function NewHighPage() {
                           <div className="newHighMarketData">
                             <div className="newHighPriceBlock">
                               <span className="newHighSessionPrice">{formatSessionPrice(entry, marketId)}</span>
+                              <small className="newHighSessionCap"
+                                title={entry.session_cap ? `${selectedDate} · ${entry.session_cap.source}` : undefined}>
+                                {entry.session_cap?.date === selectedDate ? `당시 시총 ${formatMarketCap(entry.session_cap)}` : "당시 시총 미기록"}
+                              </small>
                               {livePriceLabel(entry.ticker) ? <small className="sourceQuote">현재 {livePriceLabel(entry.ticker)} · 직접 조회</small> : null}
                               <MarketCap cap={entry.cap} />
                             </div>

@@ -63,6 +63,13 @@ export interface NewHighEntry {
   period_returns?: PeriodReturns;
   session_open?: number | null;
   session_close?: number | null;
+  session_cap?: {
+    date: string;
+    market_cap: number;
+    market_cap_currency: string;
+    source: "KRX" | "TradingView";
+    fetched_at?: string;
+  };
   currency?: string;
   market_cap?: number | null;
   market_cap_currency?: string | null;

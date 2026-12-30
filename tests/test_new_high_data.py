@@ -241,6 +241,26 @@ class NewHighDataTests(unittest.TestCase):
         with self.assertRaises(new_highs.NewHighDataError):
             self.generate()
 
+    def test_session_cap_is_dated_and_separate_from_current_cap(self) -> None:
+        self.write_report(self.report)
+        day = self.report["date"]
+        cap = dict(date=day, market_cap=1000, market_cap_currency="KRW", source="KRX")
+        supplement = self.source / "session-caps.json.gz"
+        supplement.write_bytes(gzip.compress(json.dumps({"korea": {day: {
+            "KOSPI:TEST1.KS": cap, "KOSDAQ:TEST1.KS": {**cap, "market_cap": 1}
+        }}}).encode()))
+        current = SimpleNamespace(value=9000, currency="KRW", value_usd=6, source="TradingView")
+        new_highs.generate_new_high_data(self.source, self.generated, self.frontend,
+                                         market_caps={"TEST1.KS": current})
+        self.generate()
+        record = self.read_published(self.frontend / "new-highs/korea" / f"{day}.json")["entries"][0]
+        self.assertEqual(record["session_cap"], cap)
+        self.assertEqual(record["market_cap"], current.value)
+        self.report["entries"][0]["session_cap"] = {**cap, "date": "2026-09-08"}
+        self.write_report(self.report)
+        with self.assertRaisesRegex(new_highs.NewHighDataError, "wrong session"):
+            self.generate()
+
     def test_market_cap_is_published_without_changing_source_and_is_preserved(self) -> None:
         self.write_report(self.report)
         fetched_at = "2026-09-15T10:00:00+09:00"

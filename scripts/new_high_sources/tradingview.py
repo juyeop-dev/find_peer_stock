@@ -51,7 +51,7 @@ _CONFIG = {
 COLUMNS = (
     "name", "description", "exchange", "type", "subtype", "sector", "industry",
     "change", "open", "high", "low", "close", "price_52_week_high", "High.All", "time", "volume", "indexes",
-    "currency", "time[1]",
+    "currency", "time[1]", "market_cap_basic", "fundamental_currency_code",
 )
 _DEFINITION_URL = "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
 
@@ -333,6 +333,7 @@ def fetch_report(market_id: str, session_date: date, *, timeout: float = 30,
         raise TradingViewSourceError("timeout must be positive and finite")
     scanner, exchanges = _CONFIG[market_id]
     rows = _scan(market_id, timeout, page_size)
+    fetched_at = datetime.now(timezone.utc).isoformat()
     latest: dict[str, date] = {}
     previous: dict[str, date] = {}
     references: dict[str, str] = {}
@@ -428,6 +429,14 @@ def fetch_report(market_id: str, session_date: date, *, timeout: float = 30,
             **({"name_original": row["description"], "name_source_url": listing["source_url"],
                 "high_verification": evidence} if listing else {}),
         })
+        # The scanner's valuation currency can differ from the trading currency.
+        amount, unit = row.get("market_cap_basic"), row.get("fundamental_currency_code")
+        if (_number(amount) and amount > 0 and _text(unit) and len(unit) == 3
+                and unit.isascii() and unit.isalpha() and unit.isupper()):
+            entries[-1]["session_cap"] = {
+                "date": session_date.isoformat(), "source": "TradingView", "fetched_at": fetched_at,
+                "market_cap": amount, "market_cap_currency": unit,
+            }
     entries.sort(key=lambda entry: (entry["exchange"], entry["ticker"]))
     return {
         "schema_version": 1, "market": market_id, "date": session_date.isoformat(),
@@ -439,7 +448,7 @@ def fetch_report(market_id: str, session_date: date, *, timeout: float = 30,
         "entries": entries,
         "source_metadata": {
             "provider": "TradingView public scanner", "scanner": scanner,
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "fetched_at": fetched_at,
             "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
             "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
             "scanner_exchanges": list(exchanges),
