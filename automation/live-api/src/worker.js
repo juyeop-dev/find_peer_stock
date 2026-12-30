@@ -1,6 +1,7 @@
 import { MARKETS, credit, detail, quote, scan } from "./providers.js";
 import { history } from "./history.js";
 import { publishedInformation as information } from "./published-information.js";
+import { marketCaps } from "./market-caps.js";
 import { sectors } from "./sectors.js";
 import { investorSnapshot, investorDate, INVESTOR_START } from "./investors.js";
 
@@ -36,6 +37,13 @@ export async function handle(request, env = {}, fetcher = fetch) {
     if (body.kind === "scan") {
       if (!Object.hasOwn(MARKETS, body.market) || !["new-highs", "turnover"].includes(body.source)) return response({ error: "지원하는 시장과 자료 종류를 선택해 주세요." }, 400);
       return response(await scan(body.market, body.source, fetcher));
+    }
+    if (body.kind === "market-caps") {
+      if (!Array.isArray(body.stocks) || !body.stocks.length || body.stocks.length > 150 ||
+          body.stocks.some(stock => !validTicker(stock?.ticker) || typeof stock.exchange !== "string" || !/^[A-Z]{2,12}$/.test(stock.exchange))) {
+        return response({error: "시총 조회 종목과 거래소를 확인해 주세요."}, 400);
+      }
+      return response(await marketCaps(body.stocks, fetcher));
     }
     if (!["quotes", "details", "history", "information"].includes(body.kind) || !Array.isArray(body.stocks) || !body.stocks.length || body.stocks.length > (["history", "information"].includes(body.kind) ? 1 : body.kind === "details" ? 4 : 12)
       || body.stocks.some(stock => !stock || !validTicker(stock.ticker) || stock.exchange && !/^[A-Z]{2,12}$/.test(stock.exchange))) return response({ error: "종목 요청을 확인해 주세요." }, 400);
