@@ -1,0 +1,790 @@
+{
+  "schema_version": 1,
+  "market": "china",
+  "date": "2026-12-31",
+  "summary": "장 마감 후 TradingView 주식 스냅샷 기준. 당일 장중 고가가 52주·전체기간 고가에 도달하고, 음봉 또는 전일 대비 하락 마감이 아닌 종목입니다. 전체기간 신고가를 우선 표시하며 신고가 배경은 별도 확인 전입니다.",
+  "sources": [
+    {
+      "label": "TradingView stock screener",
+      "url": "https://www.tradingview.com/screener/"
+    },
+    {
+      "label": "TradingView 신고가 산정 기준",
+      "url": "https://www.tradingview.com/support/solutions/43000753745-how-are-high-low-and-new-high-new-low-calculated/"
+    }
+  ],
+  "entries": [
+    {
+      "ticker": "600018.SS",
+      "name": "Shanghai International Port (Group) Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Other Transportation",
+      "description": "Shanghai International Port (Group) Co., Ltd. Class A · Other Transportation",
+      "change_pct": 0.3100775193798383,
+      "session_open": 6.47,
+      "session_close": 6.47,
+      "session_volume": 60686436,
+      "source_symbol": "SSE:600018",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 145770294565,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "600060.SS",
+      "name": "Hisense Visual Technology Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Consumer Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Durables · Electronics/Appliances",
+      "description": "Hisense Visual Technology Co., Ltd. Class A · Electronics/Appliances",
+      "change_pct": 0.42153047989623543,
+      "session_open": 30.8,
+      "session_close": 30.97,
+      "session_volume": 11102815,
+      "source_symbol": "SSE:600060",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 39754997059,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "600320.SS",
+      "name": "Shanghai Zhenhua Heavy Industries Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Producer Manufacturing",
+      "high_type": "52_week",
+      "reason": "업종: Producer Manufacturing · Industrial Machinery",
+      "description": "Shanghai Zhenhua Heavy Industries Co., Ltd. Class A · Industrial Machinery",
+      "change_pct": 1.270417422867519,
+      "session_open": 5.52,
+      "session_close": 5.58,
+      "session_volume": 85188222,
+      "source_symbol": "SSE:600320",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 21385357515,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "600519.SS",
+      "name": "Kweichow Moutai Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Consumer Non-Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Non-Durables · Beverages: Alcoholic",
+      "description": "Kweichow Moutai Co., Ltd. Class A · Beverages: Alcoholic",
+      "change_pct": 0,
+      "session_open": 1567.9,
+      "session_close": 1568,
+      "session_volume": 2882499,
+      "source_symbol": "SSE:600519",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 1915125110840,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "600717.SS",
+      "name": "Tianjin Port Holdings Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Other Transportation",
+      "description": "Tianjin Port Holdings Co., Ltd. Class A · Other Transportation",
+      "change_pct": 0.20202020202019771,
+      "session_open": 4.94,
+      "session_close": 4.96,
+      "session_volume": 27860418,
+      "source_symbol": "SSE:600717",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 14354244954,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "601083.SS",
+      "name": "Shanghai Jinjiang Shipping (Group) Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Marine Shipping",
+      "description": "Shanghai Jinjiang Shipping (Group) Co., Ltd. Class A · Marine Shipping",
+      "change_pct": 1.7489069331667555,
+      "session_open": 15.99,
+      "session_close": 16.29,
+      "session_volume": 8381257,
+      "source_symbol": "SSE:601083",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 20227095672,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "601333.SS",
+      "name": "Guangshen Railway Company Limited Class A",
+      "exchange": "SSE",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Railroads",
+      "description": "Guangshen Railway Company Limited Class A · Railroads",
+      "change_pct": 1.2121212121212133,
+      "session_open": 3.3,
+      "session_close": 3.34,
+      "session_volume": 72863025,
+      "source_symbol": "SSE:601333",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 20823521222.145206,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "601598.SS",
+      "name": "Sinotrans Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Air Freight/Couriers",
+      "description": "Sinotrans Ltd. Class A · Air Freight/Couriers",
+      "change_pct": 0,
+      "session_open": 7.82,
+      "session_close": 7.82,
+      "session_volume": 25735557,
+      "source_symbol": "SSE:601598",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 46979860661.386635,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "603112.SS",
+      "name": "Shanxi Huaxiang Group Co. Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Commercial Services",
+      "high_type": "all_time",
+      "reason": "업종: Commercial Services · Miscellaneous Commercial Services",
+      "description": "Shanxi Huaxiang Group Co. Ltd. Class A · Miscellaneous Commercial Services",
+      "change_pct": 6.830790568654642,
+      "session_open": 28.33,
+      "session_close": 30.81,
+      "session_volume": 37758033,
+      "source_symbol": "SSE:603112",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 15258497817,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "603600.SS",
+      "name": "UE Furniture Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Producer Manufacturing",
+      "high_type": "52_week",
+      "reason": "업종: Producer Manufacturing · Office Equipment/Supplies",
+      "description": "UE Furniture Co., Ltd. Class A · Office Equipment/Supplies",
+      "change_pct": 0.8416220351950989,
+      "session_open": 13,
+      "session_close": 13.18,
+      "session_volume": 6791575,
+      "source_symbol": "SSE:603600",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 4184357569,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "603658.SS",
+      "name": "Autobio Diagnostics Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Health Technology",
+      "high_type": "52_week",
+      "reason": "업종: Health Technology · Medical Specialties",
+      "description": "Autobio Diagnostics Co., Ltd. Class A · Medical Specialties",
+      "change_pct": 0.6524891251812374,
+      "session_open": 41.3,
+      "session_close": 41.65,
+      "session_volume": 3442675,
+      "source_symbol": "SSE:603658",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 23542699874,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "603766.SS",
+      "name": "Loncin Motor Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Consumer Durables",
+      "high_type": "all_time",
+      "reason": "업종: Consumer Durables · Motor Vehicles",
+      "description": "Loncin Motor Co., Ltd. Class A · Motor Vehicles",
+      "change_pct": 1.9469983775013684,
+      "session_open": 18.5,
+      "session_close": 18.85,
+      "session_volume": 19379407,
+      "source_symbol": "SSE:603766",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 37445801564,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "688023.SS",
+      "name": "DBAPPSecurity Co. Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Packaged Software",
+      "description": "DBAPPSecurity Co. Ltd. Class A · Packaged Software",
+      "change_pct": 19.03590752582389,
+      "session_open": 63.66,
+      "session_close": 72.6,
+      "session_volume": 18301370,
+      "source_symbol": "SSE:688023",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 6458343039,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "688030.SS",
+      "name": "Hillstone Networks Co., Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Telecommunications Equipment",
+      "description": "Hillstone Networks Co., Ltd. Class A · Telecommunications Equipment",
+      "change_pct": 19.98306519898391,
+      "session_open": 23.99,
+      "session_close": 28.34,
+      "session_volume": 29892046,
+      "source_symbol": "SSE:688030",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 4019313875,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "688489.SS",
+      "name": "Sansec Technology Co. Ltd. Class A",
+      "exchange": "SSE",
+      "category": "Technology Services",
+      "high_type": "all_time",
+      "reason": "업종: Technology Services · Packaged Software",
+      "description": "Sansec Technology Co. Ltd. Class A · Packaged Software",
+      "change_pct": 16.04977161757758,
+      "session_open": 66,
+      "session_close": 73.68,
+      "session_volume": 23136900,
+      "source_symbol": "SSE:688489",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 9831392673,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "688561.SS",
+      "name": "Qi An Xin Technology Group Inc. Class A",
+      "exchange": "SSE",
+      "category": "Distribution Services",
+      "high_type": "52_week",
+      "reason": "업종: Distribution Services · Electronics Distributors",
+      "description": "Qi An Xin Technology Group Inc. Class A · Electronics Distributors",
+      "change_pct": 20.005058168942853,
+      "session_open": 39.98,
+      "session_close": 47.45,
+      "session_volume": 69137782,
+      "source_symbol": "SSE:688561",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 25666347598,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "000088.SZ",
+      "name": "Shenzhen Yan Tian Port Holdings Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Marine Shipping",
+      "description": "Shenzhen Yan Tian Port Holdings Co., Ltd. Class A · Marine Shipping",
+      "change_pct": 1.4519056261343026,
+      "session_open": 5.53,
+      "session_close": 5.59,
+      "session_volume": 75360751,
+      "source_symbol": "SZSE:000088",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 23357244763,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "000888.SZ",
+      "name": "Emei Shan Tourism Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Consumer Services",
+      "high_type": "all_time",
+      "reason": "업종: Consumer Services · Other Consumer Services",
+      "description": "Emei Shan Tourism Co., Ltd. Class A · Other Consumer Services",
+      "change_pct": 8.128193218764514,
+      "session_open": 22.7,
+      "session_close": 23.28,
+      "session_volume": 140912442,
+      "source_symbol": "SZSE:000888",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 12319227507,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "002212.SZ",
+      "name": "Topsec Technologies Group, Inc. Class A",
+      "exchange": "SZSE",
+      "category": "Producer Manufacturing",
+      "high_type": "52_week",
+      "reason": "업종: Producer Manufacturing · Electrical Products",
+      "description": "Topsec Technologies Group, Inc. Class A · Electrical Products",
+      "change_pct": 9.97123681687441,
+      "session_open": 10.8,
+      "session_close": 11.47,
+      "session_volume": 394006856,
+      "source_symbol": "SZSE:002212",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 11531781769,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "002268.SZ",
+      "name": "CETC Cyberspace Security Technology Co. Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Information Technology Services",
+      "description": "CETC Cyberspace Security Technology Co. Ltd. Class A · Information Technology Services",
+      "change_pct": 5.897435897435897,
+      "session_open": 31.42,
+      "session_close": 33.04,
+      "session_volume": 160897096,
+      "source_symbol": "SZSE:002268",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 26685768248,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "002439.SZ",
+      "name": "Venustech Group, Inc. Class A",
+      "exchange": "SZSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "Venustech Group, Inc. Class A · Computer Peripherals",
+      "change_pct": 7.136150234741782,
+      "session_open": 21.06,
+      "session_close": 22.82,
+      "session_volume": 300436543,
+      "source_symbol": "SZSE:002439",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 23372845210,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "002708.SZ",
+      "name": "Changzhou Nrb Corporation Class A",
+      "exchange": "SZSE",
+      "category": "Producer Manufacturing",
+      "high_type": "all_time",
+      "reason": "업종: Producer Manufacturing · Metal Fabrication",
+      "description": "Changzhou Nrb Corporation Class A · Metal Fabrication",
+      "change_pct": 8.660395718456055,
+      "session_open": 30.13,
+      "session_close": 33.5,
+      "session_volume": 80850216,
+      "source_symbol": "SZSE:002708",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 16512985129,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "002832.SZ",
+      "name": "BIEM.L.FDLKK Garment Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Consumer Non-Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Non-Durables · Apparel/Footwear",
+      "description": "BIEM.L.FDLKK Garment Co., Ltd. Class A · Apparel/Footwear",
+      "change_pct": 0.24198427102237835,
+      "session_open": 33,
+      "session_close": 33.14,
+      "session_volume": 4510600,
+      "source_symbol": "SZSE:002832",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 18405303726,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "003029.SZ",
+      "name": "Jilin University Zhengyuan Information Technologies Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Telecommunications Equipment",
+      "description": "Jilin University Zhengyuan Information Technologies Co., Ltd. Class A · Telecommunications Equipment",
+      "change_pct": 10.014005602240907,
+      "session_open": 31.4,
+      "session_close": 31.42,
+      "session_volume": 30157667,
+      "source_symbol": "SZSE:003029",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 4896581238,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "003816.SZ",
+      "name": "CGN Power Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Utilities",
+      "high_type": "52_week",
+      "reason": "업종: Utilities · Electric Utilities",
+      "description": "CGN Power Co., Ltd. Class A · Electric Utilities",
+      "change_pct": 1.4314928425357931,
+      "session_open": 4.91,
+      "session_close": 4.96,
+      "session_volume": 240480331,
+      "source_symbol": "SZSE:003816",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 224588792601.9013,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "201872.SZ",
+      "name": "China Merchants Port Group Co., Ltd. Class B",
+      "exchange": "SZSE",
+      "category": "Transportation",
+      "high_type": "52_week",
+      "reason": "업종: Transportation · Other Transportation",
+      "description": "China Merchants Port Group Co., Ltd. Class B · Other Transportation",
+      "change_pct": 0.4930966469427902,
+      "session_open": 20.29,
+      "session_close": 20.38,
+      "session_volume": 209200,
+      "source_symbol": "SZSE:201872",
+      "currency": "HKD",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 70989959132.64284,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "300369.SZ",
+      "name": "NSFOCUS Technologies Group Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Computer Peripherals",
+      "description": "NSFOCUS Technologies Group Co., Ltd. Class A · Computer Peripherals",
+      "change_pct": 13.89850057670127,
+      "session_open": 17.45,
+      "session_close": 19.75,
+      "session_volume": 153294656,
+      "source_symbol": "SZSE:300369",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 14334296495,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "300454.SZ",
+      "name": "Sangfor Technologies, Inc. Class A",
+      "exchange": "SZSE",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Packaged Software",
+      "description": "Sangfor Technologies, Inc. Class A · Packaged Software",
+      "change_pct": 15.659741718135889,
+      "session_open": 180.11,
+      "session_close": 205.99,
+      "session_volume": 30598695,
+      "source_symbol": "SZSE:300454",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 75739066583,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "300628.SZ",
+      "name": "Yealink Network Technology Co. Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Electronic Technology",
+      "high_type": "52_week",
+      "reason": "업종: Electronic Technology · Telecommunications Equipment",
+      "description": "Yealink Network Technology Co. Ltd. Class A · Telecommunications Equipment",
+      "change_pct": 2.399669011170866,
+      "session_open": 48.02,
+      "session_close": 49.5,
+      "session_volume": 11673184,
+      "source_symbol": "SZSE:300628",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 57857982873,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "300768.SZ",
+      "name": "Hangzhou DPTech Technology Co. Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Technology Services",
+      "high_type": "52_week",
+      "reason": "업종: Technology Services · Packaged Software",
+      "description": "Hangzhou DPTech Technology Co. Ltd. Class A · Packaged Software",
+      "change_pct": 20.009551098376303,
+      "session_open": 21.72,
+      "session_close": 25.13,
+      "session_volume": 67527905,
+      "source_symbol": "SZSE:300768",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 13301507879,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "301376.SZ",
+      "name": "Ziel Home Furnishing Technology Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Consumer Durables",
+      "high_type": "52_week",
+      "reason": "업종: Consumer Durables · Home Furnishings",
+      "description": "Ziel Home Furnishing Technology Co., Ltd. Class A · Home Furnishings",
+      "change_pct": 2.0304568527918803,
+      "session_open": 23.51,
+      "session_close": 24.12,
+      "session_volume": 4438776,
+      "source_symbol": "SZSE:301376",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 9461770575,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "301529.SZ",
+      "name": "WuHu Foresight Technology Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Producer Manufacturing",
+      "high_type": "all_time",
+      "reason": "업종: Producer Manufacturing · Auto Parts: OEM",
+      "description": "WuHu Foresight Technology Co., Ltd. Class A · Auto Parts: OEM",
+      "change_pct": 12.42105263157895,
+      "session_open": 207.06,
+      "session_close": 234.96,
+      "session_volume": 3973902,
+      "source_symbol": "SZSE:301529",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 24415759811,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "301550.SZ",
+      "name": "Zhejiang Sling Intelligent Drive Group Co., Ltd. Class A",
+      "exchange": "SZSE",
+      "category": "Producer Manufacturing",
+      "high_type": "all_time",
+      "reason": "업종: Producer Manufacturing · Auto Parts: OEM",
+      "description": "Zhejiang Sling Intelligent Drive Group Co., Ltd. Class A · Auto Parts: OEM",
+      "change_pct": 10.95115681233933,
+      "session_open": 132.5,
+      "session_close": 151.06,
+      "session_volume": 17551291,
+      "source_symbol": "SZSE:301550",
+      "currency": "CNY",
+      "session_cap": {
+        "date": "2026-12-31",
+        "source": "TradingView",
+        "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+        "market_cap": 45521365157,
+        "market_cap_currency": "CNY"
+      }
+    },
+    {
+      "ticker": "301698.SZ",
+      "name": "CHONGQING E ONG OPTOELECTRONICS TEC",
+      "exchange": "SZSE",
+      "category": "Electronic Technology",
+      "high_type": "all_time",
+      "reason": "업종: Electronic Technology · Semiconductors",
+      "description": "CHONGQING E ONG OPTOELECTRONICS TEC · Semiconductors",
+      "change_pct": null,
+      "session_open": 28,
+      "session_close": 31.13,
+      "session_volume": 85852999,
+      "source_symbol": "SZSE:301698",
+      "currency": "CNY"
+    }
+  ],
+  "source_metadata": {
+    "provider": "TradingView public scanner",
+    "scanner": "china",
+    "fetched_at": "2026-12-31T08:02:46.259471+00:00",
+    "universe": "TradingView-listed stock instruments, including common and preferred shares; ETFs excluded",
+    "definition": "daily high >= period high; close >= open; close >= previous close when one exists; all-time takes precedence; ties included",
+    "scanner_exchanges": [
+      "SSE",
+      "SZSE"
+    ],
+    "latest_session_by_exchange": {
+      "SZSE": "2026-12-31",
+      "SSE": "2026-12-31"
+    },
+    "previous_session_by_exchange": {
+      "SZSE": "2026-12-30",
+      "SSE": "2026-12-30"
+    },
+    "current_session_reference_symbols": {
+      "SZSE": "SZSE:000001",
+      "SSE": "SSE:508060"
+    },
+    "scanned_symbols": 5316,
+    "current_session_symbols": 5312,
+    "excluded_symbols": {
+      "other_session": 4,
+      "bearish_or_down_close": 10
+    },
+    "pagination_complete": true
+  },
+  "collected_at": "2026-12-31T08:02:45.850074+00:00"
+}
